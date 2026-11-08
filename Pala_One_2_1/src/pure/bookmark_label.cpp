@@ -1,5 +1,7 @@
 #include "bookmark_label.h"
 
+#include "md_style.h"  // mdIsControl
+
 static inline bool isBookmarkLabelWordChar(char c) {
   return (c >= '0' && c <= '9') ||
          (c >= 'A' && c <= 'Z') ||
@@ -26,7 +28,8 @@ String readBookmarkLabelAtOffset(IReadStream& in, uint32_t off, int page) {
     char c = (char)rb;
     scanned++;
 
-    if (c == '\r') continue;
+    if (c == kMdListItem) c = ' ';  // `1.` + item text
+    if (c == '\r' || mdIsControl(c)) continue;  // resolved markdown markers
     if (c == '\n' || c == '\t') c = ' ';
 
     if (isBookmarkLabelWordChar(c)) {

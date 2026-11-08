@@ -1,6 +1,8 @@
 #include <vector>
 
 #include "test_framework.h"
+#include "pure/md_stream.h"
+#include "pure/md_style.h"
 #include "pure/paginator.h"
 
 namespace {
@@ -168,4 +170,123 @@ TEST_CASE("paginator does not read another position when seek fails") {
   StringReadStream in("abcdef");in.seek(2);
   auto next=paginatePage(in,100,m(10,2),byteWidth,nullptr);
   CHECK_EQ(next,100u);CHECK_EQ(in.position(),2u);
+}
+
+// Markdown helpers: width 1 per visible byte (2 when styled), control bytes 0.
+namespace {
+int mdWidth(const char* s, const MdStyleState& from, bool styledDouble) {
+  MdStyleState tmp = from;
+  int w = 0;
+  forEachMdStyleRun(s, [&](const char* /*seg*/, int len, bool bold, bool italic) {
+    w += len * ((styledDouble && (bold || italic)) ? 2 : 1);
+  }, &tmp);
+  return w;
+}
+
+String stripped(const char* s) {
+  std::string o;
+  for (; *s; s++) if (!mdIsControl(*s)) o += *s;
+  return String(o.c_str());
+}
+}  // namespace
+
+TEST_CASE("paginator soft-wrap commits style; hard newline resets") {
+  MdStyleState st;
+  std::vector<String> lines;
+  StringReadStream raw("hello *world there*\nplain");
+  MdReadStream in(raw);
+  auto measure = [&](const char* s) { return mdWidth(s, st, false); };
+  bool sawSoftCommit = false;
+  bool sawResetAfterSoft = false;
+  paginatePage(
+      in, 0, m(12, 5), measure,
+      [&](const char* buf, size_t) { lines.push_back(stripped(buf)); },
+      [&](const char* buf, size_t len) {
+        sawSoftCommit = true;
+        mdAdvanceStyle(buf, len, &st);
+        CHECK(st.isItalic());  // open * on first visual line
+      },
+      [&]() {
+        if (sawSoftCommit) sawResetAfterSoft = true;
+        st = MdStyleState{};
+      });
+
+  REQUIRE(lines.size() == 3u);
+  CHECK_EQ(lines[0], String("hello world"));
+  CHECK_EQ(lines[1], String("there"));
+  CHECK_EQ(lines[2], String("plain"));
+  CHECK(sawSoftCommit);
+  CHECK(sawResetAfterSoft);
+  CHECK(!st.isItalic());
+  CHECK(!st.isBold());
+}
+
+TEST_CASE("paginator measures full line so mid-line **bold** wrap uses bold widths") {
+  // `**bb cc**`: content widths 2+2+1 space, all bold → 4+2+4 = 10.
+  // Tail-only measure of ` cc` starts roman → space 1 + `cc` 2 = 3, so
+  // `bb `(6) + 3 = 9, which fits maxWidth 8. Full-line measure is 10 and
+  // must wrap `cc` onto the next visual line.
+  MdStyleState st;
+  std::vector<String> lines;
+  StringReadStream raw("**bb cc**");
+  MdReadStream in(raw);
+  auto measure = [&](const char* s) { return mdWidth(s, st, true); };
+  paginatePage(
+      in, 0, m(8, 3), measure,
+      [&](const char* buf, size_t) { lines.push_back(stripped(buf)); },
+      [&](const char* buf, size_t len) { mdAdvanceStyle(buf, len, &st); },
+      [&]() { st = MdStyleState{}; });
+
+  REQUIRE(lines.size() == 2u);
+  CHECK_EQ(lines[0], String("bb"));
+  CHECK_EQ(lines[1], String("cc"));
+}
+
+TEST_CASE("paginator page start keeps open italic; styleAt agrees") {
+  const char* src = "hello *world there extra*";
+  MdStyleState st;
+  auto measure = [&](const char* s) { return mdWidth(s, st, false); };
+  StringReadStream raw(src);
+  MdReadStream in(raw);
+  uint32_t next = paginatePage(
+      in, 0, m(12, 1), measure, nullptr,
+      [&](const char* buf, size_t len) { mdAdvanceStyle(buf, len, &st); },
+      [&]() { st = MdStyleState{}; });
+
+  CHECK(st.isItalic());
+  CHECK(!st.isBold());
+  CHECK(next > 0u);
+
+  StringReadStream raw2(src);
+  MdReadStream fresh(raw2);
+  MdStyleState seeded = fresh.styleAt(next);
+  CHECK(seeded.isItalic());
+  CHECK(!seeded.isBold());
+}
+
+TEST_CASE("paginator resets style on a newline at the top of a page") {
+  int resets = 0;
+  StringReadStream in("\n\nword");
+  paginatePage(
+      in, 0, m(50, 3), [](const char* s) { return (int)strlen(s); }, nullptr,
+      [](const char*, size_t) {}, [&]() { resets++; });
+  CHECK(resets >= 2);  // both leading newlines, although nothing was drawn yet
+}
+
+TEST_CASE("paginator caps lines of zero-width bytes at the line buffer") {
+  // 600 hidden bytes then text: widths never overflow, the byte cap must.
+  std::string src(600, kMdHidden);
+  src += " tail";
+  StringReadStream in(src.c_str());
+  std::vector<size_t> lens;
+  paginatePage(
+      in, 0, m(50, 10), [](const char* s) {
+        int w = 0;
+        for (; *s; s++) w += mdIsControl(*s) ? 0 : 1;
+        return w;
+      },
+      [&](const char*, size_t len) { lens.push_back(len); },
+      [](const char*, size_t) {}, []() {});
+  REQUIRE(!lens.empty());
+  for (size_t n : lens) CHECK(n < 256u);
 }

@@ -18,6 +18,8 @@ set(SUT_SRC
   ${FW_SRC}/pure/text_util.cpp
   ${FW_SRC}/pure/hashing.cpp
   ${FW_SRC}/pure/paginator.cpp
+  ${FW_SRC}/pure/md_style.cpp
+  ${FW_SRC}/pure/md_stream.cpp
   ${FW_SRC}/pure/library_nav.cpp
   ${FW_SRC}/pure/bookmark_label.cpp
   ${FW_SRC}/pure/bookmarks_codec.cpp
@@ -34,6 +36,7 @@ set(TEST_SRC
   ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_paths.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_text_util.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_md_style.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_hashing.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_paginator.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_page_text_buffer.cpp
@@ -250,6 +253,7 @@ add_test(NAME installer_language COMMAND ${NODE_EXECUTABLE}
 add_executable(font_layout_tests main.cpp native/font_catalog/layout.cpp
   ${FW_SRC}/ui/font.cpp ${FW_SRC}/ui/language_fonts.cpp
   ${FW_SRC}/pure/paginator.cpp ${FW_SRC}/pure/text_util.cpp
+  ${FW_SRC}/pure/md_style.cpp ${FW_SRC}/pure/md_stream.cpp
   native/font_catalog/decoder/U8g2_for_Adafruit_GFX.cpp)
 target_compile_definitions(font_layout_tests PRIVATE LANG_EN)
 target_include_directories(font_layout_tests PRIVATE native/font_catalog/stubs

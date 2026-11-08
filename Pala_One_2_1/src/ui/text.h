@@ -22,7 +22,9 @@
 //    nextPageOffset    — compute the next page boundary, no draw, no capture
 //
 //  All three use the pure paginator with a u8g2 width-measure adapter under
-//  the current Font::useBody(). None touch `g_bookview` — they're pure on
+//  the current Font::useBody(). While Font::markdownEnabled() they read the
+//  book through MdReadStream; extractPageText instead decides from the
+//  file's path and returns text without markdown control bytes. None touch `g_bookview` — they're pure on
 //  the file argument.
 //
 //  Above those, two cross-book helpers:
@@ -37,6 +39,10 @@ uint32_t drawPageAt(IReadStream &stream, uint32_t startPos);
 uint32_t extractPageText(File &f, uint32_t startPos, String &out);
 uint32_t nextPageOffset(File &f, uint32_t startPos);
 uint32_t nextPageOffset(IReadStream &stream, uint32_t startPos);
+
+// Bookmark label ("first words - p. N") for the page at `off` in `f`, which
+// must be opened to `path`. Markdown books are labelled without markers.
+String bookmarkLabelAt(File &f, const String &path, uint32_t off, int page);
 
 // Find page N's byte offset in `f` (which must be opened to `path`). Reads
 // the on-disk page cache for an O(1) start, walks forward via

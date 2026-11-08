@@ -25,78 +25,78 @@
     "nl",
     "pt"
   ],
-  "keyCount": 564,
+  "keyCount": 571,
   "complete": true,
   "keysPerPool": 32,
-  "poolsPerCatalog": 19,
+  "poolsPerCatalog": 20,
   "interfacePoolCount": 6,
   "interfaceKeyCount": 164,
-  "largestAllocation": 1977,
+  "largestAllocation": 1999,
   "catalogs": {
     "cs": {
-      "defaultPoolBytes": 16027,
-      "rawStringsBytes": 15035,
-      "compressedBytes": 8865,
+      "defaultPoolBytes": 16306,
+      "rawStringsBytes": 15316,
+      "compressedBytes": 9066,
       "preloadedInterfaceBytes": 3200
     },
     "de": {
-      "defaultPoolBytes": 16548,
-      "rawStringsBytes": 15554,
-      "compressedBytes": 8766,
+      "defaultPoolBytes": 16824,
+      "rawStringsBytes": 15809,
+      "compressedBytes": 8979,
       "preloadedInterfaceBytes": 3123
     },
     "en": {
-      "defaultPoolBytes": 14211,
-      "rawStringsBytes": 13180,
-      "compressedBytes": 7661,
+      "defaultPoolBytes": 14432,
+      "rawStringsBytes": 13391,
+      "compressedBytes": 7805,
       "preloadedInterfaceBytes": 2614
     },
     "es": {
-      "defaultPoolBytes": 16988,
-      "rawStringsBytes": 15950,
-      "compressedBytes": 8885,
+      "defaultPoolBytes": 17215,
+      "rawStringsBytes": 16196,
+      "compressedBytes": 9033,
       "preloadedInterfaceBytes": 2995
     },
     "fr": {
-      "defaultPoolBytes": 18143,
-      "rawStringsBytes": 17186,
-      "compressedBytes": 9362,
+      "defaultPoolBytes": 18454,
+      "rawStringsBytes": 17442,
+      "compressedBytes": 9547,
       "preloadedInterfaceBytes": 3157
     },
     "it": {
-      "defaultPoolBytes": 16215,
-      "rawStringsBytes": 15247,
-      "compressedBytes": 8261,
+      "defaultPoolBytes": 16515,
+      "rawStringsBytes": 15529,
+      "compressedBytes": 8451,
       "preloadedInterfaceBytes": 3114
     },
     "nl": {
-      "defaultPoolBytes": 15495,
-      "rawStringsBytes": 14511,
-      "compressedBytes": 8015,
+      "defaultPoolBytes": 15758,
+      "rawStringsBytes": 14754,
+      "compressedBytes": 8174,
       "preloadedInterfaceBytes": 3008
     },
     "pl": {
-      "defaultPoolBytes": 16670,
-      "rawStringsBytes": 15689,
-      "compressedBytes": 9110,
+      "defaultPoolBytes": 16973,
+      "rawStringsBytes": 15984,
+      "compressedBytes": 9307,
       "preloadedInterfaceBytes": 3285
     },
     "pt": {
-      "defaultPoolBytes": 16576,
-      "rawStringsBytes": 15604,
-      "compressedBytes": 8573,
+      "defaultPoolBytes": 16861,
+      "rawStringsBytes": 15867,
+      "compressedBytes": 8760,
       "preloadedInterfaceBytes": 3280
     },
     "ru": {
-      "defaultPoolBytes": 26382,
-      "rawStringsBytes": 25470,
-      "compressedBytes": 10842,
+      "defaultPoolBytes": 26799,
+      "rawStringsBytes": 25898,
+      "compressedBytes": 11114,
       "preloadedInterfaceBytes": 5127
     },
     "uk": {
-      "defaultPoolBytes": 26838,
-      "rawStringsBytes": 25928,
-      "compressedBytes": 10861,
+      "defaultPoolBytes": 27259,
+      "rawStringsBytes": 26362,
+      "compressedBytes": 11155,
       "preloadedInterfaceBytes": 5251
     }
   }

@@ -19,6 +19,7 @@
 #include "src/ui/font.h"                   // layoutForCache for cache stamping
 #include "src/ui/screens/library_screen.h" // navigateToLibraryRoot — fallback on error
 #include "src/ui/bookmark_settings.h"
+#include "src/pure/paths.h"              // isMarkdownBookPath
 #include "src/ui/statusbar.h"              // Statusbar::mode for the per-mode statusbar render
 #include "src/ui/text.h"
 #include "src/ui/toast.h"   // Toast::isActive / Toast::draw
@@ -253,6 +254,7 @@ bool openBookByIndex(int idx) {
   if (!g_bookview.book.open(path))
     return false;
 
+  Font::setMarkdownEnabled(isMarkdownBookPath(path));
   g_bookview.pages.reset();
   loadPageOffsetCacheForBook(path, g_bookview.book.size(), Font::layoutForCache(),
                              g_bookview.pages);
@@ -572,6 +574,7 @@ void resetBookView() {
   g_bookview.cursor = ReaderCursor{};
   g_bookview.pages = PageOffsetTable{};
   s_pagesLayoutDirty = false;
+  Font::setMarkdownEnabled(false);
   resetSaveThrottle();
 }
 

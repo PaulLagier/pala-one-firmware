@@ -2,7 +2,26 @@
 #include "paths.h"
 
 String stripTxtExt(const String& s) {
-  return (s.endsWith(".txt") || s.endsWith(".pbt")) ? s.substring(0, s.length() - 4) : s;
+  if (s.endsWith(".txt") || s.endsWith(".pbt")) return s.substring(0, s.length() - 4);
+  if (s.endsWith(".md"))  return s.substring(0, s.length() - 3);
+  return s;
+}
+
+bool isBookFilename(const String& s) {
+  return s.endsWith(".txt") || s.endsWith(".md") || s.endsWith(".pbt");
+}
+
+bool isMarkdownBookPath(const String& s) {
+  return s.endsWith(".md");
+}
+
+String bookPathWithExt(const String& path, const char* ext) {
+  if (!ext || !(path.endsWith(".txt") || path.endsWith(".md"))) return String();
+  String e(ext);
+  if (e != ".txt" && e != ".md") return String();
+  String out = stripTxtExt(path) + e;
+  if (out.length() >= MAX_FILE_NAME) return String();
+  return out;
 }
 
 String lastPathComponent(const String& path) {
@@ -101,15 +120,15 @@ String sanitizeUploadedFilename(String fname) {
   clean.replace("..", "");
   while (clean.startsWith(".")) clean.remove(0, 1);
   if (clean.length() == 0) clean = "book.txt";
-  const bool packed = clean.endsWith(".pbt");
-  if (!clean.endsWith(".txt") && !packed) clean += ".txt";
+  if (!isBookFilename(clean)) clean += ".txt";
   if (clean.length() >= MAX_UPLOAD_FILE_NAME) {
-    // Both supported extensions have four bytes; keep at most MAX_UPLOAD_FILE_NAME - 5
-    // base bytes so "/books/" + name fits BookInfo::path[MAX_FILE_NAME].
-    int cut = MAX_UPLOAD_FILE_NAME - 5;
+    // Keep the base short enough that base + ext stays below
+    // MAX_UPLOAD_FILE_NAME, so "/books/" + name fits BookInfo::path[MAX_FILE_NAME].
+    String ext = clean.endsWith(".md") ? ".md" : clean.endsWith(".pbt") ? ".pbt" : ".txt";
+    int cut = MAX_UPLOAD_FILE_NAME - 1 - ext.length();
     // Don't split a multi-byte UTF-8 character: back off continuation bytes.
     while (cut > 0 && ((uint8_t)clean[cut] & 0xC0) == 0x80) cut--;
-    clean = clean.substring(0, cut) + (packed ? ".pbt" : ".txt");
+    clean = clean.substring(0, cut) + ext;
   }
   return clean;
 }
