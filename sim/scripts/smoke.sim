@@ -1,0 +1,18 @@
+# CI smoke run: boots, pages, sleeps and wakes. Fails only if the
+# simulator crashes or cannot parse the script.
+wait 1s
+double
+short
+double
+long
+wait 1s
+double
+short
+triple
+clickhold
+verylong
+wait 130s
+short
+wait 2s
+boot
+wait 2s

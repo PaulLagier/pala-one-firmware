@@ -1,0 +1,74 @@
+# Open the first library entry and screenshot 30 page turns, then the
+# reader menu. Pages past the end of the book repeat the last one.
+#
+#   sim/build/pala_sim --data DIR --script sim/scripts/read-book.sim
+#
+# Reading settings come from DIR/nvs/ereader.nvs, e.g. 10 px with a 1 px
+# line gap:
+#   cfg_font<TAB>i<TAB>0a00000000000000
+#   cfg_lgap<TAB>i<TAB>0100000000000000
+
+wait 3s
+shot library.png
+double
+shot page-01.png
+short
+shot page-02.png
+short
+shot page-03.png
+short
+shot page-04.png
+short
+shot page-05.png
+short
+shot page-06.png
+short
+shot page-07.png
+short
+shot page-08.png
+short
+shot page-09.png
+short
+shot page-10.png
+short
+shot page-11.png
+short
+shot page-12.png
+short
+shot page-13.png
+short
+shot page-14.png
+short
+shot page-15.png
+short
+shot page-16.png
+short
+shot page-17.png
+short
+shot page-18.png
+short
+shot page-19.png
+short
+shot page-20.png
+short
+shot page-21.png
+short
+shot page-22.png
+short
+shot page-23.png
+short
+shot page-24.png
+short
+shot page-25.png
+short
+shot page-26.png
+short
+shot page-27.png
+short
+shot page-28.png
+short
+shot page-29.png
+short
+shot page-30.png
+long
+shot reader-menu.png

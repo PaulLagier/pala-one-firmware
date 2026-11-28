@@ -1,0 +1,13 @@
+# Opens the Upload screen and keeps the device awake on the wall clock for
+# 40 s, so scripts/web-smoke.sh can talk to the web pages with curl.
+# Upload sits after Device in the default library menu.
+wait 3s
+short
+short
+short
+short
+short
+short
+double
+shot upload-screen.png
+realtime 40s

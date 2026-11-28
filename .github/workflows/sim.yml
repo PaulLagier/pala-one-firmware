@@ -1,0 +1,41 @@
+name: Simulator
+
+# Builds the device simulator (sim/) against the current firmware, runs a
+# smoke script and uploads a book through the firmware's web pages. Catches
+# firmware changes that use Arduino / ESP-IDF APIs the simulator does not
+# fake yet — fix those in sim/shim/, not in src/.
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure (headless, no SDL)
+        run: cmake -S sim -B sim/build -DPALA_SIM_SDL=OFF
+
+      - name: Build
+        run: cmake --build sim/build -j4
+
+      - name: Smoke run
+        run: |
+          mkdir -p sim/data/fs/books
+          for i in $(seq 1 400); do echo "Line $i of a small test book, long enough to wrap on the panel."; done > sim/data/fs/books/test.txt
+          sim/build/pala_sim --quiet --script sim/scripts/smoke.sim --frames sim/frames
+
+      - name: Web smoke (upload over HTTP)
+        run: sim/scripts/web-smoke.sh
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sim-frames
+          path: sim/frames
