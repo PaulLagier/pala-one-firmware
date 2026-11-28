@@ -6,25 +6,17 @@
 bool applyReadingSettingsForm() {
   // Other cards omit reading checkboxes. Absence there must not disable
   // bionic text or paragraph gaps when saving buttons, Wi-Fi or header icons.
-  if (!server.hasArg("font") && !server.hasArg("family") && !server.hasArg("lgap") &&
+  if (!server.hasArg("font") && !server.hasArg("lgap") &&
       !server.hasArg("sleep") && !server.hasArg("bionic") && !server.hasArg("hgap"))
     return false;
   bool layoutChanged = false;
 
-  // Font::setBodySize / setLineGap / setFamily / Sleep::setIdleTimeout all
+  // Font::setBodySize / setLineGap / Sleep::setIdleTimeout all
   // clamp + validate internally — no inline guards needed here.
   if (server.hasArg("font")) {
     int fs = server.arg("font").toInt();
     if (fs != Font::currentBodySize()) {
       Font::setBodySize(fs);
-      layoutChanged = true;
-    }
-  }
-  if (server.hasArg("family")) {
-    String f = server.arg("family");
-    Font::Family want = (f == "dys") ? Font::Family::OpenDyslexic : Font::Family::Helvetica;
-    if (want != Font::currentFamily()) {
-      Font::setFamily(want);
       layoutChanged = true;
     }
   }

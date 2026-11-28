@@ -83,7 +83,7 @@ void addSettings(JsonObject o) {
     languages.add(CompanionLanguage::codeAt(i));
   o["title"] = HeaderTitle::current();
   o["fontSize"] = Font::currentBodySize();
-  o["fontFamily"] = Font::currentFamily() == Font::Family::OpenDyslexic ? "dys" : "helv";
+  o["fontFamily"] = "helv";
   o["lineGap"] = Font::currentLineGap();
   o["bionic"] = Font::bionicEnabled();
   o["sleepSeconds"] = Sleep::idleTimeoutSecs();
@@ -120,10 +120,7 @@ bool setSetting(const String &key, JsonVariant v) {
   }
   if (key == "fontFamily" && v.is<const char *>()) {
     String f = v.as<String>();
-    if (f != "helv" && f != "dys")
-      return false;
-    Font::setFamily(f == "dys" ? Font::Family::OpenDyslexic : Font::Family::Helvetica);
-    return true;
+    return f == "helv";
   }
   if (key == "readingMenu" && v.is<bool>())
     return NavigationProfile::setReadingFocused(v.as<bool>());

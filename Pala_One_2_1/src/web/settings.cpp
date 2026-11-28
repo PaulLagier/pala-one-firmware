@@ -226,8 +226,6 @@ static void handleSettings() {
 
   int curGap = Font::currentLineGap();
 
-  Font::Family curFam = Font::currentFamily();
-
   bool curBionic = Font::bionicEnabled();
   String bChecked = curBionic ? " checked" : "";
   bool curHalfGaps = Font::halfParagraphGapsEnabled();
@@ -367,9 +365,6 @@ static void handleSettings() {
   appendSettingsSelect(out, "font", D_WEB_FONT_SIZE_LABEL, D_WEB_FONT_SIZE_HINT,
       {{"8", D_WEB_FONT_SIZE_8}, {"10", D_WEB_FONT_SIZE_10},
        {"12", D_WEB_FONT_SIZE_12}, {"14", D_WEB_FONT_SIZE_14}}, String(curFont));
-  appendSettingsSelect(out, "family", D_WEB_FONT_FAMILY_LABEL, D_WEB_FONT_FAMILY_HINT,
-      {{"helv", D_WEB_FONT_FAMILY_HELVETICA}, {"dys", D_WEB_FONT_FAMILY_DYSLEXIC}},
-      curFam == Font::Family::OpenDyslexic ? "dys" : "helv");
   appendSettingsSelect(out, "sleep", D_WEB_SLEEP_AFTER_LABEL, D_WEB_SLEEP_HINT,
       {{"30", D_WEB_SLEEP_30S}, {"60", D_WEB_SLEEP_1M}, {"120", D_WEB_SLEEP_2M},
        {"300", D_WEB_SLEEP_5M}, {"600", D_WEB_SLEEP_10M}, {"1800", D_WEB_SLEEP_30M}},

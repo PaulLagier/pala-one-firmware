@@ -43,11 +43,6 @@ static const SettingOption kSizeOptions[] = {
     {14, []() -> const char * { return D_SETTINGS_SIZE_14; }},
 };
 
-static const SettingOption kFamilyOptions[] = {
-    {(int)Font::Family::Helvetica, []() -> const char * { return D_WEB_FONT_FAMILY_HELVETICA; }},
-    {(int)Font::Family::OpenDyslexic, []() -> const char * { return D_WEB_FONT_FAMILY_DYSLEXIC; }},
-};
-
 static const SettingOption kGapOptions[] = {
     {0, []() -> const char * { return D_SETTINGS_GAP_0; }},
     {1, []() -> const char * { return D_SETTINGS_GAP_1; }},
@@ -57,8 +52,6 @@ static const SettingOption kGapOptions[] = {
 
 static int getSize(void) { return Font::currentBodySize(); }
 static void setSize(int v) { Font::setBodySize(v); }
-static int getFamily(void) { return (int)Font::currentFamily(); }
-static void setFamily(int v) { Font::setFamily((Font::Family)v); }
 static int getLineGap(void) { return Font::currentLineGap(); }
 static void setLineGap(int v) { Font::setLineGap(v); }
 static int getBionic(void) { return Font::bionicEnabled() ? 1 : 0; }
@@ -66,8 +59,6 @@ static void setBionic(int v) { Font::setBionic(v != 0); }
 
 static const SettingItem kItems[] = {
     {[]() -> const char * { return D_WEB_FONT_SIZE_LABEL; }, kSizeOptions, 4, getSize, setSize},
-    {[]() -> const char * { return D_WEB_FONT_FAMILY_LABEL; }, kFamilyOptions, 2, getFamily,
-     setFamily},
     {[]() -> const char * { return D_WEB_LINE_SPACING_LABEL; }, kGapOptions, 4, getLineGap,
      setLineGap},
     {[]() -> const char * { return D_WEB_BIONIC_LABEL; }, nullptr, 0, getBionic, setBionic},
@@ -244,7 +235,7 @@ void SettingsScreen::onButton(const ButtonEvent &e) {
     // item's own row (its position shifts when the options disappear).
     it.set(it.options[sel.option].value);
     s_expanded[sel.item] = false;
-    // Size/family/spacing changes alter this menu's own row metrics — force
+    // Size/spacing changes alter this menu's own row metrics — force
     // a full refresh so the old layout doesn't ghost through.
     forceNextMenuFrameFull();
     buildRows();
