@@ -68,6 +68,8 @@ struct ButtonState {
     resetClicks();
   }
 
+  bool isPressed() const { return stablePressed_; }
+
   // Seed press-down state as if the press started at `startMs`. Called
   // from setup() when we wake from deep sleep with the button already
   // physically held — the down-edge happened before our ISR was attached
