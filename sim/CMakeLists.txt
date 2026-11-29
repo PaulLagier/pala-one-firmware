@@ -19,7 +19,7 @@ endif()
 set(REPO_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
 set(FW_ROOT ${REPO_ROOT}/Pala_One_2_1 CACHE PATH "Firmware sketch folder to simulate")
 set(SKETCH ${FW_ROOT})
-set(PALA_LANG LANG_EN CACHE STRING "LANG_EN or LANG_ES_LA")
+set(PALA_LANG LANG_EN CACHE STRING "LANG_EN or LANG_DE")
 option(PALA_SIM_SDL "Build the SDL window front end" ON)
 
 # ---------------------------------------------------------------------------
@@ -49,8 +49,8 @@ endif()
 #  Firmware module
 # ---------------------------------------------------------------------------
 file(GLOB_RECURSE FW_SRC CONFIGURE_DEPENDS ${SKETCH}/src/*.cpp)
-# Radio, OTA and the app loader are replaced by core/hal_stubs.cpp.
-list(FILTER FW_SRC EXCLUDE REGEX "/src/hal/(wifi|ota|app_loader|wifi_provisioning)\\.cpp$")
+# Radio and OTA are replaced by core/hal_stubs.cpp.
+list(FILTER FW_SRC EXCLUDE REGEX "/src/hal/(wifi|ota|wifi_provisioning)\\.cpp$")
 list(FILTER FW_SRC EXCLUDE REGEX "/src/third_party/improv/")
 
 set(INO_CPP ${CMAKE_CURRENT_BINARY_DIR}/Pala_One_2_1.ino.cpp)

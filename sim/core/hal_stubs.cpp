@@ -1,7 +1,6 @@
-// Replacements for the hal/ modules that need a radio or executable heap.
+// Replacements for the hal/ modules that need a radio.
 // Their headers are the firmware's own; only the behaviour is faked.
 #include "sim_platform.h"
-#include "src/hal/app_loader.h"
 #include "src/hal/ota.h"
 #include "src/hal/wifi.h"
 #include "src/hal/wifi_provisioning.h"
@@ -37,6 +36,3 @@ void notifyUploadSession(bool) {}
 bool OTA::isUpdateServerReachable() { return false; }
 OtaCheckResult OTA::checkAvailable(const String&) { return OtaCheckResult(); }
 OtaDownloadResult OTA::download(const String&, OtaProgressFn) { return OtaDownloadResult(); }
-
-// Apps are ESP32-S3 machine code; they cannot run on the host.
-LoadResult loadAndRunApp(const char*, const PalaAPI*, uint32_t*) { return LoadResult::BadMagic; }

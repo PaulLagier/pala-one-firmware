@@ -37,7 +37,7 @@ Useful configure options:
 
 | Option | Default | |
 |---|---|---|
-| `-DPALA_LANG=LANG_ES_LA` | `LANG_EN` | UI language |
+| `-DPALA_LANG=LANG_DE` | `LANG_EN` | UI language |
 | `-DFW_ROOT=/path/to/Pala_One_2_1` | this repo | simulate another checkout |
 | `-DPALA_SIM_SDL=OFF` | `ON` | headless runner only |
 | `-DADAFRUIT_GFX_DIR=… -DU8G2_GFX_DIR=…` | download | use local copies (for example from `.pio/libdeps/`) |
@@ -163,8 +163,6 @@ Flash the device before merging anything where these matter:
   `--battery-mv`, about 70 %).
 - Wi-Fi association and range, OTA and Improv provisioning. The web UI
   works (see above), but not its speed or memory use on the device.
-- Apps (`/apps/*.bin`): these are ESP32-S3 machine code and cannot run
-  here.
 
 ## When the build breaks
 

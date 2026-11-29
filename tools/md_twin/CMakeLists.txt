@@ -17,7 +17,11 @@ endif()
 
 set(REPO_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../..)
 set(FW_ROOT ${REPO_ROOT}/Pala_One_2_1 CACHE PATH "Firmware sketch folder")
-set(U8G2_DIR ${REPO_ROOT}/.pio/libdeps/wireless-paper-v1_2/U8g2_for_Adafruit_GFX/src
+set(_u8g2_default ${REPO_ROOT}/.pio/libdeps/wireless-paper-v1_2-en/U8g2_for_Adafruit_GFX/src)
+if(NOT EXISTS ${_u8g2_default}/U8g2_for_Adafruit_GFX.cpp)
+  set(_u8g2_default ${REPO_ROOT}/.pio/libdeps/wireless-paper-v1_2/U8g2_for_Adafruit_GFX/src)
+endif()
+set(U8G2_DIR ${_u8g2_default}
     CACHE PATH "U8g2_for_Adafruit_GFX/src")
 option(MD_TWIN_LEGACY "Build against the v2 (pre-resolver) renderer" OFF)
 
