@@ -10,6 +10,18 @@
 
 static constexpr const char* kMdnsHost = "pala-one";
 
+// Restart mDNS cleanly so retries or mode changes never leave stale state.
+static bool startMdns() {
+  MDNS.end();
+  if (!MDNS.begin(kMdnsHost)) {
+    Serial.println("[wifi] MDNS.begin failed");
+    return false;
+  }
+  MDNS.setInstanceName("Pala One");
+  MDNS.addService("http", "tcp", 80);
+  return true;
+}
+
 // Cached STA SSID so wifiStaPoll() can fill the WifiSession without going
 // back to NVS. Cleared by wifiStaAbort() / wifiEnd().
 static String s_staSsid;
@@ -28,6 +40,10 @@ bool wifiStaBegin() {
   s_staSsid = WifiCreds::ssid();
   const String pass = WifiCreds::pass();
 
+  // Disable modem sleep before associating so multicast mDNS queries and HTTP
+  // requests aren't delayed or dropped between DTIM beacons.
+  WiFi.setSleep(false);
+  WiFi.setHostname(kMdnsHost);
   WiFi.mode(WIFI_STA);
   WiFi.begin(s_staSsid.c_str(), pass.c_str());
   s_wifiActive = true;
@@ -38,13 +54,18 @@ WifiStaResult wifiStaPoll(WifiSession& out) {
   switch (WiFi.status()) {
     case WL_CONNECTED: {
       IPAddress ip = WiFi.localIP();
-      MDNS.begin(kMdnsHost);
-      MDNS.addService("http", "tcp", 80);
+      esp_wifi_set_ps(WIFI_PS_NONE);
+      const bool mdnsOk = startMdns();
 
-      out.mode        = WifiMode::Station;
-      out.staSsid     = s_staSsid;
-      out.primaryUrl  = String("http://") + kMdnsHost + ".local";
-      out.fallbackUrl = String("http://") + ip.toString();
+      out.mode    = WifiMode::Station;
+      out.staSsid = s_staSsid;
+      if (mdnsOk) {
+        out.primaryUrl  = String("http://") + kMdnsHost + ".local";
+        out.fallbackUrl = String("http://") + ip.toString();
+      } else {
+        out.primaryUrl  = String("http://") + ip.toString();
+        out.fallbackUrl = "";
+      }
       return WifiStaResult::Connected;
     }
     case WL_NO_SSID_AVAIL:
@@ -57,6 +78,7 @@ WifiStaResult wifiStaPoll(WifiSession& out) {
 }
 
 void wifiStaAbort() {
+  MDNS.end();
   WiFi.disconnect(true, true);
   WiFi.mode(WIFI_OFF);
   s_staSsid = "";
@@ -71,8 +93,11 @@ void wifiStaAbort() {
 WifiSession wifiBeginAccessPoint() {
   setCpuFrequencyMhz(240);
 
+  WiFi.setSleep(false);
   WiFi.mode(WIFI_AP);
+  WiFi.softAPsetHostname(kMdnsHost);
   WiFi.softAP(AP_SSID, AP_PASS);
+  startMdns();
   s_wifiActive = true;
   IPAddress ip = WiFi.softAPIP();
 
@@ -90,7 +115,6 @@ void wifiEnd() {
   WiFi.disconnect(true, true);
   WiFi.mode(WIFI_OFF);
   delay(100);
-  esp_wifi_stop();
   btStop();
   s_staSsid = "";
   s_wifiActive = false;

@@ -87,80 +87,99 @@ static void handleSleepThumb() {
   const int imgBytes = rowBytes * SCREEN_H;
   const int total = bmpHdr + imgBytes;
 
-  uint8_t fileHeader[14] = {0x42,
-                            0x4D,
-                            (uint8_t)(total & 0xFF),
-                            (uint8_t)((total >> 8) & 0xFF),
-                            (uint8_t)((total >> 16) & 0xFF),
-                            (uint8_t)((total >> 24) & 0xFF),
-                            0,
-                            0,
-                            0,
-                            0,
-                            (uint8_t)(bmpHdr & 0xFF),
-                            (uint8_t)((bmpHdr >> 8) & 0xFF),
-                            (uint8_t)((bmpHdr >> 16) & 0xFF),
-                            (uint8_t)((bmpHdr >> 24) & 0xFF)};
-  uint8_t infoHeader[40] = {40,
-                            0,
-                            0,
-                            0,
-                            (uint8_t)(SCREEN_W & 0xFF),
-                            (uint8_t)((SCREEN_W >> 8) & 0xFF),
-                            0,
-                            0,
-                            (uint8_t)(SCREEN_H & 0xFF),
-                            (uint8_t)((SCREEN_H >> 8) & 0xFF),
-                            0,
-                            0,
-                            1,
-                            0,
-                            1,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            (uint8_t)(imgBytes & 0xFF),
-                            (uint8_t)((imgBytes >> 8) & 0xFF),
-                            (uint8_t)((imgBytes >> 16) & 0xFF),
-                            (uint8_t)((imgBytes >> 24) & 0xFF),
-                            0x13,
-                            0x0B,
-                            0,
-                            0,
-                            0x13,
-                            0x0B,
-                            0,
-                            0,
-                            2,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            0};
-  // BMP palette: index 0 = black, index 1 = white. The eink panel draws
-  // 1 = white pixel, so flip the palette so the preview matches.
-  uint8_t palette[8] = {0, 0, 0, 0, 255, 255, 255, 0};
+  uint8_t hdr[bmpHdr] = {
+      0x42,
+      0x4D,
+      (uint8_t)(total & 0xFF),
+      (uint8_t)((total >> 8) & 0xFF),
+      (uint8_t)((total >> 16) & 0xFF),
+      (uint8_t)((total >> 24) & 0xFF),
+      0,
+      0,
+      0,
+      0,
+      (uint8_t)(bmpHdr & 0xFF),
+      (uint8_t)((bmpHdr >> 8) & 0xFF),
+      (uint8_t)((bmpHdr >> 16) & 0xFF),
+      (uint8_t)((bmpHdr >> 24) & 0xFF),
+      40,
+      0,
+      0,
+      0,
+      (uint8_t)(SCREEN_W & 0xFF),
+      (uint8_t)((SCREEN_W >> 8) & 0xFF),
+      0,
+      0,
+      (uint8_t)(SCREEN_H & 0xFF),
+      (uint8_t)((SCREEN_H >> 8) & 0xFF),
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      (uint8_t)(imgBytes & 0xFF),
+      (uint8_t)((imgBytes >> 8) & 0xFF),
+      (uint8_t)((imgBytes >> 16) & 0xFF),
+      (uint8_t)((imgBytes >> 24) & 0xFF),
+      0x13,
+      0x0B,
+      0,
+      0,
+      0x13,
+      0x0B,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      // BMP palette: index 0 = black, index 1 = white. The eink panel draws
+      // 1 = white pixel, so flip the palette so the preview matches.
+      0,
+      0,
+      0,
+      0,
+      255,
+      255,
+      255,
+      0,
+  };
 
+  // Flip rows bottom-up and reverse bit order in place so the whole BMP goes
+  // out in two writes instead of 125 separate TCP packets.
+  for (int top = 0, bot = SCREEN_H - 1; top <= bot; ++top, --bot) {
+    uint8_t *rTop = &buf[top * rowBytes];
+    uint8_t *rBot = &buf[bot * rowBytes];
+    if (top == bot) {
+      for (int i = 0; i < rowBytes; ++i)
+        rTop[i] = reverseBits8(rTop[i]);
+    } else {
+      for (int i = 0; i < rowBytes; ++i) {
+        const uint8_t a = reverseBits8(rTop[i]);
+        rTop[i] = reverseBits8(rBot[i]);
+        rBot[i] = a;
+      }
+    }
+  }
+
+  server.sendHeader("Cache-Control",
+                    server.hasArg("v") ? "public, max-age=3600" : "no-cache");
   if (server.hasArg("download"))
     server.sendHeader("Content-Disposition", "attachment; filename=\"screensaver.bmp\"");
   server.setContentLength(total);
   server.send(200, "image/bmp", "");
   WiFiClient client = server.client();
-  client.write(fileHeader, sizeof(fileHeader));
-  client.write(infoHeader, sizeof(infoHeader));
-  client.write(palette, sizeof(palette));
-
-  uint8_t row[rowBytes];
-  for (int y = SCREEN_H - 1; y >= 0; y--) {
-    const uint8_t *src = &buf[y * rowBytes];
-    for (int i = 0; i < rowBytes; i++)
-      row[i] = reverseBits8(src[i]);
-    client.write(row, rowBytes);
-  }
+  client.write(hdr, sizeof(hdr));
+  client.write(buf, imgBytes);
 }
 
 // ============================================================================

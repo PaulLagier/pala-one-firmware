@@ -235,7 +235,12 @@
   if (!G.document || !G.document.getElementById('view')) return;
 
   // ---- DOM -----------------------------------------------------------------
-  var doc = G.document, view = doc.getElementById('view'), S = { status: null, library: null, current: null };
+  var doc = G.document, view = doc.getElementById('view');
+  var S = { status: null, library: null, bookmarks: null, screensavers: null, settings: null };
+  var inflight = {}, ssVer = { single: 1 }, lastReaderPath = '', routeGen = 0;
+  var libRefs = null;
+  var VIEW_NAMES = ['library', 'reader', 'bookmarks', 'screensavers', 'settings'];
+  var PANELS = {};
   var store = { get: function (k, d) { try { var v = localStorage.getItem('pala.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
                 set: function (k, v) { try { localStorage.setItem('pala.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } } };
 
@@ -252,6 +257,9 @@
     for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
     return el;
   }
+  VIEW_NAMES.forEach(function (n) {
+    PANELS[n] = { name: n, el: h('div', { 'data-panel': n, hidden: true }), rendered: false, dirty: true, key: null };
+  });
   function add(el, c) {
     if (c == null || c === false) return;
     if (Array.isArray(c)) c.forEach(function (x) { add(el, x); });
@@ -274,6 +282,7 @@
     var el = doc.getElementById('toast');
     el.textContent = msg; el.className = 'show' + (isErr ? ' err' : '');
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.className = ''; }, 3200);
+    if (toastTimer && toastTimer.unref) toastTimer.unref();
   }
   function errorText(e) { return (e && e.code && DICT.en['e.' + e.code] ? t('e.' + e.code) : e && e.message) || t('err.generic'); }
 
@@ -310,32 +319,85 @@
     });
   }
 
+  function verFor(key) { return ssVer[key] || 1; }
+  function bumpVer(key) { ssVer[key] = verFor(key) + 1; }
+  function fetchOnce(key, fn) {
+    if (inflight[key]) return inflight[key];
+    var p = Promise.resolve().then(fn).then(function (r) { delete inflight[key]; return r; }, function (e) { delete inflight[key]; throw e; });
+    inflight[key] = p;
+    return p;
+  }
+  function updateSub() {
+    if (!S.status) return;
+    doc.getElementById('sub').textContent = t('firmware') + ' ' + S.status.firmware + ' · ' +
+      t('storage.free', humanBytes(S.status.storage.free), humanBytes(S.status.storage.total));
+  }
+  function setLibraryData(lib) {
+    lib.books.forEach(function (b) { b._fold = fold(b.name + ' ' + b.folder).n; });
+    S.library = lib;
+  }
   function refresh() {
-    return Promise.all([api('/api/status'), api('/api/library')]).then(function (r) {
-      S.status = r[0]; S.library = r[1];
-      doc.getElementById('sub').textContent = t('firmware') + ' ' + r[0].firmware + ' · ' + t('storage.free', humanBytes(r[0].storage.free), humanBytes(r[0].storage.total));
+    return fetchOnce('bootstrap', function () {
+      return api('/api/bootstrap').then(function (r) {
+        S.status = r.status; setLibraryData(r.library); updateSub();
+        return r;
+      });
     });
+  }
+  function markDirty() {
+    var names = arguments.length ? arguments : VIEW_NAMES;
+    [].forEach.call(names, function (name) { if (PANELS[name]) PANELS[name].dirty = true; });
+  }
+  function invalidateLibraryData() {
+    S.bookmarks = null;
+    markDirty('library', 'reader', 'bookmarks');
+  }
+  function bookById(id) {
+    return S.library ? S.library.books.filter(function (b) { return String(b.id) === String(id); })[0] || null : null;
+  }
+  function bookByPath(path) {
+    return S.library ? S.library.books.filter(function (b) { return b.path === path; })[0] || null : null;
   }
 
   function translateChrome() {
     doc.documentElement.lang = lang;
     [].forEach.call(doc.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
     [].forEach.call(doc.querySelectorAll('[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
+    updateSub();
   }
 
   // ---- Library -------------------------------------------------------------
   var queue = [];
   function canConvert() { return typeof CompressionStream === 'function' && typeof DecompressionStream === 'function'; }
+  function canToggleFormat(path, limit) {
+    var fmt = bookFormat(path);
+    var targetExt = /pbt$/.test(fmt) ? (fmt === 'md.pbt' ? '.pbt' : '.md.pbt') : (fmt === 'md' ? '.txt' : '.md');
+    var stem = path.replace(/(\.md)?\.pbt$|\.(txt|md)$/i, '');
+    return P.pbt.utf8Length(stem + targetExt) < limit;
+  }
 
-  function libraryView() {
+  function buildStorageCard() {
     var st = S.status, lib = S.library, used = st.storage.total ? st.storage.used / st.storage.total : 0;
-    var storage = card(t('storage'), h('span', { className: 'meta', text: t('storage.free', humanBytes(st.storage.free), humanBytes(st.storage.total)) }),
+    return card(t('storage'), h('span', { className: 'meta', text: t('storage.free', humanBytes(st.storage.free), humanBytes(st.storage.total)) }),
       h('div', { className: 'meter' }, h('i', { style: 'width:' + Math.round(used * 100) + '%' })),
       h('div', { className: 'stats' },
         h('div', null, h('b', { text: lib.books.length + ' / ' + st.limits.books }), h('span', { text: t('books') })),
         h('div', null, h('b', { text: lib.folders.length + ' / ' + st.limits.folders }), h('span', { text: t('folders') })),
         h('div', null, h('b', { text: humanBytes(st.storage.free) }), h('span', { text: t('free') }))));
-    return [storage, uploadCard(), foldersCard(), booksCard()];
+  }
+  function libraryView() {
+    var storageWrap = h('div', null, buildStorageCard());
+    var foldersWrap = h('div', null, foldersCard());
+    var booksWrap = h('div', null, booksCard());
+    libRefs = { storageWrap: storageWrap, foldersWrap: foldersWrap, booksWrap: booksWrap };
+    return [storageWrap, uploadCard(), foldersWrap, booksWrap];
+  }
+  function syncLibraryCards() {
+    if (!PANELS.library.rendered || PANELS.library.el.hidden || !libRefs) { markDirty('library'); return; }
+    libRefs.storageWrap.textContent = ''; libRefs.storageWrap.appendChild(buildStorageCard());
+    libRefs.foldersWrap.textContent = ''; libRefs.foldersWrap.appendChild(foldersCard());
+    libRefs.booksWrap.textContent = ''; libRefs.booksWrap.appendChild(booksCard());
+    PANELS.library.dirty = false;
   }
 
   function uploadCard() {
@@ -378,16 +440,25 @@
     clear.addEventListener('click', function () { queue = queue.filter(function (j) { return j.state !== 'done' && j.state !== 'error'; }); draw(); });
     go.addEventListener('click', function () {
       var jobs = queue.filter(function (j) { return j.state === 'ready'; }), chain = Promise.resolve();
+      var free = S.status.storage.free, uploaded = 0;
       jobs.forEach(function (job) {
         chain = chain.then(function () {
-          if (job.info.size + 8192 > S.status.storage.free) { job.state = 'error'; job.error = t('e.full'); draw(); return; }
+          if (job.info.size + 8192 > free) { job.state = 'error'; job.error = t('e.full'); draw(); return; }
           job.state = 'uploading'; job.progress = 0; draw();
-          return postFile('/upload', job.info.name, job.info.bytes, function (p) { job.progress = p; draw(); }).then(function () {
-            job.state = 'done';
-          }, function (e) { job.state = 'error'; job.error = errorText(e); }).then(function () { return refresh(); }).then(draw, draw);
+          return postFile('/upload', job.info.name, job.info.bytes, function (p) {
+            job.progress = p;
+            if (job._elStatus) job._elStatus.textContent = t('q.uploading', Math.round(p * 100));
+            if (job._elBar && job._elBar.style) job._elBar.style.width = Math.round(p * 100) + '%';
+          }).then(function () {
+            job.state = 'done'; uploaded++; free = Math.max(0, free - job.info.size);
+          }, function (e) { job.state = 'error'; job.error = errorText(e); }).then(draw, draw);
         });
       });
-      chain.then(function () { if (location.hash.slice(1) === 'library' || !location.hash) route(); });
+      chain.then(function () {
+        if (!uploaded) return;
+        invalidateLibraryData();
+        return refresh().then(syncLibraryCards, syncLibraryCards);
+      });
     });
     draw();
     return card(t('add.title'), null, drop, pack, h('div', { className: 'hint', text: t('add.packHint') }),
@@ -395,7 +466,7 @@
   }
 
   function jobRow(job, redraw) {
-    var info = job.info, meta = [], state;
+    var info = job.info, meta = [], state, barFill = null;
     if (info) {
       if (info.title) meta.push(info.title + (info.author ? ' · ' + t('q.by', info.author) : ''));
       if (info.chapters) meta.push(t('q.chapters', info.chapters));
@@ -406,6 +477,9 @@
     else if (job.state === 'uploading') state = h('span', { className: 'st', text: t('q.uploading', Math.round((job.progress || 0) * 100)) });
     else if (job.state === 'done') state = h('span', { className: 'st ok', text: t('q.done') });
     else state = h('span', { className: 'st err', text: job.error });
+    job._elStatus = state;
+    if (job.state === 'uploading') barFill = h('i', { style: 'width:' + Math.round((job.progress || 0) * 100) + '%' });
+    job._elBar = barFill;
     var peek = null, toggle = null;
     if (info && info.preview && job.state !== 'done') {
       toggle = h('button', { type: 'button', className: 'ghost small', text: t('q.preview'), on: { click: function () { job.open = !job.open; redraw(); } } });
@@ -417,7 +491,7 @@
       h('div', { className: 'grow' }, h('b', { text: info ? info.name : job.file.name }), ' ',
         info ? h('span', { className: 'badge' + (info.packed ? ' solid' : ''), text: bookFormat(info.name) }) : null,
         h('div', { className: 'meta', text: meta.join(' · ') }), state,
-        job.state === 'uploading' ? h('div', { className: 'bar' }, h('i', { style: 'width:' + Math.round((job.progress || 0) * 100) + '%' })) : null),
+        barFill ? h('div', { className: 'bar' }, barFill) : null),
       toggle, remove), peek);
   }
 
@@ -425,7 +499,10 @@
     var name = h('input', { type: 'text', maxLength: S.status.limits.folderPath, placeholder: t('folder.new') });
     var create = h('button', { type: 'button', text: t('folder.create'), on: { click: function () {
       if (!name.value.trim()) return;
-      act(api('/api/folders', { folder: name.value }), t('saved')).then(refresh).then(route, function () {});
+      act(api('/api/folders', { folder: name.value }), t('saved')).then(function () {
+        invalidateLibraryData();
+        return refresh().then(syncLibraryCards, syncLibraryCards);
+      }, function () {});
     } } });
     var folders = S.library.folders;
     return card(t('folders'), null, h('div', { className: 'row' }, h('div', { className: 'grow' }, name), create), h('div', { className: 'hint', text: t('folder.hint') }),
@@ -433,7 +510,10 @@
         return h('li', null, h('div', { className: 'row' }, h('span', { className: 'grow', text: f.name }),
           h('button', { type: 'button', className: 'danger small', text: t('delete'), on: { click: function () {
             if (!confirm(t('confirm.delete', f.name))) return;
-            act(api('/api/folders/delete', { folder: f.path }), t('book.deleted')).then(refresh).then(route, function () {});
+            act(api('/api/folders/delete', { folder: f.path }), t('book.deleted')).then(function () {
+              invalidateLibraryData();
+              return refresh().then(syncLibraryCards, syncLibraryCards);
+            }, function () {});
           } } })));
       })) : h('p', { className: 'muted', text: t('folder.none') }));
   }
@@ -443,7 +523,7 @@
     function draw() {
       var q = fold(filter.value).n;
       list.textContent = '';
-      books.filter(function (b) { return !q || fold(b.name + ' ' + b.folder).n.indexOf(q) >= 0; }).forEach(function (b) { list.appendChild(bookRow(b)); });
+      books.filter(function (b) { return !q || (b._fold || fold(b.name + ' ' + b.folder).n).indexOf(q) >= 0; }).forEach(function (b) { list.appendChild(bookRow(b)); });
     }
     filter.addEventListener('input', draw);
     draw();
@@ -455,24 +535,27 @@
         chain = chain.then(function () {
           status.textContent = t('book.packing', i + 1, todo.length, b.name);
           return packBook(b, function (p) { status.textContent = t('book.packing', i + 1, todo.length, b.name) + ' ' + Math.round(p * 100) + '%'; })
-            .then(function (r) { done++; freed += Math.max(0, b.size - r.size); }, function (e) { toast(b.name + ': ' + errorText(e), true); });
+            .then(function (r) {
+              done++; freed += Math.max(0, b.size - r.size);
+              if (r && r.path) {
+                if (lastReaderPath === b.path) lastReaderPath = r.path;
+                if (textCache.id === b.path) textCache.id = r.path;
+              }
+            }, function (e) { toast(b.name + ': ' + errorText(e), true); });
         });
       });
-      chain.then(function () { toast(t('book.packed', done, humanBytes(freed))); return refresh(); }).then(route, route);
+      chain.then(function () {
+        toast(t('book.packed', done, humanBytes(freed)));
+        invalidateLibraryData();
+        return refresh().then(syncLibraryCards, syncLibraryCards);
+      });
     } } }) : null;
     return card(t('books'), books.length > 6 ? filter : null, packAll ? h('div', null, h('div', { className: 'row' }, packAll), status, h('div', { className: 'hint', text: t('book.packHint') })) : null,
       books.length ? list : h('p', { className: 'muted', text: t('book.none') }));
   }
 
-  // Ids shift whenever the catalog changes, so each book is looked up again
-  // by path before it is downloaded.
   function packBook(book, onProgress) {
-    return api('/api/library').then(function (lib) {
-      S.library = lib;
-      var current = lib.books.filter(function (b) { return b.path === book.path; })[0];
-      if (!current) throw fail('missing');
-      return fetch('/download-book?id=' + current.id);
-    }).then(function (r) {
+    return fetch('/download-book?path=' + encodeURIComponent(book.path)).then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.arrayBuffer();
     }).then(function (buf) {
@@ -483,51 +566,78 @@
     }).then(function (text) { return JSON.parse(text); });
   }
 
+  function syncBookRename(oldPath, newPath) {
+    if (lastReaderPath === oldPath) lastReaderPath = newPath || '';
+    if (textCache.id === oldPath) {
+      if (newPath) textCache.id = newPath;
+      else textCache = { id: null, raw: '', folded: null, bytes: null };
+    }
+  }
+
   function bookRow(b) {
     var format = bookFormat(b.path), md = format === 'md' || format === 'md.pbt';
     var folders = [['', t('folder.root')]].concat(S.library.folders.map(function (f) { return [f.path, f.name]; }));
     var move = select(folders, b.folder);
+    function run(path, body, ok, keepBytes) {
+      act(api(path, body), ok).then(function (res) {
+        syncBookRename(b.path, keepBytes && res && res.path ? res.path : null);
+        invalidateLibraryData();
+        return refresh().then(syncLibraryCards, syncLibraryCards);
+      }, function () {});
+    }
     move.addEventListener('change', function () {
-      act(api('/api/books/move', { path: b.path, folder: move.value }), t('book.moved')).then(refresh).then(route, function () {});
+      run('/api/books/move', { path: b.path, folder: move.value }, t('book.moved'), true);
     });
-    function run(path, body, ok) { act(api(path, body), ok).then(refresh).then(route, function () {}); }
     return h('li', null,
       h('div', { className: 'row' }, h('h3', { className: 'grow' }, b.name, ' ', h('span', { className: 'badge' + (/pbt/.test(format) ? ' solid' : ''), text: format }))),
       h('div', { className: 'meta', text: humanBytes(b.size) + ' · ' + (b.folder || t('folder.root')) + ' · ' + t('book.page', b.page) }),
       h('div', { className: 'row', style: 'margin-top:8px' },
         h('a', { className: 'btn small', href: '#reader/' + b.id, text: t('book.read') }),
-        h('a', { className: 'btn ghost small', href: '/download-book?id=' + b.id, download: '', text: t('download') }),
-        h('button', { type: 'button', className: 'ghost small', text: md ? t('book.asTxt') : t('book.asMd'),
-          on: { click: function () { run('/api/books/format', { path: b.path, format: md ? 'txt' : 'md' }, t('saved')); } } }),
+        h('a', { className: 'btn ghost small', href: '/download-book?path=' + encodeURIComponent(b.path), download: '', text: t('download') }),
+        canToggleFormat(b.path, S.status.limits.fileName) ? h('button', { type: 'button', className: 'ghost small', text: md ? t('book.asTxt') : t('book.asMd'),
+          on: { click: function () { run('/api/books/format', { path: b.path, format: md ? 'txt' : 'md' }, t('saved'), true); } } }) : null,
         /^(txt|md)$/.test(format) && canConvert() && b.size <= P.pbt.MAX ? h('button', { type: 'button', className: 'ghost small', text: t('book.pack'),
           on: { click: function (e) {
             e.target.disabled = true;
             act(packBook(b, function (p) { e.target.textContent = t('book.pack') + ' ' + Math.round(p * 100) + '%'; }), t('saved'))
-              .then(refresh).then(route, function () { refresh().then(route); });
+              .then(function (r) { syncBookRename(b.path, r && r.path); invalidateLibraryData(); }, function () {})
+              .then(function () { return refresh(); }).then(syncLibraryCards, syncLibraryCards);
           } } }) : null,
         h('label', { className: 'grow', style: 'margin:0' }, move),
         h('button', { type: 'button', className: 'danger small', text: t('delete'),
-          on: { click: function () { if (confirm(t('confirm.delete', b.name))) run('/api/books/delete', { path: b.path }, t('book.deleted')); } } })));
+          on: { click: function () { if (confirm(t('confirm.delete', b.name))) run('/api/books/delete', { path: b.path }, t('book.deleted'), false); } } })));
   }
 
   // ---- Reader search & jump ------------------------------------------------
   var textCache = { id: null, raw: '', folded: null, bytes: null };
   function loadText(book) {
     if (textCache.id === book.path) return Promise.resolve(textCache);
-    return fetch('/readbook-text?id=' + book.id).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.arrayBuffer();
-    }).then(function (buf) {
-      textCache = { id: book.path, bytes: new Uint8Array(buf), raw: new TextDecoder().decode(buf), folded: null };
-      return textCache;
+    return fetchOnce('text:' + book.path, function () {
+      var packed = /\.pbt$/i.test(book.path) && canConvert();
+      var url = (packed ? '/download-book?path=' : '/readbook-text?path=') + encodeURIComponent(book.path);
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        var rawBytes = new Uint8Array(buf);
+        return packed ? P.pbt.unpack(rawBytes) : rawBytes;
+      }).then(function (bytes) {
+        textCache = { id: book.path, bytes: bytes, raw: new TextDecoder().decode(bytes), folded: null };
+        return textCache;
+      });
     });
   }
 
-  function readerView(id) {
-    var books = S.library.books, book = books.filter(function (b) { return String(b.id) === String(id); })[0];
+  function readerView(bookPathKey) {
+    var books = S.library.books, book = bookPathKey ? bookByPath(bookPathKey) : null;
     var pick = select([['', t('read.choose')]].concat(books.map(function (b) { return [b.id, b.name]; })), book ? book.id : '');
-    pick.addEventListener('change', function () { location.hash = pick.value === '' ? 'reader' : 'reader/' + pick.value; });
+    pick.addEventListener('change', function () {
+      var chosen = pick.value === '' ? null : bookById(pick.value);
+      lastReaderPath = chosen ? chosen.path : '';
+      location.hash = pick.value === '' ? 'reader' : 'reader/' + pick.value;
+    });
     if (!book) return [card(t('nav.reader'), null, pick)];
+    var currentMeta = h('p', { className: 'meta', text: t('read.current', book.page) });
     var status = h('p', { className: 'meta', text: t('loading') }), query = h('input', { type: 'search', placeholder: t('read.find') });
     var hits = h('div', { className: 'hits' }), excerpt = h('div', { className: 'excerpt', hidden: true });
     var jump = h('button', { type: 'button', disabled: true, text: t('read.jump') }), page = h('input', { type: 'number', min: 1, value: book.page, style: 'max-width:110px' });
@@ -535,79 +645,177 @@
     function showHit(i) {
       current = i;
       [].forEach.call(hits.children, function (b, n) { if (n === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-      var hit = found[i], raw = textCache.raw, from = Math.max(0, hit.start - 500), to = Math.min(raw.length, hit.end + 700);
-      excerpt.hidden = false; excerpt.textContent = '';
-      add(excerpt, [from ? '…' : '', raw.slice(from, hit.start), h('mark', { text: raw.slice(hit.start, hit.end) }), raw.slice(hit.end, to), to < raw.length ? '…' : '']);
-      jump.disabled = false;
+      loadText(book).then(function (c) {
+        if (current !== i) return;
+        var hit = found[i], raw = c.raw, from = Math.max(0, hit.start - 500), to = Math.min(raw.length, hit.end + 700);
+        excerpt.hidden = false; excerpt.textContent = '';
+        add(excerpt, [from ? '…' : '', raw.slice(from, hit.start), h('mark', { text: raw.slice(hit.start, hit.end) }), raw.slice(hit.end, to), to < raw.length ? '…' : '']);
+        jump.disabled = false;
+      }, function (e) { toast(errorText(e), true); });
     }
     function search() {
-      var r = findAll(textCache.raw, query.value, textCache.folded, 300);
-      textCache.folded = r.cache; found = r.hits; hits.textContent = ''; excerpt.hidden = true; jump.disabled = true;
-      if (r.empty) return;
-      status.textContent = r.total ? t('read.hits', r.total) + (r.total > found.length ? ' · ' + t('read.more', found.length) : '') : t('read.none');
-      found.forEach(function (hit, i) {
-        var raw = textCache.raw, a = Math.max(0, hit.start - 60), z = Math.min(raw.length, hit.end + 80);
-        hits.appendChild(h('button', { type: 'button', on: { click: function () { showHit(i); } } },
-          (a ? '…' : '') + raw.slice(a, hit.start).replace(/\s+/g, ' '), h('mark', { text: raw.slice(hit.start, hit.end) }), raw.slice(hit.end, z).replace(/\s+/g, ' ') + '…'));
-      });
-      if (found.length) showHit(0);
+      loadText(book).then(function (c) {
+        var r = findAll(c.raw, query.value, c.folded, 300);
+        c.folded = r.cache; found = r.hits; hits.textContent = ''; excerpt.hidden = true; jump.disabled = true;
+        if (r.empty) return;
+        status.textContent = r.total ? t('read.hits', r.total) + (r.total > found.length ? ' · ' + t('read.more', found.length) : '') : t('read.none');
+        found.forEach(function (hit, i) {
+          var raw = c.raw, a = Math.max(0, hit.start - 60), z = Math.min(raw.length, hit.end + 80);
+          hits.appendChild(h('button', { type: 'button', on: { click: function () { showHit(i); } } },
+            (a ? '…' : '') + raw.slice(a, hit.start).replace(/\s+/g, ' '), h('mark', { text: raw.slice(hit.start, hit.end) }), raw.slice(hit.end, z).replace(/\s+/g, ' ') + '…'));
+        });
+        if (found.length) showHit(0);
+      }, function (e) { status.textContent = errorText(e); });
     }
     query.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
     jump.addEventListener('click', function () {
       if (current < 0) return;
-      var offset = utf8Offset(textCache.raw, found[current].start);
-      act(api('/api/books/jump', { path: book.path, offset: offset }), t('read.jumped', offset)).then(refresh, function () {});
+      loadText(book).then(function (c) {
+        var offset = utf8Offset(c.raw, found[current].start);
+        return act(api('/api/books/jump', { path: book.path, offset: offset }), t('read.jumped', offset)).then(function () {
+          book.offset = offset;
+          markDirty('library');
+        });
+      }).catch(function () {});
     });
     var goPage = h('button', { type: 'button', className: 'ghost', text: t('read.page'), on: { click: function () {
       var n = parseInt(page.value, 10);
-      if (n > 0) act(api('/api/books/jump', { path: book.path, page: n }), t('read.pageSet', n)).then(refresh, function () {});
+      if (n > 0) act(api('/api/books/jump', { path: book.path, page: n }), t('read.pageSet', n)).then(function () {
+        book.page = n;
+        currentMeta.textContent = t('read.current', n);
+        markDirty('library');
+      }, function () {});
     } } });
     loadText(book).then(function (c) { status.textContent = t('read.loaded', humanBytes(c.bytes.length)); }, function (e) { status.textContent = errorText(e); });
-    return [card(t('nav.reader'), null, pick, h('p', { className: 'meta', text: t('read.current', book.page) }),
+    return [card(t('nav.reader'), null, pick, currentMeta,
       h('div', { className: 'row', style: 'margin-top:8px' }, h('div', { className: 'grow' }, query), h('button', { type: 'button', text: t('read.go'), on: { click: search } })),
       status, hits, excerpt, h('div', { className: 'row', style: 'margin-top:10px' }, jump, h('span', { className: 'grow' }), page, goPage))];
   }
 
   // ---- Bookmarks -----------------------------------------------------------
-  function bookmarksView() {
-    var wrap = h('div', null, h('p', { className: 'muted', text: t('loading') }));
-    api('/api/bookmarks').then(function (data) {
-      wrap.textContent = '';
-      if (!data.books.length) { wrap.appendChild(card(t('nav.bookmarks'), null, h('p', { className: 'muted', text: t('bm.none') }))); return; }
-      data.books.forEach(function (book) {
-        var item = S.library.books.filter(function (b) { return b.path === book.path; })[0] || book;
-        wrap.appendChild(card(book.name, h('a', { className: 'btn ghost small', href: '/exportbm?book=' + book.id, text: t('bm.export') }),
-          h('ul', { className: 'list' }, book.bookmarks.map(function (m) {
-            var peek = h('div', { className: 'excerpt', hidden: true });
-            return h('li', null, h('div', { className: 'row' },
-              h('div', { className: 'grow' }, h('span', { className: 'badge', text: t('bm.page', m.page) }), ' ', m.label || ''),
-              h('button', { type: 'button', className: 'ghost small', text: t('bm.show'), on: { click: function () {
-                if (!peek.hidden) { peek.hidden = true; return; }
-                loadText(item).then(function (c) {
-                  peek.textContent = new TextDecoder().decode(c.bytes.subarray(m.offset, m.offset + 900)).replace(/^\uFFFD+/, '');
-                  peek.hidden = false;
-                }, function (e) { toast(errorText(e), true); });
-              } } }),
-              h('button', { type: 'button', className: 'danger small', text: t('delete'), on: { click: function () {
-                if (!confirm(t('confirm.delete', m.label || t('bm.page', m.page)))) return;
-                act(api('/api/bookmarks/delete', { path: book.path, ref: m.ref }), t('book.deleted')).then(route, function () {});
-              } } })), peek);
-          }))));
-      });
-    }, function (e) { wrap.textContent = errorText(e); });
-    return [wrap];
+  function renderBookmarks(target, data) {
+    target.textContent = '';
+    if (!data.books.length) { target.appendChild(card(t('nav.bookmarks'), null, h('p', { className: 'muted', text: t('bm.none') }))); return; }
+    data.books.forEach(function (book) {
+      var item = bookByPath(book.path) || book;
+      target.appendChild(card(book.name, h('a', { className: 'btn ghost small', href: '/exportbm?book=' + book.id, text: t('bm.export') }),
+        h('ul', { className: 'list' }, book.bookmarks.map(function (m) {
+          var peek = h('div', { className: 'excerpt', hidden: true });
+          return h('li', null, h('div', { className: 'row' },
+            h('div', { className: 'grow' }, h('span', { className: 'badge', text: t('bm.page', m.page) }), ' ', m.label || ''),
+            h('button', { type: 'button', className: 'ghost small', text: t('bm.show'), on: { click: function () {
+              if (!peek.hidden) { peek.hidden = true; return; }
+              loadText(item).then(function (c) {
+                peek.textContent = new TextDecoder().decode(c.bytes.subarray(m.offset, m.offset + 900)).replace(/^\uFFFD+/, '');
+                peek.hidden = false;
+              }, function (e) { toast(errorText(e), true); });
+            } } }),
+            h('button', { type: 'button', className: 'danger small', text: t('delete'), on: { click: function () {
+              if (!confirm(t('confirm.delete', m.label || t('bm.page', m.page)))) return;
+              act(api('/api/bookmarks/delete', { path: book.path, ref: m.ref }), t('book.deleted')).then(function () {
+                book.bookmarks = book.bookmarks.filter(function (x) { return x !== m; }).map(function (x, idx) {
+                  x.index = idx;
+                  var dot = x.ref ? x.ref.indexOf('.') : -1;
+                  if (dot > 0) x.ref = String(idx) + x.ref.slice(dot);
+                  return x;
+                });
+                S.bookmarks.books = S.bookmarks.books.filter(function (b) { return b.bookmarks.length > 0; });
+                markDirty('bookmarks');
+                route();
+              }, function () {});
+            } } })), peek);
+        }))));
+    });
+  }
+  function bookmarksView(panel, gen) {
+    if (S.bookmarks) {
+      renderBookmarks(panel.el, S.bookmarks);
+      panel.rendered = true; panel.dirty = false; panel.key = null;
+      return;
+    }
+    if (!panel.rendered) renderPanelSync(panel, [h('p', { className: 'muted', text: t('loading') })], null);
+    fetchOnce('bookmarks', function () {
+      return api('/api/bookmarks').then(function (data) { S.bookmarks = data; return data; });
+    }).then(function (data) {
+      if (gen !== routeGen) return;
+      renderBookmarks(panel.el, data);
+      panel.rendered = true; panel.dirty = false;
+    }, function (e) {
+      if (gen !== routeGen) return;
+      panel.el.textContent = errorText(e);
+      panel.dirty = true;
+    });
   }
 
   // ---- Screensavers --------------------------------------------------------
   var D = P.dither, ed = { pic: null, rotate: 0, zoom: 100, panX: 0, panY: 0, mode: 'fit', brightness: 0, contrast: 0, threshold: 128, method: 'floyd', invert: false, bits: null };
-  function screensaversView() {
-    var wrap = h('div', null, h('p', { className: 'muted', text: t('loading') }));
-    api('/api/screensavers').then(function (ss) { wrap.textContent = ''; add(wrap, [editorCard(ss), modeCard(ss), slotsCard(ss)]); },
-      function (e) { wrap.textContent = errorText(e); });
-    return [wrap];
+  var thumbQueue = [], thumbActive = 0, thumbRunId = 0;
+  function resetThumbs() {
+    thumbRunId++;
+    thumbQueue.forEach(function (item) { if (item.timer) clearTimeout(item.timer); });
+    thumbQueue = []; thumbActive = 0;
+  }
+  function pumpThumbs() {
+    while (thumbActive < 2 && thumbQueue.length) {
+      (function (item) {
+        if (item.runId !== thumbRunId) return;
+        thumbActive++;
+        var done = false;
+        function finish() {
+          if (done) return;
+          done = true;
+          if (item.timer) clearTimeout(item.timer);
+          thumbActive--;
+          pumpThumbs();
+        }
+        item.img.addEventListener('load', finish);
+        item.img.addEventListener('error', finish);
+        item.timer = setTimeout(finish, 3000);
+        if (item.timer && item.timer.unref) item.timer.unref();
+        item.img.src = item.url;
+        if (item.img.complete) finish();
+      })(thumbQueue.shift());
+    }
+  }
+  function thumbImg(url, alt, lazy) {
+    var props = { alt: alt };
+    if (lazy) props.loading = 'lazy';
+    var img = h('img', props);
+    thumbQueue.push({ img: img, url: url, runId: thumbRunId, timer: null });
+    return img;
   }
 
-  function editorCard(ss) {
+  function screensaversView(panel, gen) {
+    function mount(ss) {
+      var statusWrap = h('div', null), edHandle;
+      function drawStatus(nextSs) {
+        resetThumbs();
+        statusWrap.textContent = '';
+        add(statusWrap, [modeCard(nextSs, drawStatus), slotsCard(nextSs, drawStatus)]);
+        pumpThumbs();
+        if (edHandle) edHandle.updateDest(nextSs);
+      }
+      edHandle = editorCard(ss, drawStatus);
+      panel.el.textContent = '';
+      add(panel.el, [edHandle.el, statusWrap]);
+      drawStatus(ss);
+      panel.rendered = true; panel.dirty = false; panel.key = null;
+    }
+    if (S.screensavers) { mount(S.screensavers); return; }
+    if (!panel.rendered) renderPanelSync(panel, [h('p', { className: 'muted', text: t('loading') })], null);
+    fetchOnce('screensavers', function () {
+      return api('/api/screensavers').then(function (ss) { S.screensavers = ss; return ss; });
+    }).then(function (ss) {
+      if (gen !== routeGen) return;
+      mount(ss);
+    }, function (e) {
+      if (gen !== routeGen) return;
+      panel.el.textContent = errorText(e);
+      panel.dirty = true;
+    });
+  }
+
+  function editorCard(ss, onUpdated) {
     var preview = h('canvas', { className: 'eink', width: D.W, height: D.H }), ctx = preview.getContext('2d');
     var work = h('canvas', { width: D.W, height: D.H }), wctx = work.getContext('2d', { willReadFrequently: true });
     var file = h('input', { type: 'file', accept: 'image/*,.bin' });
@@ -623,11 +831,21 @@
     method.addEventListener('change', function () { ed.method = method.value; render(); });
     fit.addEventListener('change', function () { ed.mode = fit.value; render(); });
     invert.input.addEventListener('change', function () { ed.invert = invert.input.checked; render(); });
-    var dests = [['auto', ss.nextFree >= 0 ? t('ss.auto') + ' (' + t('ss.slot', ss.nextFree) + ')' : t('ss.full')], ['single', t('ss.single')]]
-      .concat(ss.slots.map(function (s) { return [s.slot, t('ss.slot', s.slot) + (s.populated ? ' ✕' : '')]; }));
-    var dest = select(dests, ss.nextFree >= 0 ? 'auto' : 'single');
+    function buildDestOpts(nextSs) {
+      return [['auto', nextSs.nextFree >= 0 ? t('ss.auto') + ' (' + t('ss.slot', nextSs.nextFree) + ')' : t('ss.full')], ['single', t('ss.single')]]
+        .concat(nextSs.slots.map(function (s) { return [s.slot, t('ss.slot', s.slot) + (s.populated ? ' ✕' : '')]; }));
+    }
+    var dest = select(buildDestOpts(ss), ss.nextFree >= 0 ? 'auto' : 'single');
+    function updateDest(nextSs) {
+      var prev = dest.value;
+      dest.textContent = '';
+      buildDestOpts(nextSs).forEach(function (o) { dest.appendChild(h('option', { value: String(o[0]), text: o[1] })); });
+      if (prev === 'single' || (prev !== 'auto' && nextSs.slots.some(function (s) { return String(s.slot) === prev; }))) dest.value = prev;
+      else dest.value = nextSs.nextFree >= 0 ? 'auto' : 'single';
+    }
     function sync() { for (var k in sliders) sliders[k].value = ed[k]; }
     function render() {
+      if (!wctx || !ctx) return;
       wctx.fillStyle = '#fff'; wctx.fillRect(0, 0, D.W, D.H);
       if (ed.pic) {
         var p = D.place(ed.pic.width, ed.pic.height, ed);
@@ -676,63 +894,115 @@
       if (!ed.pic) { toast(t('ss.noImage'), true); return; }
       var target = dest.value, url = '/api/screensavers/upload' + (target === 'single' ? '?single=1' : target === 'auto' ? '' : '?slot=' + target);
       send.disabled = true;
-      postFile(url, 'screensaver.bin', D.pack(ed.bits)).then(function () { toast(t('ss.sent')); route(); }, function (e) { toast(errorText(e), true); })
+      postFile(url, 'screensaver.bin', D.pack(ed.bits)).then(function (text) {
+        toast(t('ss.sent'));
+        var res = {};
+        try { res = JSON.parse(text); } catch (e) { /* plain fallback */ }
+        bumpVer(res.single ? 'single' : 'slot:' + res.slot);
+        S.screensavers = null;
+        return fetchOnce('screensavers', function () {
+          return api('/api/screensavers').then(function (nextSs) { S.screensavers = nextSs; return nextSs; });
+        });
+      }).then(function (nextSs) {
+        if (onUpdated && nextSs) onUpdated(nextSs);
+      }, function (e) { toast(errorText(e), true); })
         .then(function () { send.disabled = false; });
     } } });
     render();
-    return card(t('ss.editor'), null,
-      h('div', { className: 'grid' },
-        h('div', null, field(t('ss.source'), file), preview, h('div', { className: 'hint', text: t('ss.hint') }),
-          h('div', { className: 'row', style: 'margin-top:8px' }, fit,
-            h('button', { type: 'button', className: 'ghost small', text: t('ss.rotate'), on: { click: function () { ed.rotate = (ed.rotate + 90) % 360; render(); } } }),
-            h('button', { type: 'button', className: 'ghost small', text: t('ss.reset'), on: { click: reset } }))),
-        h('div', null, field(t('ss.method'), method), field(t('ss.threshold'), sliders.threshold), field(t('ss.brightness'), sliders.brightness),
-          field(t('ss.contrast'), sliders.contrast), invert, field(t('ss.zoom'), sliders.zoom), field(t('ss.panX'), sliders.panX), field(t('ss.panY'), sliders.panY))),
-      h('div', { className: 'row end', style: 'margin-top:10px' }, h('label', { style: 'margin:0', text: t('ss.dest') }), dest, send));
+    return {
+      updateDest: updateDest,
+      el: card(t('ss.editor'), null,
+        h('div', { className: 'grid' },
+          h('div', null, field(t('ss.source'), file), preview, h('div', { className: 'hint', text: t('ss.hint') }),
+            h('div', { className: 'row', style: 'margin-top:8px' }, fit,
+              h('button', { type: 'button', className: 'ghost small', text: t('ss.rotate'), on: { click: function () { ed.rotate = (ed.rotate + 90) % 360; render(); } } }),
+              h('button', { type: 'button', className: 'ghost small', text: t('ss.reset'), on: { click: reset } }))),
+          h('div', null, field(t('ss.method'), method), field(t('ss.threshold'), sliders.threshold), field(t('ss.brightness'), sliders.brightness),
+            field(t('ss.contrast'), sliders.contrast), invert, field(t('ss.zoom'), sliders.zoom), field(t('ss.panX'), sliders.panX), field(t('ss.panY'), sliders.panY))),
+        h('div', { className: 'row end', style: 'margin-top:10px' }, h('label', { style: 'margin:0', text: t('ss.dest') }), dest, send))
+    };
   }
 
-  function modeCard(ss) {
+  function modeCard(ss, onUpdated) {
     var mode = select([['single', t('ss.modeSingle')], ['cycle', t('ss.modeCycle')], ['shuffle', t('ss.modeShuffle')]], ss.mode);
-    mode.addEventListener('change', function () { act(api('/api/screensavers/select', { mode: mode.value }), t('saved')).catch(function () {}); });
+    mode.addEventListener('change', function () {
+      act(api('/api/screensavers/select', { mode: mode.value }), t('saved')).then(function (nextSs) {
+        S.screensavers = nextSs;
+      }, function () {});
+    });
     var single = ss.single
-      ? h('div', { className: 'slot', style: 'max-width:260px' }, h('img', { src: '/screensavers/thumb?single=1&v=' + Date.now(), alt: t('ss.single') }),
+      ? h('div', { className: 'slot', style: 'max-width:260px' }, thumbImg('/screensavers/thumb?single=1&v=' + verFor('single'), t('ss.single'), false),
           h('div', { className: 'row', style: 'margin-top:6px' }, h('a', { className: 'btn ghost small', href: '/screensavers/download?single=1', text: 'BIN' }),
             h('button', { type: 'button', className: 'danger small', text: t('delete'), on: { click: function () {
-              if (confirm(t('confirm.delete', t('ss.single')))) act(api('/api/screensavers/delete', { single: true }), t('book.deleted')).then(route, function () {});
+              if (!confirm(t('confirm.delete', t('ss.single')))) return;
+              act(api('/api/screensavers/delete', { single: true }), t('book.deleted')).then(function (nextSs) {
+                S.screensavers = nextSs; bumpVer('single'); onUpdated(nextSs);
+              }, function () {});
             } } })))
       : h('p', { className: 'muted', text: t('ss.noSingle') });
     return card(t('ss.mode'), null, field(t('ss.mode'), mode), h('h3', { style: 'margin-top:12px', text: t('ss.single') }), single);
   }
 
-  function slotsCard(ss) {
+  function slotsCard(ss, onUpdated) {
     return card(t('ss.slots'), h('span', { className: 'meta', text: ss.slots.filter(function (s) { return s.populated; }).length + ' / ' + ss.maxSlots }),
       h('div', { className: 'slots' }, ss.slots.map(function (s) {
         return h('div', { className: 'slot' }, h('div', { className: 'meta', text: t('ss.slot', s.slot) }),
-          s.populated ? h('img', { src: '/screensavers/thumb?slot=' + s.slot + '&v=' + Date.now(), alt: t('ss.slot', s.slot), loading: 'lazy' }) : h('div', { className: 'empty', text: t('ss.empty') }),
+          s.populated ? thumbImg('/screensavers/thumb?slot=' + s.slot + '&v=' + verFor('slot:' + s.slot), t('ss.slot', s.slot), true)
+                      : h('div', { className: 'empty', text: t('ss.empty') }),
           s.populated ? h('div', { className: 'row', style: 'margin-top:6px' },
-            h('button', { type: 'button', className: 'ghost small', text: t('ss.use'), on: { click: function () { act(api('/api/screensavers/select', { slot: s.slot }), t('saved')).then(route, function () {}); } } }),
+            h('button', { type: 'button', className: 'ghost small', text: t('ss.use'), on: { click: function () {
+              act(api('/api/screensavers/select', { slot: s.slot }), t('saved')).then(function (nextSs) {
+                S.screensavers = nextSs; bumpVer('single'); onUpdated(nextSs);
+              }, function () {});
+            } } }),
             h('a', { className: 'btn ghost small', href: '/screensavers/download?slot=' + s.slot, text: 'BIN' }),
             h('button', { type: 'button', className: 'danger small', text: '✕', title: t('delete'), on: { click: function () {
-              if (confirm(t('confirm.delete', t('ss.slot', s.slot)))) act(api('/api/screensavers/delete', { slot: s.slot }), t('book.deleted')).then(route, function () {});
+              if (!confirm(t('confirm.delete', t('ss.slot', s.slot)))) return;
+              act(api('/api/screensavers/delete', { slot: s.slot }), t('book.deleted')).then(function (nextSs) {
+                S.screensavers = nextSs; bumpVer('slot:' + s.slot); onUpdated(nextSs);
+              }, function () {});
             } } })) : null);
       })));
   }
 
   // ---- Settings ------------------------------------------------------------
   var GESTURES = ['short', 'double', 'triple', 'quad', 'long', 'extraLong', 'clickHold'], TIMINGS = ['gap', 'sequence', 'long', 'veryLong', 'debounce'], MENU = [2, 5, 6, 8, 7, 9];
-  function settingsView() {
-    var wrap = h('div', null, h('p', { className: 'muted', text: t('loading') }));
-    api('/api/settings').then(function (s) { wrap.textContent = ''; add(wrap, settingsCards(s)); }, function (e) { wrap.textContent = errorText(e); });
-    return [wrap];
+  function settingsView(panel, gen) {
+    if (S.settings) {
+      renderPanelSync(panel, settingsCards(S.settings), null);
+      return;
+    }
+    if (!panel.rendered) renderPanelSync(panel, [h('p', { className: 'muted', text: t('loading') })], null);
+    fetchOnce('settings', function () {
+      return api('/api/settings').then(function (s) { S.settings = s; return s; });
+    }).then(function (s) {
+      if (gen !== routeGen) return;
+      renderPanelSync(panel, settingsCards(s), null);
+    }, function (e) {
+      if (gen !== routeGen) return;
+      panel.el.textContent = errorText(e);
+      panel.dirty = true;
+    });
   }
-  function saveRow(collect) {
+  function saveRow(collect, onSaved) {
     var b = h('button', { type: 'button', text: t('save') });
     b.addEventListener('click', function () {
       b.disabled = true;
       act(api('/api/settings', collect()), t('saved')).then(function (s) {
-        if (s.language !== S.status.language) { S.status.language = s.language; if (!store.get('lang', null)) { setLang(s.language); translateChrome(); } }
-        return refresh();
-      }).then(route, function () {}).then(function () { b.disabled = false; });
+        S.settings = s;
+        if (S.status && s.language !== S.status.language) {
+          S.status.language = s.language;
+          if (!store.get('lang', null)) {
+            setLang(s.language);
+            translateChrome();
+            markDirty();
+            route();
+            return;
+          }
+        }
+        if (onSaved) onSaved(s);
+        PANELS.settings.dirty = false;
+      }, function () {}).then(function () { b.disabled = false; });
     });
     return h('div', { className: 'row end', style: 'margin-top:10px' }, b);
   }
@@ -743,7 +1013,7 @@
 
     var title = h('input', { type: 'text', maxLength: 31, value: s.headerTitle, placeholder: s.headerTitleDefault }), flip = check(t('set.flip'), s.flipScreen);
     cards.push(card(t('set.device'), null, field(t('set.header'), title, t('set.headerHint', s.headerTitleDefault)), flip,
-      saveRow(function () { return { headerTitle: title.value, flipScreen: flip.input.checked }; })));
+      saveRow(function () { return { headerTitle: title.value, flipScreen: flip.input.checked }; }, function (ns) { title.value = ns.headerTitle; })));
 
     var sleepIcon = check(t('set.sleepIcon'), s.sleepIcon), battery = check(t('set.battery'), s.batteryIndicators);
     cards.push(card(t('set.icons'), null, sleepIcon, battery, saveRow(function () { return { sleepIcon: sleepIcon.input.checked, batteryIndicators: battery.input.checked }; })));
@@ -751,7 +1021,9 @@
     var menuOpts = [[-1, t('set.hidden')]].concat(MENU.map(function (v) { return [v, t('m.' + v)]; }));
     var menu = MENU.map(function (v, i) { return select(menuOpts, s.libraryMenu[i] === undefined ? -1 : s.libraryMenu[i]); });
     var menuReset = h('button', { type: 'button', className: 'ghost', text: t('set.menuReset'), on: { click: function () {
-      act(api('/api/settings', { libraryMenuReset: true }), t('saved')).then(route, function () {});
+      act(api('/api/settings', { libraryMenuReset: true }), t('saved')).then(function (ns) {
+        S.settings = ns; markDirty('settings'); route();
+      }, function () {});
     } } });
     cards.push(card(t('set.menu'), null, h('p', { className: 'hint', text: t('set.menuHint') }),
       h('div', { className: 'grid' }, menu.map(function (m, i) { return field(t('set.slotN', i + 1), m); })),
@@ -786,7 +1058,9 @@
 
     var ssid = h('input', { type: 'text', maxLength: 32, value: s.wifi.ssid }), pass = h('input', { type: 'password', maxLength: 64, placeholder: s.wifi.hasPassword ? t('set.passKeep') : '', autocomplete: 'new-password' });
     cards.push(card(t('set.wifi'), null, h('div', { className: 'grid' }, field(t('set.ssid'), ssid), field(t('set.pass'), pass)), h('p', { className: 'hint', text: t('set.wifiHint') }),
-      saveRow(function () { return { wifi: { ssid: ssid.value, password: pass.value } }; })));
+      saveRow(function () { return { wifi: { ssid: ssid.value, password: pass.value } }; }, function (ns) {
+        ssid.value = ns.wifi.ssid; pass.value = ''; pass.placeholder = ns.wifi.hasPassword ? t('set.passKeep') : '';
+      })));
 
     var net = st.network.mode === 'sta' ? t('st.sta', st.network.ssid || '') : st.network.mode === 'ap' ? t('st.ap') : t('st.off');
     cards.push(card(t('set.status'), null, h('div', { className: 'stats' },
@@ -807,20 +1081,55 @@
   }
 
   // ---- Routing -------------------------------------------------------------
-  var VIEWS = { library: libraryView, reader: readerView, bookmarks: bookmarksView, screensavers: screensaversView, settings: settingsView };
+  function mountPanels() {
+    if (PANELS.library.el.parentNode === view) return;
+    view.textContent = '';
+    VIEW_NAMES.forEach(function (n) { view.appendChild(PANELS[n].el); });
+  }
+  function renderPanelSync(panel, nodes, key) {
+    panel.el.textContent = '';
+    add(panel.el, nodes);
+    panel.rendered = true;
+    panel.dirty = false;
+    panel.key = key === undefined ? null : key;
+  }
   function route() {
-    var parts = (location.hash.slice(1) || 'library').split('/'), name = VIEWS[parts[0]] ? parts[0] : 'library';
+    mountPanels();
+    var gen = ++routeGen;
+    var parts = (location.hash.slice(1) || 'library').split('/'), name = PANELS[parts[0]] ? parts[0] : 'library';
     [].forEach.call(doc.querySelectorAll('#nav a'), function (a) {
       if (a.getAttribute('data-view') === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    var nodes;
-    try { nodes = VIEWS[name](parts[1]); } catch (e) { nodes = [card(t('err.generic'), null, h('p', { text: errorText(e) }))]; }
-    view.textContent = '';
-    add(view, nodes);
+    VIEW_NAMES.forEach(function (n) { PANELS[n].el.hidden = n !== name; });
+
+    var panel = PANELS[name], key = null;
+    if (name === 'reader') {
+      var book = null;
+      if (parts[1] !== undefined && parts[1] !== '') {
+        book = bookById(parts[1]);
+        lastReaderPath = book ? book.path : '';
+      } else if (lastReaderPath) {
+        book = bookByPath(lastReaderPath);
+        if (!book) lastReaderPath = '';
+      }
+      key = book ? book.path : '';
+    }
+
+    if (panel.rendered && !panel.dirty && panel.key === key) return;
+    try {
+      if (name === 'library') renderPanelSync(panel, libraryView(), null);
+      else if (name === 'reader') renderPanelSync(panel, readerView(key), key);
+      else if (name === 'bookmarks') bookmarksView(panel, gen);
+      else if (name === 'screensavers') screensaversView(panel, gen);
+      else if (name === 'settings') settingsView(panel, gen);
+    } catch (e) {
+      renderPanelSync(panel, [card(t('err.generic'), null, h('p', { text: errorText(e) }))], key);
+      panel.dirty = true;
+    }
   }
 
   [].forEach.call(doc.querySelectorAll('[data-lang]'), function (b) {
-    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); store.set('lang', lang); translateChrome(); route(); });
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); store.set('lang', lang); translateChrome(); markDirty(); route(); });
   });
   G.addEventListener('hashchange', route);
   refresh().then(function () {

@@ -656,14 +656,13 @@
         var item = manifest[attr(ref, 'idref')];
         return item && zip.entries[item.href] && { href: item.href, properties: item.properties, linear: attr(ref, 'linear') !== 'no' };
       }).filter(Boolean);
-      var job = Promise.resolve();
-      spine.forEach(function (item) {
-        job = job.then(function () { return zip.text(item.href); }).then(function (html) {
+      return P.pbt.mapPool(spine.length, 6, function (idx) {
+        var item = spine[idx];
+        return zip.text(item.href).then(function (html) {
           item.source = html;
           item.body = bodyOf(parseHtml(parseXml, html));
         });
-      });
-      return job.then(function () {
+      }).then(function () {
         var linear = spine.filter(function (item) { return item.linear; });
         var hidden = linear.filter(function (item) { return looksEncrypted(item.source); }).length;
         if (hidden && hidden >= Math.max(1, Math.ceil(linear.length * 0.5))) throw EpubError('drm');

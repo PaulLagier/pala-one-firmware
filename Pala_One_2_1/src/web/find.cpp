@@ -42,9 +42,18 @@ int requireBookId(const char *arg = "id") {
 //  Decode incrementally; never load a complete book into device RAM.
 // ============================================================================
 static void handleReadbookText() {
-  int id = requireBookId();
-  if (id < 0)
-    return;
+  int id = -1;
+  if (server.hasArg("path")) {
+    id = bookIndexForPath(server.arg("path"));
+    if (id < 0 || id >= g_library.bookCount) {
+      server.send(404, "text/plain; charset=utf-8", D_WEB_ERR_NOT_FOUND);
+      return;
+    }
+  } else {
+    id = requireBookId();
+    if (id < 0)
+      return;
+  }
 
   String path = String(g_library.books[id].path);
   File f = FS.open(path, "r");
@@ -55,6 +64,7 @@ static void handleReadbookText() {
 
   BookReadStream stream(f);
   if (!stream.valid()) {
+    f.close();
     server.send(500, "text/plain", D_WEB_ERR_OPEN_FAILED);
     return;
   }
@@ -63,7 +73,7 @@ static void handleReadbookText() {
   server.send(200, "text/plain; charset=utf-8", "");
   WiFiClient client = server.client();
 
-  uint8_t buf[512];
+  uint8_t buf[2048];
   while (stream.available() && client.connected()) {
     size_t got = 0;
     while (got < sizeof(buf)) {

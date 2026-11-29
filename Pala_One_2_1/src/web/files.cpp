@@ -28,13 +28,21 @@
 // ============================================================================
 
 static void handleDownloadBook() {
-  if (!server.hasArg("id")) {
+  int id = -1;
+  if (server.hasArg("path")) {
+    id = bookIndexForPath(server.arg("path"));
+    if (id < 0 || id >= g_library.bookCount) {
+      server.send(404, "text/plain; charset=utf-8", D_WEB_ERR_NOT_FOUND);
+      return;
+    }
+  } else if (server.hasArg("id")) {
+    id = server.arg("id").toInt();
+    if (id < 0 || id >= g_library.bookCount) {
+      server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_ID);
+      return;
+    }
+  } else {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_ID);
-    return;
-  }
-  int id = server.arg("id").toInt();
-  if (id < 0 || id >= g_library.bookCount) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_ID);
     return;
   }
 
@@ -50,15 +58,16 @@ static void handleDownloadBook() {
                             : filename.endsWith(".md") ? "text/markdown; charset=utf-8"
                                                        : "text/plain; charset=utf-8";
   server.setContentLength(f.size());
+  server.sendHeader("Cache-Control", "no-store");
   server.sendHeader("Content-Disposition",
                     "attachment; filename=\"" + filename + "\"");
   server.send(200, contentType, "");
 
   WiFiClient client = server.client();
-  uint8_t buf[512];
-  while (f.available()) {
+  uint8_t buf[2048];
+  while (f.available() && client.connected()) {
     size_t n = f.read(buf, sizeof(buf));
-    if (n > 0) client.write(buf, n);
+    if (n > 0 && client.write(buf, n) != n) break;
   }
   f.close();
 }

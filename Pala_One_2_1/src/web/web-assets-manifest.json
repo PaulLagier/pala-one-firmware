@@ -55,52 +55,31 @@
       "gzipSHA256": "d76f541aa36e6803328baf047eb7a083520b2a372a4d8ace077fc6c288190a89"
     },
     {
-      "name": "SpaPbtJs",
-      "file": "spa-pbt.js",
-      "url": "/assets/spa-pbt.0d60f8ce4471.js",
-      "rawBytes": 7614,
-      "gzipBytes": 2859,
-      "rawSHA256": "0d60f8ce44713dd08b81f0691be9735aa24a8271748ce1d4f3fa0317a7c1ffc6",
-      "gzipSHA256": "5401e189335120a0a6dbfd2f86c88cc4f4b9df42f82d070d67424d7281a300a3"
-    },
-    {
-      "name": "SpaEpubJs",
-      "file": "spa-epub.js",
-      "url": "/assets/spa-epub.8a0953c96804.js",
-      "rawBytes": 30525,
-      "gzipBytes": 9110,
-      "rawSHA256": "8a0953c968047710da440e44142c1ac57a857079603158ca736466d8d2f84579",
-      "gzipSHA256": "8816b10e7ab552d4e6d24c5016b69667f09b90625a82657d2e8f52e791a62526"
-    },
-    {
-      "name": "SpaDitherJs",
-      "file": "spa-dither.js",
-      "url": "/assets/spa-dither.ed2740f9e883.js",
-      "rawBytes": 3590,
-      "gzipBytes": 1516,
-      "rawSHA256": "ed2740f9e8837d483b00c2c42ec152280b0082444de9dc4b2c80407edb64618e",
-      "gzipSHA256": "d9651503b3390b43686d1f0c3e532aada14d82630ccdd481da77eca255804869"
-    },
-    {
       "name": "SpaJs",
       "file": "spa.js",
-      "url": "/assets/spa.da41ff0af779.js",
-      "rawBytes": 64857,
-      "gzipBytes": 18528,
-      "rawSHA256": "da41ff0af77953766b6c93452c0d32cc49ae8c1d452e182b4bb3d9e6068db43b",
-      "gzipSHA256": "63d9fc2e95da9dc750cfc699c6ff1639b71ebd4c8cccc9ac0718d0219550f872"
+      "url": "/assets/spa.777d368d4d83.js",
+      "rawBytes": 118390,
+      "gzipBytes": 33412,
+      "rawSHA256": "777d368d4d8303675f0fe8f25d133fbc5bf50c0ddb01202f13ec1ac4bf516d21",
+      "gzipSHA256": "4a8d7226db745a698937cb0b292c12896e7f6533d4c3a654393334def664d6d9",
+      "files": [
+        "spa-pbt.js",
+        "spa-epub.js",
+        "spa-dither.js",
+        "spa.js"
+      ]
     },
     {
       "name": "SpaHtml",
       "file": "spa.html",
-      "url": "/assets/spa.7818395ce13d.html",
-      "rawBytes": 1645,
-      "gzipBytes": 718,
-      "rawSHA256": "7818395ce13d4809645598813323e896ce41b8c1047919215342c17a98726dcb",
-      "gzipSHA256": "bf66542808f700c214a6e1002918bcceb8ce618daaa95b7b0df58a1e0d6584e4",
+      "url": "/assets/spa.eedcde30c285.html",
+      "rawBytes": 1473,
+      "gzipBytes": 666,
+      "rawSHA256": "eedcde30c28570e1124adb901336cf4728d24ae76fb228fafa926399d83cd306",
+      "gzipSHA256": "3ee7e5c7bbd09f3da23384918b42013c4b9c57d8323f0181dfc7551f55aaf3ed",
       "template": true
     }
   ],
-  "rawBytes": 134317,
-  "gzipBytes": 42188
+  "rawBytes": 145949,
+  "gzipBytes": 43535
 }

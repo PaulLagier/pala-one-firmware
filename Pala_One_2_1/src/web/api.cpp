@@ -97,26 +97,24 @@ void handleSpaShell() {
   }
 }
 
-void handleStatus() {
-  JsonDocument doc;
-  doc["ok"] = true;
-  doc["firmware"] = FW_VERSION;
-  doc["build"] = BUILD_GIT_HASH;
-  doc["language"] = Language::currentCode();
-  JsonArray languages = doc["languages"].to<JsonArray>();
+void fillStatus(JsonObject out) {
+  out["firmware"] = FW_VERSION;
+  out["build"] = BUILD_GIT_HASH;
+  out["language"] = Language::currentCode();
+  JsonArray languages = out["languages"].to<JsonArray>();
   for (size_t i = 0; i < Language::count(); ++i) {
     JsonObject lang = languages.add<JsonObject>();
     lang["code"] = Language::codeAt(i);
     lang["name"] = Language::nameAt(i);
   }
-  JsonObject storage = doc["storage"].to<JsonObject>();
+  JsonObject storage = out["storage"].to<JsonObject>();
   storage["total"] = fsTotalBytesSafe();
   storage["used"] = fsUsedBytesSafe();
   storage["free"] = fsFreeBytesSafe();
-  JsonObject library = doc["library"].to<JsonObject>();
+  JsonObject library = out["library"].to<JsonObject>();
   library["books"] = g_library.bookCount;
   library["folders"] = g_library.folderCount;
-  JsonObject limits = doc["limits"].to<JsonObject>();
+  JsonObject limits = out["limits"].to<JsonObject>();
   limits["books"] = MAX_BOOKS;
   limits["folders"] = MAX_FOLDERS;
   limits["folderPath"] = MAX_FOLDER_PATH;
@@ -124,7 +122,7 @@ void handleStatus() {
   limits["uploadName"] = MAX_UPLOAD_FILE_NAME;
   limits["packedText"] = PalaPacked::MaximumSize;
   limits["bookmarks"] = MAX_BOOKMARKS;
-  JsonObject network = doc["network"].to<JsonObject>();
+  JsonObject network = out["network"].to<JsonObject>();
   const wifi_mode_t mode = WiFi.getMode();
   const bool station = mode == WIFI_STA;
   const bool accessPoint = mode == WIFI_AP || mode == WIFI_AP_STA;
@@ -135,25 +133,23 @@ void handleStatus() {
   } else if (accessPoint) {
     network["ip"] = WiFi.softAPIP().toString();
   }
-  doc["uptimeMs"] = millis();
-  doc["freeHeap"] = ESP.getFreeHeap();
-  sendJson(200, doc);
+  out["uptimeMs"] = millis();
+  out["freeHeap"] = ESP.getFreeHeap();
 }
 
-void handleLibrary() {
-  JsonDocument doc;
-  doc["ok"] = true;
-  JsonArray folders = doc["folders"].to<JsonArray>();
+void fillLibrary(JsonObject out) {
+  JsonArray folders = out["folders"].to<JsonArray>();
   for (int i = 0; i < g_library.folderCount; ++i) {
     JsonObject folder = folders.add<JsonObject>();
     folder["path"] = g_library.folders[i];
     folder["name"] = prettyRelativeLabel(String(g_library.folders[i]));
   }
   PreferencesStore kv(prefs);
-  JsonArray books = doc["books"].to<JsonArray>();
+  JsonArray books = out["books"].to<JsonArray>();
   for (int i = 0; i < g_library.bookCount; ++i) {
     const BookInfo &info = g_library.books[i];
     const String path(info.path);
+    const String key = prefKeyForBook(path);
     JsonObject book = books.add<JsonObject>();
     book["id"] = i;
     book["path"] = path;
@@ -161,10 +157,31 @@ void handleLibrary() {
     book["folder"] = info.folder;
     book["format"] = formatForPath(path);
     book["size"] = info.size;
-    int page = savedPageForBookPath(path) + 1;
+    int page = loadSavedPage(kv, key) + 1;
     book["page"] = page < 1 ? 1 : page;
-    book["offset"] = loadSavedOffset(kv, prefKeyForBook(path));
+    book["offset"] = loadSavedOffset(kv, key);
   }
+}
+
+void handleStatus() {
+  JsonDocument doc;
+  doc["ok"] = true;
+  fillStatus(doc.as<JsonObject>());
+  sendJson(200, doc);
+}
+
+void handleLibrary() {
+  JsonDocument doc;
+  doc["ok"] = true;
+  fillLibrary(doc.as<JsonObject>());
+  sendJson(200, doc);
+}
+
+void handleBootstrap() {
+  JsonDocument doc;
+  doc["ok"] = true;
+  fillStatus(doc["status"].to<JsonObject>());
+  fillLibrary(doc["library"].to<JsonObject>());
   sendJson(200, doc);
 }
 
@@ -287,6 +304,7 @@ void registerApiRoutes() {
   static const char *kHeaders[] = {"Accept-Encoding"};
   server.collectHeaders(kHeaders, 1);
   server.on("/", HTTP_GET, handleSpaShell);
+  server.on("/api/bootstrap", HTTP_GET, handleBootstrap);
   server.on("/api/status", HTTP_GET, handleStatus);
   server.on("/api/library", HTTP_GET, handleLibrary);
   server.on("/api/folders", HTTP_POST, handleCreateFolder);

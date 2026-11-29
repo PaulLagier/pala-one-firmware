@@ -8,7 +8,8 @@ manifest=json.loads((web/'web-assets-manifest.json').read_text())
 source=(web/'web_assets_data.cpp').read_text()
 urls={item['name']:item['url'] for item in manifest['assets']}
 for item in manifest['assets']:
-    raw=(web/'assets'/item['file']).read_bytes()
+    parts=item.get('files') or [item['file']]
+    raw=b'\n'.join((web/'assets'/f).read_bytes() for f in parts)
     if item.get('template'):
         raw=re.sub(rb'\{\{asset:([A-Za-z]+)\}\}',lambda m:urls[m[1].decode()].encode(),raw)
         assert b'{{' not in raw and b'<html' in raw

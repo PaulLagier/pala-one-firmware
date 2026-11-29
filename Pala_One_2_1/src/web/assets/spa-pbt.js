@@ -74,6 +74,18 @@
 
   function u32(view, at, value) { view.setUint32(at, value >>> 0, true); }
 
+  function mapPool(count, limit, fn) {
+    if (!count) return Promise.resolve();
+    var next = 0, workers = [], n = Math.min(count, limit || 1);
+    function run() {
+      var i = next++;
+      if (i >= count) return Promise.resolve();
+      return Promise.resolve().then(function () { return fn(i); }).then(run);
+    }
+    for (var w = 0; w < n; w++) workers.push(run());
+    return Promise.all(workers);
+  }
+
   // `options.deflate` swaps the compressor (tests inject a deterministic
   // one); the container framing never depends on it.
   function pack(text, options) {
@@ -82,15 +94,14 @@
       return Promise.reject(new RangeError('Text must contain 1 through ' + MAX + ' bytes'));
     try { new TextDecoder('utf-8', { fatal: true }).decode(text); }
     catch (e) { return Promise.reject(e); }
-    var count = Math.ceil(text.length / BLOCK), blocks = [], job = Promise.resolve();
-    for (var b = 0; b < count; b++) (function (b) {
+    var count = Math.ceil(text.length / BLOCK), blocks = new Array(count);
+    return mapPool(count, 8, function (b) {
       var chunk = text.subarray(b * BLOCK, Math.min(text.length, (b + 1) * BLOCK));
-      job = job.then(function () { return compress(chunk); }).then(function (z) {
+      return compress(chunk).then(function (z) {
         var raw = z.length >= chunk.length;
         blocks[b] = { raw: raw, crc: crc32(chunk), payload: raw ? chunk : z };
       });
-    })(b);
-    return job.then(function () {
+    }).then(function () {
       var tableEnd = 16 + 4 * (count + 1), size = tableEnd;
       blocks.forEach(function (x) { size += 8 + x.payload.length; });
       var out = new Uint8Array(size), view = new DataView(out.buffer);
@@ -121,22 +132,19 @@
     var tableEnd = 16 + 4 * (count + 1);
     if (data.length < tableEnd || view.getUint32(16, true) !== tableEnd ||
         view.getUint32(16 + 4 * count, true) !== data.length) return fail('offsets');
-    var out = new Uint8Array(size), job = Promise.resolve();
-    for (var b = 0; b < count; b++) (function (b) {
-      job = job.then(function () {
-        var start = view.getUint32(16 + 4 * b, true), end = view.getUint32(20 + 4 * b, true);
-        var stored = view.getUint32(start, true), length = stored & 0x7fffffff;
-        var expected = Math.min(BLOCK, size - b * BLOCK), payload = data.subarray(start + 8, end);
-        if (end - start !== length + 8 || !length || length > BLOCK) return fail('block ' + b);
-        var raw = stored >= RAW;
-        return (raw ? Promise.resolve(payload) : expand(payload)).then(function (block) {
-          if (block.length !== expected || (raw && length !== expected)) return fail('size ' + b);
-          if (crc32(block) !== view.getUint32(start + 4, true)) return fail('crc ' + b);
-          out.set(block, b * BLOCK);
-        });
+    var out = new Uint8Array(size);
+    return mapPool(count, 8, function (b) {
+      var start = view.getUint32(16 + 4 * b, true), end = view.getUint32(20 + 4 * b, true);
+      var stored = view.getUint32(start, true), length = stored & 0x7fffffff;
+      var expected = Math.min(BLOCK, size - b * BLOCK), payload = data.subarray(start + 8, end);
+      if (end - start !== length + 8 || !length || length > BLOCK) return fail('block ' + b);
+      var raw = stored >= RAW;
+      return (raw ? Promise.resolve(payload) : expand(payload)).then(function (block) {
+        if (block.length !== expected || (raw && length !== expected)) return fail('size ' + b);
+        if (crc32(block) !== view.getUint32(start + 4, true)) return fail('crc ' + b);
+        out.set(block, b * BLOCK);
       });
-    })(b);
-    return job.then(function () { return out; });
+    }).then(function () { return out; });
   }
 
   function utf8Length(s) { return new TextEncoder().encode(s).length; }
@@ -162,7 +170,7 @@
   }
 
   P.pbt = {
-    BLOCK: BLOCK, MAX: MAX, crc32: crc32, deflate: deflate, inflate: inflate,
+    BLOCK: BLOCK, MAX: MAX, crc32: crc32, deflate: deflate, inflate: inflate, mapPool: mapPool,
     prepare: prepare, pack: pack, unpack: unpack, fileName: fileName, utf8Length: utf8Length
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

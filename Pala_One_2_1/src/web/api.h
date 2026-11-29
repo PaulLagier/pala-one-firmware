@@ -9,7 +9,7 @@
 // `application/json`; failures carry `{"ok":false,"error":"..."}` and an
 // HTTP status. Mutations are POST with a JSON body (`server.arg("plain")`).
 //
-//   GET  /api/status   /api/library   /api/bookmarks   /api/settings
+//   GET  /api/bootstrap  /api/status  /api/library  /api/bookmarks  /api/settings
 //   POST /api/folders  /api/folders/delete
 //   POST /api/books/move  /api/books/delete  /api/books/format  /api/books/jump
 //   POST /api/books/repack (multipart, see repack.h)

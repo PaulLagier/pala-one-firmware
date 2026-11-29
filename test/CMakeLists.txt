@@ -272,6 +272,8 @@ add_test(NAME spa_epub COMMAND ${NODE_EXECUTABLE}
   ${CMAKE_CURRENT_SOURCE_DIR}/test_spa_epub.mjs)
 add_test(NAME spa_dither COMMAND ${NODE_EXECUTABLE}
   ${CMAKE_CURRENT_SOURCE_DIR}/test_spa_dither.mjs)
+add_test(NAME spa_nav COMMAND ${NODE_EXECUTABLE}
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_spa_nav.mjs)
 
 # Real wrapper + framed parser: finite USB activity and radio-ownership cleanup.
 add_executable(provisioning_lifecycle_tests main.cpp native/provisioning/main.cpp
