@@ -38,6 +38,13 @@ on:
 permissions:
   contents: write
 
+# A newer push to main supersedes an older one still building, so /dev/ can
+# never be rolled back by a slow older run. Tags and manual runs each get
+# their own group and always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+
 jobs:
   meta:
     # Prerelease tags must never replace the stable installer.
@@ -111,6 +118,10 @@ jobs:
       - name: Check final OTA image size
         run: test "$(wc -c < .pio/build/${{ matrix.env }}/firmware.bin)" -le 1900544
 
+      # Link outputs are rebuilt on every change anyway; keep the cache entry small.
+      - name: Trim build cache
+        run: rm -f .pio/build/${{ matrix.env }}/firmware.{elf,map}
+
       - name: Collect images
         run: |
           set -euo pipefail
@@ -139,6 +150,18 @@ jobs:
       VERSION: ${{ needs.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+
+      # Belt and braces for the concurrency group above: never publish /dev/
+      # from a commit main has already moved past.
+      - name: Skip superseded dev deploy
+        id: current
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "main moved to $head; not publishing $GITHUB_SHA"
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-python@v7
         with:
@@ -179,6 +202,7 @@ jobs:
 
 
       - name: Publish to gh-pages
+        if: steps.current.outputs.stale != 'true'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

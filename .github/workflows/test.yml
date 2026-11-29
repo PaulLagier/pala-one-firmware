@@ -9,7 +9,9 @@ on:
   # checked, and deploy-installer.yml builds the tag itself.
   push:
     branches: ['**']
+    paths-ignore: ['**/*.md', 'docs/**', 'example_texts/**', 'archive/**']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'example_texts/**', 'archive/**']
 
 # Cancel superseded runs — including the redundant push-triggered run that
 # fires alongside pull_request for commits on a branch with an open PR
@@ -29,7 +31,7 @@ jobs:
           node-version: 22
 
       - name: Install native test dependencies
-        run: sudo apt-get update && sudo apt-get install -y zlib1g-dev python3 libssl-dev clang
+        run: sudo apt-get update && sudo apt-get install -y zlib1g-dev python3 libssl-dev
 
       - name: Configure
         run: cmake -S test -B test/build

@@ -7,6 +7,9 @@ inputs:
   env:
     description: PlatformIO env whose .pio/libdeps and .pio/build are cached. Empty skips both.
     default: ''
+  build-cache:
+    description: Set to 'false' to cache only the env's libraries, not its build directory.
+    default: 'true'
 
 runs:
   using: composite
@@ -35,13 +38,14 @@ runs:
     # Keyed per commit and restored from the newest earlier one, so SCons only
     # recompiles what changed. Caching .pio/build rather than build_cache_dir
     # keeps the entry from growing with every commit.
+    # Callers delete firmware.elf/.map before the job ends to keep entries small.
     - name: Cache build directory
-      if: inputs.env != ''
+      if: inputs.env != '' && inputs.build-cache == 'true'
       uses: actions/cache@v6
       with:
         path: .pio/build/${{ inputs.env }}
-        key: pio-build-${{ runner.os }}-${{ inputs.env }}-${{ github.sha }}
-        restore-keys: pio-build-${{ runner.os }}-${{ inputs.env }}-
+        key: pio-build-${{ runner.os }}-${{ inputs.env }}-${{ hashFiles('platformio.ini') }}-${{ github.sha }}
+        restore-keys: pio-build-${{ runner.os }}-${{ inputs.env }}-${{ hashFiles('platformio.ini') }}-
 
     - name: Install PlatformIO
       shell: bash

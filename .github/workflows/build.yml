@@ -5,11 +5,12 @@ name: Build firmware
 # Check the final padded binary as well as PlatformIO's ELF size estimate.
 
 on:
-  # Branches only: a release tag points at a commit its branch push already
-  # checked, and deploy-installer.yml builds the tag itself.
+  # Not main or tags: deploy-installer.yml builds those with the same size check.
   push:
-    branches: ['**']
+    branches-ignore: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'example_texts/**', 'archive/**']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'example_texts/**', 'archive/**']
 
 # Cancel superseded runs — including the redundant push-triggered run that
 # fires alongside pull_request for commits on a branch with an open PR
@@ -39,3 +40,7 @@ jobs:
 
       - name: Check final OTA image size
         run: test "$(wc -c < .pio/build/${{ matrix.env }}/firmware.bin)" -le 1900544
+
+      # Link outputs are rebuilt on every change anyway; keep the cache entry small.
+      - name: Trim build cache
+        run: rm -f .pio/build/${{ matrix.env }}/firmware.{elf,map}

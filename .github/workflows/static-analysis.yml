@@ -9,7 +9,9 @@ on:
   # checked, and deploy-installer.yml builds the tag itself.
   push:
     branches: ['**']
+    paths-ignore: ['**/*.md', 'docs/**', 'example_texts/**', 'archive/**']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'example_texts/**', 'archive/**']
 
 # Cancel superseded runs — including the redundant push-triggered run that
 # fires alongside pull_request for commits on a branch with an open PR
@@ -25,6 +27,9 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-pio
+        with:
+          env: wireless-paper-v1_2-en
+          build-cache: 'false'
 
       # One environment is enough — all 6 leaf envs share the same source
       # tree; only preprocessor defines differ (board revision, language).

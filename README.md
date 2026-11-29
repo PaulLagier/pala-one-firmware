@@ -238,7 +238,7 @@ All four environments share libraries and the partition table via `platformio.in
 - `FW_VERSION` from `git describe --tags --always --dirty` (e.g. `v3.1.8`, `v3.1.8-3-gabc1234`, `…-dirty`)
 - `BUILD_GIT_HASH` from the current short SHA
 
-Only `Pala_One_2_1/src/build_info.cpp` sees these values, so a new commit recompiles that one file instead of the whole firmware. Set `PALA_DEBUG_BUILD=0` to hide the hash from the library-screen header, as stable releases do. Compiled objects are shared across envs, checkouts and worktrees through `build_cache_dir` (`~/.platformio/.build-cache`); delete that folder if it grows too large.
+Only `Pala_One_2_1/src/build_info.cpp` sees these values, so a new commit recompiles that one file instead of the whole firmware. Set `PALA_DEBUG_BUILD=0` to hide the hash from the library-screen header, as stable releases do. Outside CI, `scripts/build_speed.py` shares compiled objects across envs, checkouts and worktrees in `~/.platformio/.build-cache` (`PALA_OBJECT_CACHE` overrides the path; empty disables it); delete that folder if it grows too large. See [AGENTS.md](AGENTS.md) for the fastest commands per kind of change.
 
 ### Arduino IDE 2 (outdated)
 

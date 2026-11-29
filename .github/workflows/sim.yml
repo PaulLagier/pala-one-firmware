@@ -10,7 +10,9 @@ on:
   # checked, and deploy-installer.yml builds the tag itself.
   push:
     branches: ['**']
+    paths-ignore: ['**/*.md', 'docs/**', 'example_texts/**', 'archive/**']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'example_texts/**', 'archive/**']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

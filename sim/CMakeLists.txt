@@ -105,8 +105,9 @@ if(NOT PALA_GIT_SHA)
 endif()
 target_compile_definitions(pala_fw PRIVATE
   ARDUINO=10800 ESP32 ARDUINO_ARCH_ESP32 PALA_SIM
-  WIRELESS_PAPER DISPLAY_V1_2 ${PALA_LANG}
-  FW_VERSION="sim-${PALA_GIT_SHA}" BUILD_GIT_HASH="${PALA_GIT_SHA}")
+  WIRELESS_PAPER DISPLAY_V1_2 ${PALA_LANG})
+set_source_files_properties(${SKETCH}/src/build_info.cpp PROPERTIES COMPILE_DEFINITIONS
+  "FW_VERSION=\"sim-${PALA_GIT_SHA}\";BUILD_GIT_HASH=\"${PALA_GIT_SHA}\"")
 find_package(ZLIB REQUIRED)
 target_link_libraries(pala_fw PRIVATE ZLIB::ZLIB)   # shim/miniz.h
 target_compile_options(pala_fw PRIVATE -w)   # firmware warnings belong to the device build

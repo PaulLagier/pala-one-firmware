@@ -250,12 +250,16 @@ add_executable(reader_window_tests native/reader_window/main.cpp
 target_compile_definitions(reader_window_tests PRIVATE LANG_EN)
 target_include_directories(reader_window_tests BEFORE PRIVATE native/reader_window/stubs
   native/font_catalog/decoder ${CMAKE_SOURCE_DIR}/../Pala_One_2_1)
-target_compile_options(reader_window_tests PRIVATE -O1 -g -fsanitize=address,undefined)
-target_link_options(reader_window_tests PRIVATE -fsanitize=address,undefined)
+if(NOT MSVC)
+  target_compile_options(reader_window_tests PRIVATE -O1 -g -fsanitize=address,undefined)
+  target_link_options(reader_window_tests PRIVATE -fsanitize=address,undefined)
+endif()
 target_link_libraries(reader_window_tests PRIVATE ZLIB::ZLIB)
 add_test(NAME reader_window_integration COMMAND ${Python3_EXECUTABLE} -B
   ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test_reader_window.py
   --binary $<TARGET_FILE:reader_window_tests>)
+# The slowest test; a high cost makes parallel ctest start it first.
+set_tests_properties(reader_window_integration PROPERTIES COST 100)
 
 add_executable(factory_reset_tests main.cpp native/factory_reset/main.cpp
   ${FW_SRC}/storage/factory_reset.cpp)
