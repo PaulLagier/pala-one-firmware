@@ -288,6 +288,11 @@ void UpdateScreen::onButton(const ButtonEvent& e) {
     draw();
     return;
   }
+  if (Gestures::isAction(e, ACTION_DARK_MODE)) {
+    ScreenSettings::toggleDarkMode();
+    draw();
+    return;
+  }
 
   // Full UI phases only
   const bool fullUi = phase_ == Phase::Idle        ||

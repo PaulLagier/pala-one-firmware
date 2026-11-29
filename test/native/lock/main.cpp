@@ -75,10 +75,13 @@ TEST_CASE("Unassigned automatic locks retain safe hold fallback") {
            kind == ButtonEvent::ClickHold));
 }
 
-TEST_CASE("Optional quadruple binding defaults to none and persists public action IDs") {
+TEST_CASE("Optional quadruple binding defaults to dark mode and persists public action IDs") {
+  prefs.values.clear();
+  Gestures::loadSettings();
+  CHECK_EQ(Gestures::actionQuad(), ACTION_DARK_MODE);
   reset();
   CHECK_EQ(Gestures::actionQuad(), ACTION_NONE);
-  for (int action = ACTION_NONE; action <= ACTION_ROTATE; ++action) {
+  for (int action = ACTION_NONE; action <= ACTION_DARK_MODE; ++action) {
     Gestures::setActionQuad(ButtonAction(action));
     Gestures::loadSettings();
     CHECK_EQ(int(Gestures::actionFor(ButtonEvent::Quad)), action);

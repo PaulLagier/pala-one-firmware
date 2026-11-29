@@ -16,6 +16,7 @@
 #include "src/ui/lock.h"            // Lock::isLocked — gates the lock badge
 #include "src/ui/pala_one_sleep_black_icon_v4.h"
 #include "src/ui/screen.h"
+#include "src/ui/screen_settings.h"
 #include "src/ui/screensavers.h"   // multi-slot rotation
 
 namespace Sleep {
@@ -105,6 +106,7 @@ bool inhibited() {
 // the built-in icon if no user-uploaded screensavers are available.
 static void drawSleepScreen() {
   ScopedNormalPolarity normalPolarity;
+  display.setDarkBorder(false);
   display.fastmodeOff();
   beginPageCanvas();
 
@@ -114,6 +116,7 @@ static void drawSleepScreen() {
   }
   if (Lock::isLocked()) drawLockBadge();
   display.update();
+  display.setDarkBorder(ScreenSettings::darkModeEnabled());
 }
 
 void enter() {

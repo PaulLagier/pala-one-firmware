@@ -10,7 +10,7 @@
 //  reader actions and persists each choice. The input layer classifies
 //  events; screens decide what the selected action means in their context.
 //
-//  Defaults: Short = Next, Double = Previous, Triple = Home, Quad = None,
+//  Defaults: Short = Next, Double = Previous, Triple = Home, Quad = Dark mode,
 //  Long = Menu, VeryLong = Lock, ClickHold = Bookmark.
 // ============================================================================
 
@@ -24,7 +24,8 @@ enum ButtonAction
   ACTION_HOME = 5,     // Go to main menu
   ACTION_BOOKMARK = 6, // Bookmark current page
   ACTION_ROTATE = 7,   // Flip screen rotation
-  // Keep ACTION_ROTATE as the one with highest index or adjust Gestures::clamp accordingly
+  ACTION_DARK_MODE = 8, // Toggle e-ink dark mode
+  // Keep ACTION_DARK_MODE as the one with highest index or adjust Gestures::clamp accordingly
 };
 
 namespace Gestures {
@@ -56,7 +57,7 @@ bool isAction(const ButtonEvent &e, ButtonAction action);
 
 // Convenience: which action (if any) is currently bound to the gesture
 // kind that just fired. Returns ACTION_NONE for non-remappable kinds
-// (None). Quad is optional and defaults to no action.
+// (None). Quad defaults to toggling dark mode.
 ButtonAction actionFor(ButtonEvent::Kind kind);
 
 } // namespace Gestures

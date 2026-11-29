@@ -48,7 +48,7 @@
       'set.reset': 'Factory reset', 'set.resetText': 'Deletes all books, bookmarks, reading progress and settings, then restarts.',
       'set.resetConfirm': 'I understand this cannot be undone', 'set.resetGo': 'Erase everything', 'set.resetDone': 'Reset complete. The device is restarting.',
       'g.short': 'Single click', 'g.double': 'Double click', 'g.triple': 'Triple click', 'g.quad': 'Quadruple click', 'g.long': 'Long press', 'g.extraLong': 'Very long press', 'g.clickHold': 'Click, then hold',
-      'a.0': 'Nothing', 'a.1': 'Next', 'a.2': 'Previous', 'a.3': 'Menu / select', 'a.4': 'Lock', 'a.5': 'Home', 'a.6': 'Bookmark', 'a.7': 'Rotate screen',
+      'a.0': 'Nothing', 'a.1': 'Next', 'a.2': 'Previous', 'a.3': 'Menu / select', 'a.4': 'Lock', 'a.5': 'Home', 'a.6': 'Bookmark', 'a.7': 'Rotate screen', 'a.8': 'Dark mode',
       't.gap': 'Gap between clicks', 't.sequence': 'Whole click sequence', 't.long': 'Long press', 't.veryLong': 'Very long press', 't.debounce': 'Debounce',
       'm.2': 'Bookmarks', 'm.5': 'Statistics', 'm.6': 'Device', 'm.7': 'Update', 'm.8': 'Upload', 'm.9': 'Settings',
       'sb.0': 'Full', 'sb.1': 'Minimal', 'sb.2': 'Hidden', 'font.8': 'Small', 'font.10': 'Medium', 'font.12': 'Large', 'font.14': 'Extra large',
@@ -97,7 +97,7 @@
       'set.reset': 'Werkseinstellungen', 'set.resetText': 'Löscht alle Bücher, Lesezeichen, den Lesefortschritt und alle Einstellungen und startet neu.',
       'set.resetConfirm': 'Mir ist klar, dass das nicht rückgängig zu machen ist', 'set.resetGo': 'Alles löschen', 'set.resetDone': 'Zurückgesetzt. Das Gerät startet neu.',
       'g.short': 'Einfachklick', 'g.double': 'Doppelklick', 'g.triple': 'Dreifachklick', 'g.quad': 'Vierfachklick', 'g.long': 'Langer Druck', 'g.extraLong': 'Sehr langer Druck', 'g.clickHold': 'Klick, dann halten',
-      'a.0': 'Nichts', 'a.1': 'Weiter', 'a.2': 'Zurück', 'a.3': 'Menü / Auswahl', 'a.4': 'Sperren', 'a.5': 'Start', 'a.6': 'Lesezeichen', 'a.7': 'Bildschirm drehen',
+      'a.0': 'Nichts', 'a.1': 'Weiter', 'a.2': 'Zurück', 'a.3': 'Menü / Auswahl', 'a.4': 'Sperren', 'a.5': 'Start', 'a.6': 'Lesezeichen', 'a.7': 'Bildschirm drehen', 'a.8': 'Dunkelmodus',
       't.gap': 'Pause zwischen Klicks', 't.sequence': 'Ganze Klickfolge', 't.long': 'Langer Druck', 't.veryLong': 'Sehr langer Druck', 't.debounce': 'Entprellen',
       'm.2': 'Lesezeichen', 'm.5': 'Statistik', 'm.6': 'Gerät', 'm.7': 'Update', 'm.8': 'Upload', 'm.9': 'Einstellungen',
       'sb.0': 'Voll', 'sb.1': 'Minimal', 'sb.2': 'Aus', 'font.8': 'Klein', 'font.10': 'Mittel', 'font.12': 'Groß', 'font.14': 'Sehr groß',
@@ -1174,7 +1174,7 @@
         saveRow(function () { return { libraryMenu: menu.map(function (m) { return +m.value; }).filter(function (v) { return v >= 0; }) }; }))
     ];
 
-    var actions = [0, 1, 2, 3, 4, 5, 6, 7].map(function (v) { return [v, t('a.' + v)]; });
+    var actions = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (v) { return [v, t('a.' + v)]; });
     var gestures = GESTURES.map(function (g) { return select(actions, s.buttons[g]); });
     var timings = TIMINGS.map(function (k) { var v = s.timings[k]; return h('input', { type: 'number', min: v.min, max: v.max, value: v.value }); });
     var controlsPane = [

@@ -93,19 +93,20 @@ Note: The Web UI and Backup exports never expose stored Wi-Fi passwords back to 
 
 ### Click behaviours
 
-The firmware supports a customizable action system across every screen. You can bind *any* **action** (e.g. next, previous, menu/select, home, bookmark, lock, rotate screen) to any **gesture** in the Web UI under **Settings → Controls**.
+The firmware supports a customizable action system across every screen. You can bind *any* **action** (e.g. next, previous, menu/select, home, bookmark, lock, rotate screen, dark mode) to any **gesture** in the Web UI under **Settings → Controls**.
 
 | **Action** | Main menu effect | Submenu effect | Reading | Locked | Default **gesture** binding |
 |------------|------------------|----------------|---------|--------|-----------------------------|
 | NEXT       | Next item        | Next item      | Next page | / | Short click |
 | PREV       | Previous item    | Previous item  | Previous page | / | Double click |
 | HOME       | Go to first item | Back / Home    | Go to main menu | / | Triple click |
+| DARK MODE  | Toggle dark mode | Toggle dark mode | Toggle dark mode | / | Quadruple click |
 | OK (MENU)  | Select / Open    | Interact / Toggle | Book menu | / | Long press |
 | LOCK       | Lock             | Lock           | Lock | Unlock | Very long press |
 | BOOKMARK   | /                | /              | Bookmark page | / | Click + Hold |
 | ROTATE     | Flip screen 180° | Flip screen 180° | Flip screen 180° | / | Unassigned |
 
-A quadruple click can also be assigned an action in **Settings → Controls** (unassigned by default). **Device** displays the currently active gesture bindings.
+Quadruple click toggles **Dark mode** out of the box and can be reassigned to any action (or unassigned) in **Settings → Controls**. **Device** displays the currently active gesture bindings.
 
 ### Main menu
 

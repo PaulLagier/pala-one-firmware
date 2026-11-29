@@ -43,6 +43,10 @@ static void performReaderAction(ButtonAction action) {
     g_bookview.cursor.pageTurnsSinceFull = FULL_REFRESH_EVERY_N_PAGES;
     renderCurrentPage();
     break;
+  case ACTION_DARK_MODE:
+    ScreenSettings::toggleDarkMode();
+    renderCurrentPage();
+    break;
   case ACTION_NONE:
   default:
     break;

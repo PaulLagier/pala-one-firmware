@@ -125,6 +125,10 @@ void BookmarkListScreen::onButton(const ButtonEvent &e) {
     ScreenSettings::toggleScreenRotation();
     draw();
     return;
+  case ACTION_DARK_MODE:
+    ScreenSettings::toggleDarkMode();
+    draw();
+    return;
   default:
     return;
   }

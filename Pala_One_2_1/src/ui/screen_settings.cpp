@@ -60,7 +60,6 @@ namespace ScreenSettings {
         forceNextRenderFull();
     }
 
-    // cppcheck-suppress unusedFunction
     void toggleDarkMode() {
         setDarkModeEnabled(!s_darkMode);
     }

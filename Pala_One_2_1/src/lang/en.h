@@ -15,6 +15,7 @@
 #define D_ABOUT_GESTURE_SEPARATOR ": "
 #define D_ABOUT_HEADER "Device"
 #define D_ACTION_BOOKMARK_LABEL "Bookmark"
+#define D_ACTION_DARK_MODE_LABEL "Dark mode"
 #define D_ACTION_HOME_LABEL "Home"
 #define D_ACTION_LOCK_LABEL "Lock"
 #define D_ACTION_NEXT_LABEL "Next"

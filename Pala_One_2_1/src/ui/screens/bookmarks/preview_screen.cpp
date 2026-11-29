@@ -53,6 +53,10 @@ void BookmarkPreviewScreen::onButton(const ButtonEvent &e) {
     g_bookview.cursor.pageTurnsSinceFull = FULL_REFRESH_EVERY_N_PAGES;
     renderCurrentPage();
     return;
+  case ACTION_DARK_MODE:
+    ScreenSettings::toggleDarkMode();
+    renderCurrentPage();
+    return;
   default:
     return;
   }

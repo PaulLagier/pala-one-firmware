@@ -340,7 +340,7 @@ bool validateSettingsObject(JsonObjectConst body, String &errOut, const char *&c
     bool hasNext = false, hasHome = false, hasMenu = false;
     for (const auto &g : kGestures) {
       const int action = buttons[g.key].isNull() ? (int)g.get() : (buttons[g.key] | -1);
-      if (action < ACTION_NONE || action > ACTION_ROTATE)
+      if (action < ACTION_NONE || action > ACTION_DARK_MODE)
         return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
       hasNext = hasNext || action == ACTION_NEXT;
       hasHome = hasHome || action == ACTION_HOME;

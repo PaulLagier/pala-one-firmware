@@ -172,6 +172,10 @@ void SettingsScreen::onButton(const ButtonEvent &e) {
     ScreenSettings::toggleScreenRotation();
     draw();
     return;
+  case ACTION_DARK_MODE:
+    ScreenSettings::toggleDarkMode();
+    draw();
+    return;
   case ACTION_NEXT:
     if (s_rowCount > 0) {
       s_cursor = (s_cursor + 1) % s_rowCount;

@@ -30,6 +30,8 @@ static const char *actionLabel(ButtonAction action) {
       return D_ACTION_BOOKMARK_LABEL;
     case ACTION_ROTATE:
       return D_ACTION_ROTATE_LABEL;
+    case ACTION_DARK_MODE:
+      return D_ACTION_DARK_MODE_LABEL;
     case ACTION_NONE:
     default:
       return D_ACTION_NONE_LABEL;
@@ -109,6 +111,11 @@ void AboutScreen::onButton(const ButtonEvent& e) {
   }
   if (Gestures::isAction(e, ACTION_ROTATE)) {
     ScreenSettings::toggleScreenRotation();
+    draw();
+    return;
+  }
+  if (Gestures::isAction(e, ACTION_DARK_MODE)) {
+    ScreenSettings::toggleDarkMode();
     draw();
     return;
   }

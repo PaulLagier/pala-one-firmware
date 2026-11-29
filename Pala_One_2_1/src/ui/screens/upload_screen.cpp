@@ -225,6 +225,10 @@ void UploadScreen::onButton(const ButtonEvent &e) {
     ScreenSettings::toggleScreenRotation();
     draw();
   }
+  if (act == ACTION_DARK_MODE) {
+    ScreenSettings::toggleDarkMode();
+    draw();
+  }
 }
 
 void UploadScreen::onIdleTick() {

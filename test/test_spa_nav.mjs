@@ -289,7 +289,7 @@ const SETTINGS = {
   sleepTimeout: 120,
   noScreensaver: false,
   lockOnSleep: false,
-  buttons: {short: 1, double: 2, triple: 3, quad: 0, long: 5, extraLong: 4, clickHold: 6},
+  buttons: {short: 1, double: 2, triple: 3, quad: 8, long: 5, extraLong: 4, clickHold: 6},
   timings: {
     gap: {value: 200, default: 200, min: 50, max: 600},
     sequence: {value: 400, default: 400, min: 150, max: 1000},
@@ -520,8 +520,16 @@ assert.equal(collectBy(libPanel, el => el.className === 'book-row').length, 3);
 // 11. Settings exposes darkMode without legacyControls, manages multiple Wi-Fi networks, and restores backups.
 H.navigate('settings'); await settle();
 assert.equal(collectBy(settingsPanel, el => el.textContent === 'Legacy controls').length, 0);
-const darkModeBoxes = collectBy(settingsPanel, el => el.tagName === 'LABEL' && el.textContent.includes('Dark mode'));
+const settingsReadingPane = collectBy(settingsPanel, el => el.getAttribute('data-set-pane') === 'reading')[0];
+const darkModeBoxes = collectBy(settingsReadingPane, el => el.tagName === 'LABEL' && el.textContent.includes('Dark mode'));
 assert.equal(darkModeBoxes.length, 1);
+
+const controlsCatBtn = collectBy(settingsPanel, el => el.tagName === 'BUTTON' && el.textContent === 'Controls')[0];
+controlsCatBtn.click();
+await settle();
+const darkControlsPane = collectBy(settingsPanel, el => el.getAttribute('data-set-pane') === 'controls')[0];
+const darkModeOpt = collectBy(darkControlsPane, el => el.tagName === 'OPTION' && String(el.value) === '8' && el.textContent === 'Dark mode');
+assert(darkModeOpt.length >= 1, 'Controls dropdown includes Dark mode action');
 
 const wifiCatBtn = collectBy(settingsPanel, el => el.tagName === 'BUTTON' && el.textContent === 'Wi-Fi')[0];
 wifiCatBtn.click();
