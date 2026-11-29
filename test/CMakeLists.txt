@@ -26,6 +26,7 @@ set(SUT_SRC
   ${FW_SRC}/pure/hold_gesture.cpp
   ${FW_SRC}/pure/qr_code.cpp
   ${FW_SRC}/pure/streak_log.cpp
+  ${FW_SRC}/pure/charge_detect.cpp
   ${FW_SRC}/storage/click_timings.cpp
   ${FW_SRC}/storage/book_metadata.cpp
   ${FW_SRC}/storage/wifi_creds.cpp
@@ -48,6 +49,7 @@ set(TEST_SRC
   ${CMAKE_CURRENT_SOURCE_DIR}/test_qr_code.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_display_border.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_streak_log.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_charge_detect.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_wifi_creds.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_wifi_status_util.cpp
 )

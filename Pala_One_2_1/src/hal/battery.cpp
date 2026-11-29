@@ -3,6 +3,7 @@
 #include "src/hal/display.h" // u8g2 + gfx for the battery icon
 #include "src/ui/font.h"     // role-based font switch (UiSmall for the % text)
 #include "src/ui/screen_settings.h"
+#include "src/pure/charge_detect.h"
 
 #if HAS_BATTERY
 
@@ -22,6 +23,7 @@ struct BatteryState
   uint32_t lastMs = 0;
   uint32_t lastChargingCheckMs = 0;
   float calibrationFactor = 1.00f;
+  ChargeDetector chargeDetector;
 };
 static BatteryState s_battery;
 
@@ -145,7 +147,7 @@ void updateBatteryCached(bool force)
   float raw = readBatteryVoltageRaw();
   if (chargingCheckDue)
   {
-    bool chargingNow = (raw >= BAT_CHARGING_VOLTAGE);
+    bool chargingNow = s_battery.chargeDetector.update((uint32_t)(raw * 1000.0f + 0.5f));
     s_battery.lastChargingCheckMs = now;
     s_battery.chargingChanged = !force && (chargingNow != s_battery.charging);
     s_battery.charging = chargingNow;
