@@ -1,6 +1,14 @@
 import subprocess
+import sys
+from pathlib import Path
 
 Import("env")  # noqa: F821 — provided by PlatformIO at script-load time
+
+_scripts_dir = str(Path(env["PROJECT_DIR"]) / "scripts")  # noqa: F821
+if _scripts_dir not in sys.path:
+    sys.path.insert(0, _scripts_dir)
+
+from version import format_fw_version  # noqa: E402
 
 
 def _git(*args):
@@ -34,7 +42,7 @@ def fw_version():
     # one place a maintainer has to bump anything — no more forgetting to
     # edit config.h alongside the release. The CI workflow needs
     # `fetch-depth: 0` on actions/checkout so tags are visible.
-    return _git("describe", "--tags", "--always", "--dirty") or None
+    return format_fw_version(_git("describe", "--tags", "--always", "--dirty")) or None
 
 
 sha = build_id()

@@ -27,7 +27,7 @@
 // The Arduino IDE path is for developer iteration — releases go through the
 // PIO + tagged-CI flow, where the real values get injected.
 #ifndef FW_VERSION
-#define FW_VERSION "dev"
+#define FW_VERSION "dev-lf"
 #endif
 
 #ifndef BUILD_GIT_HASH

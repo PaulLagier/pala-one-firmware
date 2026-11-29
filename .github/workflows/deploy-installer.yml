@@ -1,24 +1,24 @@
 name: Deploy installer page
 
 # Two-channel publishing model:
-#   - push to `dev`  -> publishes under  /dev/    (development installer)
-#   - tag  `v*`      -> publishes under  /stable/ as a labelled release
+#   - push to `main`         -> publishes under /dev/    (development installer)
+#   - tag `v*-lf` / `v*-lf.*` -> publishes under /stable/ as a labelled release
 #
-# Merges to `main` do NOT auto-publish — tagging is the explicit release
-# event, so /stable/ never carries an arbitrary mid-release snapshot and
-# the install dialog always shows a clean version name (vX.Y.Z).
+# Regular pushes to `main` keep /stable/ untouched — `-lf` tagging is the
+# explicit release event, so /stable/ never carries an arbitrary mid-release
+# snapshot and the install dialog always shows a clean version name (vX.Y.Z-lf).
 #
 # Both channels live side-by-side on the `gh-pages` branch and never
 # overwrite each other: each run deploys only its channel subdirectory
-# (keep_files: true preserves the other channel).
+# (keep_files: true preserves the other channel unless clean_gh_pages is set).
 #
 # A landing index.html is republished at the gh-pages root on every run.
 # It is identical regardless of channel, so the cross-write is safe.
 
 on:
   push:
-    branches: [dev]
-    tags: ['v*']
+    branches: [main]
+    tags: ['v*-lf', 'v*-lf.*']
   workflow_dispatch:
     inputs:
       channel:
@@ -29,6 +29,11 @@ on:
         options:
           - dev
           - stable
+      clean_gh_pages:
+        description: 'Wipe existing gh-pages contents before deploying (one-time cleanup)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -43,7 +48,7 @@ concurrency:
 jobs:
   build-and-deploy:
     # Prerelease tags must never replace the stable installer.
-    if: ${{ !startsWith(github.ref, 'refs/tags/') || !contains(github.ref_name, '-') }}
+    if: ${{ !startsWith(github.ref, 'refs/tags/') || (!contains(github.ref_name, '-rc') && !contains(github.ref_name, '-alpha') && !contains(github.ref_name, '-beta')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -85,14 +90,15 @@ jobs:
 
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             VERSION="${GITHUB_REF_NAME}"
+            python3 scripts/version.py --check-stable "$VERSION"
           elif [[ "$CHANNEL" == "stable" ]]; then
             # A stable republish must use an exact existing release tag.
             VERSION=$(git describe --tags --exact-match)
-            [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+            python3 scripts/version.py --check-stable "$VERSION"
           else
             # Match build_info.py: both the manifest and the firmware derive
-            # their version from `git describe` so the OTA equality check works.
-            VERSION=$(git describe --tags --always)
+            # their version from scripts/version.py so the OTA equality check works.
+            VERSION=$(python3 scripts/version.py --no-dirty)
           fi
 
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
@@ -146,7 +152,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
           publish_dir: ./site
-          keep_files: true
+          keep_files: ${{ !(github.event_name == 'workflow_dispatch' && inputs.clean_gh_pages == true) }}
           commit_message: "Deploy ${{ steps.meta.outputs.channel }} ${{ steps.meta.outputs.version }}"
           user_name: 'github-actions[bot]'
           user_email: 'github-actions[bot]@users.noreply.github.com'
@@ -186,10 +192,16 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists — uploading assets to it"
             gh release upload "$TAG" --clobber release/*.zip release/release.json release/SHA256SUMS
-          else
-            echo "Creating new release $TAG"
+          elif [[ -f "docs/releases/$TAG.md" ]]; then
+            echo "Creating new release $TAG from docs/releases/$TAG.md"
             gh release create "$TAG" \
               --notes-file "docs/releases/$TAG.md" \
+              --title "$TAG" \
+              release/*.zip release/release.json release/SHA256SUMS
+          else
+            echo "Creating new release $TAG with auto-generated notes"
+            gh release create "$TAG" \
+              --generate-notes \
               --title "$TAG" \
               release/*.zip release/release.json release/SHA256SUMS
           fi

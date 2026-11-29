@@ -67,7 +67,7 @@ void beginLocalSetup() {
   s_state.lib.onSetLanguage([](const char *code) { return Language::setLanguage(code); });
   s_state.lib.setDeviceInfo(ImprovTypes::ChipFamily::CF_ESP32_S3, "Pala One", FW_VERSION,
                             "Pala One",
-                            "https://paullagier.github.io/pala-one-firmware/connected.html");
+                            "https://kasulio.github.io/pala-one-firmware/connected.html");
 }
 void loopLocalSetup() {
   if (Serial.available() > 0) {
