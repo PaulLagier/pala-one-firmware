@@ -19,8 +19,8 @@ publishes a two-channel layout suitable for the gh-pages branch:
     ├── connected.html          # Improv post-provisioning landing (channel-agnostic)
     └── <channel>/
         ├── index.html          # the ESP Web Tools installer page
-        ├── manifest-v1_{1,2}-{en,de}.json   # 4 manifests (board x language)
-        ├── firmware-v1_{1,2}-{en,de}.bin   # 4 initial-default images
+        ├── manifest-v1_{1,2}.json   # one manifest per board
+        ├── firmware-v1_{1,2}.bin    # one image per board (EN + DE inside)
         └── bootloader.bin / partitions.bin / boot_app0.bin
 
 connected.html lives at the gh-pages root, not under a channel, because
@@ -46,11 +46,9 @@ from typing import Optional
 
 def require_file(p: Path) -> Path:
     if not p.is_file():
-        sys.exit(f"missing: {p}\nRun `pio run` for all four leaf envs first:\n"
-                 f"  pio run -e wireless-paper-v1_1-en\n"
-                 f"  pio run -e wireless-paper-v1_1-de\n"
-                 f"  pio run -e wireless-paper-v1_2-en\n"
-                 f"  pio run -e wireless-paper-v1_2-de")
+        sys.exit(f"missing: {p}\nRun `pio run` for both envs first:\n"
+                 f"  pio run -e wireless-paper-v1_1\n"
+                 f"  pio run -e wireless-paper-v1_2")
     return p
 
 
@@ -67,28 +65,29 @@ def find_boot_app0() -> Path:
 def write_installer_bundle(out: Path, repo: Path, version: str,
                            channel: Optional[str]) -> None:
     """Populate `out` with the installer page + firmware artefacts."""
-    # Four leaf envs preserve the EN/DE initial-default asset names.
-    # Every image includes English and German runtime catalogs.
-    leaves = [
-        ("wireless-paper-v1_1-en", "firmware-v1_1-en.bin"),
-        ("wireless-paper-v1_1-de", "firmware-v1_1-de.bin"),
-        ("wireless-paper-v1_2-en", "firmware-v1_2-en.bin"),
-        ("wireless-paper-v1_2-de", "firmware-v1_2-de.bin"),
-    ]
+    # One image per board; each includes English and German runtime catalogs.
+    boards = ["v1_1", "v1_2"]
     pio  = repo / ".pio" / "build"
     inst = repo / "install"
 
     out.mkdir(parents=True, exist_ok=True)
 
-    # bootloader / partitions / boot_app0 are byte-identical across all four
-    # envs (same chip + partition table). Take them once from the first leaf.
-    first_env = pio / leaves[0][0]
+    # bootloader / partitions / boot_app0 are byte-identical across both
+    # envs (same chip + partition table). Take them once from the first.
+    first_env = pio / f"wireless-paper-{boards[0]}"
     shutil.copy(require_file(first_env / "bootloader.bin"), out / "bootloader.bin")
     shutil.copy(require_file(first_env / "partitions.bin"), out / "partitions.bin")
     shutil.copy(find_boot_app0(),                           out / "boot_app0.bin")
 
-    for env_name, out_name in leaves:
-        shutil.copy(require_file(pio / env_name / "firmware.bin"), out / out_name)
+    for board in boards:
+        image = require_file(pio / f"wireless-paper-{board}" / "firmware.bin")
+        shutil.copy(image, out / f"firmware-{board}.bin")
+        # TEMPORARY bridge: firmware older than the per-board names polls
+        # manifest-<board>-<lang>.json and downloads firmware-<board>-<lang>.bin.
+        # Serve the new image under those names until the last such device has
+        # updated once, then delete this loop and the files on gh-pages.
+        for language in ("en", "de"):
+            shutil.copy(image, out / f"firmware-{board}-{language}.bin")
 
     # connected.html is placed by the caller — root in channel mode, alongside
     # the installer in flat local-dev mode.
@@ -105,11 +104,13 @@ def write_installer_bundle(out: Path, repo: Path, version: str,
     for name in ("one-language.js", "language-picker.js"):
         shutil.copy(require_file(inst / name), out / name)
 
-    for name in ("manifest-v1_1-en.json", "manifest-v1_1-de.json",
-                 "manifest-v1_2-en.json", "manifest-v1_2-de.json"):
-        data = json.loads(require_file(inst / name).read_text())
+    for board in boards:
+        data = json.loads(require_file(inst / f"manifest-{board}.json").read_text())
         data["version"] = version
-        (out / name).write_text(json.dumps(data, indent=2) + "\n")
+        text = json.dumps(data, indent=2) + "\n"
+        (out / f"manifest-{board}.json").write_text(text)
+        for language in ("en", "de"):  # TEMPORARY bridge, see above
+            (out / f"manifest-{board}-{language}.json").write_text(text)
 
 
 def main() -> int:

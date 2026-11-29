@@ -28,19 +28,18 @@ a.out.mkdir(parents=True,exist_ok=True)
 sha=lambda data:hashlib.sha256(data).hexdigest()
 index={'version':a.version,'commit':a.commit,'languages':['de','en'],'artifacts':[]}
 for board in ['v1_1','v1_2']:
-    for language in ['en','de']:
-        name=f'pala-one-{a.version}-{board}-{language}'
-        files={n:(a.site/n).read_bytes() for n in ['bootloader.bin','partitions.bin','boot_app0.bin',f'firmware-{board}-{language}.bin']}
-        firmware=files[f'firmware-{board}-{language}.bin']
-        if not firmware or len(firmware)>0x1d0000 or firmware[0]!=0xe9 or firmware[12:14]!=b'\x09\x00':raise SystemExit('Invalid ESP32-S3 application image')
-        if a.version.encode()+b'\x00' not in firmware:raise SystemExit('Application version does not match release tag')
-        files['README.txt']=(f'''Pala One {a.version}\nSource: {a.commit}\nBoard: Heltec Wireless Paper {board.replace('v','V').replace('_','.')}\nInitial language: {language}; EN and DE runtime languages are included.\n\nUse the installer at https://kasulio.github.io/pala-one-firmware/stable/\nand select the board revision printed on your PCB. Never choose by enclosure alone.\nClose other serial programs and use a USB data cable. If automatic reset fails,\nhold BOOT, tap RESET, release BOOT and reconnect.\n\nManual installation with esptool:\npython -m esptool --chip esp32s3 --port YOUR_PORT --baud 115200 write_flash --flash_mode dio --flash_freq 80m --flash_size 8MB 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 firmware-{board}-{language}.bin\n\nVerify SHA256SUMS before flashing. This command does not erase the data partition.\nBack up books, screensavers and settings before changing partition layouts or\nrolling back to older firmware. Keep the matching board package for rollback.\nOrdinary V1/V2 bookmarks remain compatible; older firmware cannot read V3\nbookmarks created beyond page 65535. Canonical text offsets remain unchanged.\n\nLanguage is selected separately from board revision. V1.2 has device evidence;\nV1.1 is build-verified.\n''').encode()
-        files['SHA256SUMS']=''.join(f'{sha(data)}  {n}\n' for n,data in sorted(files.items())).encode()
-        archive=a.out/(name+'.zip')
-        with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-            for n,data in sorted(files.items()):
-                info=zipfile.ZipInfo(f'{name}/{n}',(2026,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o100644<<16;z.writestr(info,data)
-        index['artifacts'].append({'board':board,'initialLanguage':language,'file':archive.name,'bytes':archive.stat().st_size,'sha256':sha(archive.read_bytes()),'firmwareFile':f'firmware-{board}-{language}.bin','firmwareBytes':len(firmware),'firmwareSHA256':sha(firmware)})
+    name=f'pala-one-{a.version}-{board}'
+    files={n:(a.site/n).read_bytes() for n in ['bootloader.bin','partitions.bin','boot_app0.bin',f'firmware-{board}.bin']}
+    firmware=files[f'firmware-{board}.bin']
+    if not firmware or len(firmware)>0x1d0000 or firmware[0]!=0xe9 or firmware[12:14]!=b'\x09\x00':raise SystemExit('Invalid ESP32-S3 application image')
+    if a.version.encode()+b'\x00' not in firmware:raise SystemExit('Application version does not match release tag')
+    files['README.txt']=(f'''Pala One {a.version}\nSource: {a.commit}\nBoard: Heltec Wireless Paper {board.replace('v','V').replace('_','.')}\nLanguages: English and German are included; the device starts in English.\n\nUse the installer at https://kasulio.github.io/pala-one-firmware/stable/\nand select the board revision printed on your PCB. Never choose by enclosure alone.\nClose other serial programs and use a USB data cable. If automatic reset fails,\nhold BOOT, tap RESET, release BOOT and reconnect.\n\nManual installation with esptool:\npython -m esptool --chip esp32s3 --port YOUR_PORT --baud 115200 write_flash --flash_mode dio --flash_freq 80m --flash_size 8MB 0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 firmware-{board}.bin\n\nVerify SHA256SUMS before flashing. This command does not erase the data partition.\nBack up books, screensavers and settings before changing partition layouts or\nrolling back to older firmware. Keep the matching board package for rollback.\nOrdinary V1/V2 bookmarks remain compatible; older firmware cannot read V3\nbookmarks created beyond page 65535. Canonical text offsets remain unchanged.\n\nLanguage is selected separately from board revision. V1.2 has device evidence;\nV1.1 is build-verified.\n''').encode()
+    files['SHA256SUMS']=''.join(f'{sha(data)}  {n}\n' for n,data in sorted(files.items())).encode()
+    archive=a.out/(name+'.zip')
+    with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+        for n,data in sorted(files.items()):
+            info=zipfile.ZipInfo(f'{name}/{n}',(2026,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=0o100644<<16;z.writestr(info,data)
+    index['artifacts'].append({'board':board,'file':archive.name,'bytes':archive.stat().st_size,'sha256':sha(archive.read_bytes()),'firmwareFile':f'firmware-{board}.bin','firmwareBytes':len(firmware),'firmwareSHA256':sha(firmware)})
 (a.out/'release.json').write_text(json.dumps(index,indent=2)+'\n')
 (a.out/'SHA256SUMS').write_text(''.join(f'{sha(f.read_bytes())}  {f.name}\n' for f in sorted(a.out.glob('*.zip'))+[a.out/'release.json']))
-print(f'Packaged {len(index["artifacts"])} exact board/language images for {a.version}')
+print(f'Packaged {len(index["artifacts"])} board images for {a.version}')

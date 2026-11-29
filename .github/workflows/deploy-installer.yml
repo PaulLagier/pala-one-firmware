@@ -91,8 +91,8 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Publishing channel=$CHANNEL version=$VERSION"
 
-  # Four leaf envs: (V1.1, V1.2) x (English, Deutsch), built in parallel.
-  # Every image includes EN + DE runtime catalogs — see README "Language".
+  # One env per board, built in parallel. Every image includes the EN + DE
+  # runtime catalogs — see README "Language".
   # Stable channel always builds clean (no git-hash UI). Dev keeps
   # DEBUG_BUILD=1 so the hash stays visible.
   build:
@@ -100,7 +100,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        env: [wireless-paper-v1_1-en, wireless-paper-v1_1-de, wireless-paper-v1_2-en, wireless-paper-v1_2-de]
+        env: [wireless-paper-v1_1, wireless-paper-v1_2]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -183,7 +183,7 @@ jobs:
           done
           boot_dir=~/.platformio/packages/framework-arduinoespressif32/tools/partitions
           mkdir -p "$boot_dir"
-          cp images/images-wireless-paper-v1_2-en/boot_app0.bin "$boot_dir/"
+          cp images/images-wireless-paper-v1_2/boot_app0.bin "$boot_dir/"
 
       - name: Assemble site
         run: |
@@ -223,8 +223,8 @@ jobs:
           path: site/${{ env.CHANNEL }}/firmware-*.bin
           retention-days: 30
 
-      # Tag pushes also get a GitHub Release with four self-contained zips
-      # — one per (board x language) variant. Each zip has everything
+      # Tag pushes also get a GitHub Release with two self-contained zips
+      # — one per board. Each zip has everything
       # esptool needs to flash a board from scratch (bootloader +
       # partitions + boot_app0 + firmware), so users can roll back to an
       # older release without going through the web installer.
@@ -236,7 +236,7 @@ jobs:
       #   2. Someone pushes a bare tag from the CLI — no release exists
       #      yet, so we create one with auto-generated notes.
       #
-      # Either way we want the four zips attached. --clobber lets a
+      # Either way we want both zips attached. --clobber lets a
       # workflow re-run overwrite previously uploaded assets cleanly.
       - name: Create or update GitHub Release
         if: startsWith(github.ref, 'refs/tags/')

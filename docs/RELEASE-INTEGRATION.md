@@ -38,8 +38,8 @@ The native suite covers actual wake setup branches for both boards, gesture
 classification during display delays, real fonts and page pixels, plain/PBT
 parity, more than 100000 pages, reverse window crossings, canonical progress,
 cache corruption and short writes, extended bookmarks, reset failure ordering,
-serial framing and installer acknowledgments. Release packaging verifies all four
-board/default-language variants, source provenance, checksums and partition layout.
+serial framing and installer acknowledgments. Release packaging verifies both
+board images, source provenance, checksums and partition layout.
 
 The release process builds both board revisions. Physical device evidence is for
 V1.2 only. Stable publication requires a version tag; prerelease tags cannot replace

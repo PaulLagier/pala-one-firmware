@@ -28,10 +28,10 @@ jobs:
 
       - uses: ./.github/actions/setup-pio
         with:
-          env: wireless-paper-v1_2-en
+          env: wireless-paper-v1_2
           build-cache: 'false'
 
-      # One environment is enough — all 6 leaf envs share the same source
-      # tree; only preprocessor defines differ (board revision, language).
+      # One environment is enough — both envs share the same source
+      # tree; only preprocessor defines differ (board revision).
       - name: Run cppcheck via pio check
-        run: pio check -e wireless-paper-v1_2-en --fail-on-defect low
+        run: pio check -e wireless-paper-v1_2 --fail-on-defect low

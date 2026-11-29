@@ -169,9 +169,9 @@
     <select id="device-language">
       <option value="de">Deutsch</option><option value="en">English</option>
     </select>
-    <p>All images include English and German. Choose your board and install
-      below, close the installation dialog, then apply your language over USB.
-      You can change it later in the reader's web settings.</p>
+    <p>Every image includes English and German and starts in English. Choose
+      your board and install below, close the installation dialog, then apply
+      your language over USB. You can change it later in the reader's web settings.</p>
     <button id="apply-language" type="button">Apply language over USB</button>
     <p id="language-status" role="status" aria-live="polite"></p>
   </div>
@@ -181,15 +181,8 @@
     <h3>V1.2 board</h3>
     <p>Newer Heltec Wireless Paper. If your board's silkscreen says <code>V1.2</code>, pick this.</p>
     <div class="lang-row">
-      <esp-web-install-button manifest="manifest-v1_2-en.json">
-        <button slot="activate">Install V1.2 — English</button>
-        <span slot="unsupported">
-          Your browser doesn't support Web Serial. Use desktop Chrome, Edge, or Opera.
-        </span>
-        <span slot="not-allowed">Open this page over HTTPS.</span>
-      </esp-web-install-button>
-      <esp-web-install-button manifest="manifest-v1_2-de.json">
-        <button slot="activate">Install V1.2 — Deutsch</button>
+      <esp-web-install-button manifest="manifest-v1_2.json">
+        <button slot="activate">Install V1.2</button>
         <span slot="unsupported">
           Your browser doesn't support Web Serial. Use desktop Chrome, Edge, or Opera.
         </span>
@@ -202,15 +195,8 @@
     <h3>V1.1 board</h3>
     <p>Older revision of the Heltec Wireless Paper.</p>
     <div class="lang-row">
-      <esp-web-install-button manifest="manifest-v1_1-en.json">
-        <button slot="activate">Install V1.1 — English</button>
-        <span slot="unsupported">
-          Your browser doesn't support Web Serial. Use desktop Chrome, Edge, or Opera.
-        </span>
-        <span slot="not-allowed">Open this page over HTTPS.</span>
-      </esp-web-install-button>
-      <esp-web-install-button manifest="manifest-v1_1-de.json">
-        <button slot="activate">Install V1.1 — Deutsch</button>
+      <esp-web-install-button manifest="manifest-v1_1.json">
+        <button slot="activate">Install V1.1</button>
         <span slot="unsupported">
           Your browser doesn't support Web Serial. Use desktop Chrome, Edge, or Opera.
         </span>
@@ -237,7 +223,7 @@
     </li>
     <li>
       <strong>Click an Install button above</strong>
-      for your board and language. The browser will pop up a serial-port chooser.
+      for your board. The browser will pop up a serial-port chooser.
     </li>
     <li>
       <strong>Pick your Pala One's serial port.</strong>

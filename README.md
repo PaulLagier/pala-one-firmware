@@ -28,7 +28,7 @@ The easiest way to flash a board is via the web installer. Plug your Heltec Wire
 - **Stable** ([`/stable/`](https://kasulio.github.io/pala-one-firmware/stable/)) — [latest tagged release](https://github.com/kasulio/pala-one-firmware/releases/latest). Use this unless you have a reason not to.
 - **Development** ([`/dev/`](https://kasulio.github.io/pala-one-firmware/dev/)) — builds automatically from `main`; may contain unreleased changes. It can match Stable right after a release tag.
 
-Each channel page lists both display revisions (V1.1 / V1.2) and EN/DE initial-default images. Every image contains EN and DE runtime languages. Pick your board, install, close the dialog and apply your preferred language with **Apply language over USB**; its initial selection follows the browser language. Reader web settings can also change the language. Leave the installer’s erase option disabled to retain stored content with the unchanged partition layout. Back up content before migrating another layout or rolling back.
+Each channel page lists one image per display revision (V1.1 / V1.2). Every image contains EN and DE runtime languages and starts in English. Pick your board, install, close the dialog and apply your preferred language with **Apply language over USB**; its initial selection follows the browser language. Reader web settings can also change the language. Leave the installer’s erase option disabled to retain stored content with the unchanged partition layout. Back up content before migrating another layout or rolling back.
 
 Alternatively, use the [Pala online flasher](https://flasher.paullagier.com/) with your Pala One access code. Select **Pala One** and the board revision printed on your PCB. The GitHub installer above remains available without an access code.
 
@@ -162,10 +162,9 @@ language in web settings or the installer's USB language
 setup. The selection persists across sleep and firmware updates; it does not
 change book content or reading preferences.
 
-The four PlatformIO leaf environments compile EN/DE initial defaults per board.
-`LANG_EN` and `LANG_DE` choose only the initial
-fallback on a device without a saved language. Arduino IDE users choose the
-fallback in `src/lang/default_language.h`, shared by every translation unit.
+There is one PlatformIO environment per board. A device without a saved
+language starts in English; `src/lang/default_language.h` sets that
+fallback for every translation unit, in PlatformIO and the Arduino IDE.
 Board selection remains separate; V1.1 and V1.2 keep their existing display drivers.
 
 Canonical strings live in `src/lang/catalogs/*.json`. The generator validates
@@ -223,17 +222,15 @@ The same sources build under either toolchain.
 1. Install [PlatformIO Core](https://platformio.org/install/cli) (CLI) or the PlatformIO IDE extension for VS Code.
 2. From the repo root:
    ```
-   pio run -e wireless-paper-v1_2-en -t upload    # V1.2 panel, English
-   pio run -e wireless-paper-v1_2-de -t upload    # V1.2 panel, German
-   pio run -e wireless-paper-v1_1-en -t upload    # V1.1 panel, English
-   pio run -e wireless-paper-v1_1-de -t upload    # V1.1 panel, German
+   pio run -e wireless-paper-v1_2 -t upload    # V1.2 panel
+   pio run -e wireless-paper-v1_1 -t upload    # V1.1 panel
    ```
 3. Serial monitor:
    ```
    pio device monitor
    ```
 
-All four environments share libraries and the partition table via `platformio.ini`. The PIO build also runs `scripts/build_info.py` to inject:
+Both environments share libraries and the partition table via `platformio.ini`. The PIO build also runs `scripts/build_info.py` to inject:
 
 - `FW_VERSION` from `git describe --tags --always --dirty` (e.g. `v3.1.8`, `v3.1.8-3-gabc1234`, `…-dirty`)
 - `BUILD_GIT_HASH` from the current short SHA
@@ -276,12 +273,10 @@ Source HTML/manifests live in `install/` on the normal branches. The `gh-pages` 
 
 To iterate on the installer page (HTML, Improv Serial provisioning flow, manifest tweaks) without CI:
 
-1. Build all four leaf envs at least once so the firmware bins exist:
+1. Build both envs at least once so the firmware bins exist:
    ```
-   pio run -e wireless-paper-v1_1-en
-   pio run -e wireless-paper-v1_1-de
-   pio run -e wireless-paper-v1_2-en
-   pio run -e wireless-paper-v1_2-de
+   pio run -e wireless-paper-v1_1
+   pio run -e wireless-paper-v1_2
    ```
 2. Assemble the bundle. Two layouts are supported:
    ```

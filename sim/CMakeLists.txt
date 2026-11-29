@@ -47,7 +47,7 @@ endif()
 
 # ArduinoJson for the web API: the copy PlatformIO already fetched, else the
 # same release the host tests pin.
-set(_arduinojson_pio ${REPO_ROOT}/.pio/libdeps/wireless-paper-v1_2-en/ArduinoJson/src)
+set(_arduinojson_pio ${REPO_ROOT}/.pio/libdeps/wireless-paper-v1_2/ArduinoJson/src)
 if(EXISTS ${_arduinojson_pio}/ArduinoJson.h)
   set(_arduinojson_default ${_arduinojson_pio})
 endif()

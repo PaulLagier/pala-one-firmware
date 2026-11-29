@@ -26,12 +26,6 @@ static constexpr uint32_t kDownloadStallMs = 30000;
   static constexpr const char* kBoardToken = "v1_1";
 #endif
 
-#if defined(LANG_DE)
-  static constexpr const char* kLangToken = "de";
-#else
-  static constexpr const char* kLangToken = "en";
-#endif
-
 // ----------------------------------------------------------------------------
 
 static void configureClient(WiFiClientSecure& client) {
@@ -68,7 +62,7 @@ OtaCheckResult OTA::checkAvailable(const String& channel) {
   OtaCheckResult result;
 
   String url = String(kOtaBaseUrl) + channel + "/manifest-"
-               + kBoardToken + "-" + kLangToken + ".json";
+               + kBoardToken + ".json";
 
   WiFiClientSecure* client = new WiFiClientSecure();
   if (!client) return result;
@@ -113,7 +107,7 @@ OtaDownloadResult OTA::download(const String& channel, OtaProgressFn progressCb)
   OtaDownloadResult result;
 
   String url = String(kOtaBaseUrl) + channel + "/firmware-"
-               + kBoardToken + "-" + kLangToken + ".bin";
+               + kBoardToken + ".bin";
 
   // Resolve the idle OTA partition — fails if the partition table has no OTA
   // slots (e.g. device still on the old factory layout).
