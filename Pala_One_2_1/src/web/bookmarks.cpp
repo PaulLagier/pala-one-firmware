@@ -11,21 +11,7 @@
 #include "src/storage/library.h"
 #include "src/ui/text.h" // resolveBookmarkOffset, extractPageText, pageOffsetForPage
 #include "src/web/chrome.h"
-
-// An opaque, exact snapshot identity. Numeric indexes alone can target a
-// different entry after another client or the reader removes a bookmark.
-static String bookmarkDeleteReference(const String &key, int index, uint32_t page,
-                                      uint32_t offset) {
-  String reference = String(index);
-  reference.reserve(key.length() + 36);
-  reference += ".";
-  reference += key;
-  reference += ".";
-  reference += String(page);
-  reference += ".";
-  reference += String(offset);
-  return reference;
-}
+#include "src/web/library_ops.h"
 
 // One book page rendered as plain text — used by the bookmark export
 // download. Resolves the stored canonical offset (or legacy page), captures one page's
@@ -123,36 +109,9 @@ static void handleDeleteBookmarkWeb() {
     return;
   }
 
-  int b = server.arg("book").toInt();
-  int idx = server.arg("idx").toInt();
-  if (b < 0 || b >= g_library.bookCount) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_BOOK);
-    return;
-  }
-
-  String key = prefKeyForBook(String(g_library.books[b].path));
-  PreferencesStore store(prefs);
-  Bookmarks marks;
-  if (!loadBookmarksChecked(store, key, marks)) {
-    server.send(500, "text/plain; charset=utf-8", D_WEB_ERR_WRITE_FAILED);
-    return;
-  }
-  if (idx < 0 || idx >= marks.count) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_IDX);
-    return;
-  }
-  if (server.arg("idx") !=
-      bookmarkDeleteReference(key, idx, marks.pages[idx], marks.offsets[idx])) {
-    server.send(409, "text/plain; charset=utf-8", D_WEB_ERR_BAD_IDX);
-    return;
-  }
-  for (int i = idx + 1; i < marks.count; ++i) {
-    marks.pages[i - 1] = marks.pages[i];
-    marks.offsets[i - 1] = marks.offsets[i];
-  }
-  --marks.count;
-  if (!saveBookmarksChecked(store, key, marks)) {
-    server.send(500, "text/plain; charset=utf-8", D_WEB_ERR_WRITE_FAILED);
+  const WebOp op = deleteLibraryBookmark(server.arg("book").toInt(), server.arg("idx"));
+  if (!op.ok()) {
+    server.send(op.status, "text/plain; charset=utf-8", op.error);
     return;
   }
 
@@ -281,6 +240,58 @@ static void handleExportBookmarksWeb() {
 
   server.sendHeader("Content-Disposition", String("attachment; filename=\"") + exportName + "\"");
   server.send(200, "text/plain; charset=utf-8", out);
+}
+
+String bookmarkDeleteReference(const String &key, int index, uint32_t page, uint32_t offset) {
+  String reference = String(index);
+  reference.reserve(key.length() + 36);
+  reference += ".";
+  reference += key;
+  reference += ".";
+  reference += String(page);
+  reference += ".";
+  reference += String(offset);
+  return reference;
+}
+
+WebOp deleteLibraryBookmark(int book, const String &reference) {
+  WebOp op;
+  if (book < 0 || book >= g_library.bookCount) {
+    op.status = 400;
+    op.error = D_WEB_ERR_BAD_BOOK;
+    return op;
+  }
+  const int idx = reference.toInt();
+  String key = prefKeyForBook(String(g_library.books[book].path));
+  PreferencesStore store(prefs);
+  Bookmarks marks;
+  if (!loadBookmarksChecked(store, key, marks)) {
+    op.status = 500;
+    op.error = D_WEB_ERR_WRITE_FAILED;
+    return op;
+  }
+  if (idx < 0 || idx >= marks.count) {
+    op.status = 400;
+    op.error = D_WEB_ERR_BAD_IDX;
+    return op;
+  }
+  if (reference != bookmarkDeleteReference(key, idx, marks.pages[idx], marks.offsets[idx])) {
+    op.status = 409;
+    op.error = D_WEB_ERR_BAD_IDX;
+    return op;
+  }
+  for (int i = idx + 1; i < marks.count; ++i) {
+    marks.pages[i - 1] = marks.pages[i];
+    marks.offsets[i - 1] = marks.offsets[i];
+  }
+  --marks.count;
+  if (!saveBookmarksChecked(store, key, marks)) {
+    op.status = 500;
+    op.error = D_WEB_ERR_WRITE_FAILED;
+    return op;
+  }
+  op.path = String(g_library.books[book].path);
+  return op;
 }
 
 void registerBookmarksRoutes() {

@@ -278,21 +278,25 @@ void WebServer::serve(Pending& p, size_t headerEnd) {
     pos = e + 2;
   }
 
+  const Route* route = nullptr;
+  for (const Route& r : routes_)
+    if (r.uri == uri_ && (r.method == HTTP_ANY || r.method == method_)) { route = &r; break; }
+  std::string ctype = std::string(header("Content-Type").c_str());
+  const bool multipart = method_ == HTTP_POST && lower(ctype).rfind("multipart/form-data", 0) == 0;
+
   size_t len = (size_t)std::strtoull(header("Content-Length").c_str(), nullptr, 10);
   if (body.size() < len && !readBody(p, len, body)) {
     logf("[sim] web: %s %s: client went away mid-body\n", m.c_str(), uri_.c_str());
+    // The ESP32 core has streamed the file part so far; it then reports
+    // UPLOAD_FILE_ABORTED and never runs the route handler.
+    if (multipart) handleMultipart(route, body, headerParam(ctype, "boundary"), true);
     fd_ = -1;
     return;
   }
   body.resize(std::min(body.size(), len));
 
-  const Route* route = nullptr;
-  for (const Route& r : routes_)
-    if (r.uri == uri_ && (r.method == HTTP_ANY || r.method == method_)) { route = &r; break; }
-
-  std::string ctype = std::string(header("Content-Type").c_str());
-  if (method_ == HTTP_POST && lower(ctype).rfind("multipart/form-data", 0) == 0) {
-    handleMultipart(route, body, headerParam(ctype, "boundary"));
+  if (multipart) {
+    handleMultipart(route, body, headerParam(ctype, "boundary"), false);
   } else if (!body.empty()) {
     if (lower(ctype).rfind("application/x-www-form-urlencoded", 0) == 0) parseQuery(body);
     args_.push_back({"plain", String(body.data(), (unsigned)body.size())});
@@ -307,7 +311,8 @@ void WebServer::serve(Pending& p, size_t headerEnd) {
   fd_ = -1;
 }
 
-void WebServer::handleMultipart(const Route* r, const std::string& body, const std::string& boundary) {
+void WebServer::handleMultipart(const Route* r, const std::string& body, const std::string& boundary,
+                                bool truncated) {
   if (boundary.empty()) return;
   const std::string delim = "--" + boundary;
   size_t pos = body.find(delim);
@@ -329,14 +334,18 @@ void WebServer::handleMultipart(const Route* r, const std::string& body, const s
     }
     size_t dStart = hEnd + 4;
     size_t next = body.find("\r\n" + delim, dStart);
-    if (next == std::string::npos) break;
+    const bool cut = next == std::string::npos;
+    if (cut && !truncated) break;
+    if (cut) next = body.size();
     std::string name = headerParam(disp, "name");
     bool isFile = lower(disp).find("filename=") != std::string::npos;
+    if (cut && !isFile) break;
     if (!isFile) {
       args_.push_back({String(name.c_str()), String(body.data() + dStart, (unsigned)(next - dStart))});
     } else if (r && r->upload) {
       // Same sequence as the ESP32 core: START, WRITE per full buffer (and
-      // the rest), END. totalSize counts bytes handed over so far.
+      // the rest), then END, or ABORTED when the body was cut short.
+      // totalSize counts bytes handed over so far.
       upload_.filename = headerParam(disp, "filename").c_str();
       upload_.name = name.c_str();
       upload_.type = type.c_str();
@@ -353,8 +362,12 @@ void WebServer::handleMultipart(const Route* r, const std::string& body, const s
         upload_.totalSize += n;
       }
       upload_.currentSize = 0;
-      upload_.status = UPLOAD_FILE_END;
+      upload_.status = cut ? UPLOAD_FILE_ABORTED : UPLOAD_FILE_END;
       r->upload();
+      if (cut) {
+        logf("[sim] web: upload of %s aborted after %zu bytes\n", upload_.filename.c_str(), upload_.totalSize);
+        return;
+      }
       logf("[sim] web: received %s (%zu bytes)\n", upload_.filename.c_str(), upload_.totalSize);
     }
     pos = next + 2;

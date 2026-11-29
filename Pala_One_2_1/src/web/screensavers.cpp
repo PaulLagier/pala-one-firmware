@@ -8,6 +8,7 @@
 #include "src/config.h"
 #include "src/state.h"
 #include "src/ui/screensavers.h"
+#include "src/web/api.h"
 #include "src/web/chrome.h"
 
 // ============================================================================
@@ -609,6 +610,116 @@ static void handleSleepEditorPage() {
 }
 
 // ============================================================================
+//  JSON API for the single-page app. Thumbnails and raw downloads reuse
+//  /screensavers/thumb and /screensavers/download.
+// ============================================================================
+static const char *modeName(Screensavers::Mode m) {
+  return m == Screensavers::Mode::Cycle     ? "cycle"
+         : m == Screensavers::Mode::Shuffle ? "shuffle"
+                                            : "single";
+}
+
+static void handleApiList() {
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["mode"] = modeName(Screensavers::currentMode());
+  doc["width"] = SCREEN_W;
+  doc["height"] = SCREEN_H;
+  doc["bytes"] = Screensavers::SCREENSAVER_BYTES;
+  doc["maxSlots"] = Screensavers::MAX_SLOTS;
+  doc["nextFree"] = Screensavers::firstFreeSlot();
+  doc["single"] = FS.exists("/sleep.bin");
+  JsonArray slots = doc["slots"].to<JsonArray>();
+  for (int i = 0; i < Screensavers::MAX_SLOTS; i++) {
+    JsonObject slot = slots.add<JsonObject>();
+    slot["slot"] = i;
+    slot["populated"] = Screensavers::slotExists(i);
+  }
+  sendJson(200, doc);
+}
+
+static void handleApiUploadDone() {
+  if (!s_up.ok) {
+    sendJsonError(400, s_up.error.length() ? s_up.error : String(D_WEB_SS_ERR_UPLOAD_FAILED));
+    return;
+  }
+  JsonDocument doc;
+  doc["ok"] = true;
+  if (s_up.legacy)
+    doc["single"] = true;
+  else
+    doc["slot"] = s_up.slotTarget;
+  sendJson(200, doc);
+}
+
+// Copies a slot over the single image so Single mode shows it.
+static bool copySlotToSingle(int slot) {
+  uint8_t buf[Screensavers::SCREENSAVER_BYTES];
+  if (!Screensavers::readSlot(slot, buf))
+    return false;
+  const char *tmp = "/sleep.bin.tmp";
+  File f = FS.open(tmp, "w");
+  if (!f)
+    return false;
+  const bool wrote = f.write(buf, sizeof(buf)) == sizeof(buf);
+  f.close();
+  if (!wrote) {
+    FS.remove(tmp);
+    return false;
+  }
+  if (FS.exists("/sleep.bin"))
+    FS.remove("/sleep.bin");
+  return FS.rename(tmp, "/sleep.bin");
+}
+
+static void handleApiSelect() {
+  JsonDocument body;
+  if (!readJsonBody(body))
+    return;
+  const String mode = body["mode"] | "";
+  if (mode.length() && mode != "single" && mode != "cycle" && mode != "shuffle") {
+    sendJsonError(400, D_WEB_SETTINGS_INVALID, "mode_invalid");
+    return;
+  }
+  if (body["slot"].is<int>()) {
+    const int slot = body["slot"].as<int>();
+    if (!Screensavers::slotExists(slot)) {
+      sendJsonError(404, D_WEB_SS_ERR_NOT_FOUND);
+      return;
+    }
+    if (!copySlotToSingle(slot)) {
+      sendJsonError(500, D_WEB_SS_ERR_SAVE_SLEEP);
+      return;
+    }
+    if (!mode.length())
+      Screensavers::setMode(Screensavers::Mode::Single);
+  }
+  if (mode == "cycle")
+    Screensavers::setMode(Screensavers::Mode::Cycle);
+  else if (mode == "shuffle")
+    Screensavers::setMode(Screensavers::Mode::Shuffle);
+  else if (mode == "single")
+    Screensavers::setMode(Screensavers::Mode::Single);
+  handleApiList();
+}
+
+static void handleApiDelete() {
+  JsonDocument body;
+  if (!readJsonBody(body))
+    return;
+  if (body["single"] | false) {
+    if (FS.exists("/sleep.bin"))
+      FS.remove("/sleep.bin");
+  } else if (body["slot"].is<int>()) {
+    Screensavers::deleteSlot(body["slot"].as<int>());
+  } else {
+    sendJsonError(400, D_WEB_SS_ERR_NOT_FOUND, "missing_slot");
+    return;
+  }
+  handleApiList();
+}
+
+// ============================================================================
 //  Route registration.
 // ============================================================================
 void registerScreensaverRoutes() {
@@ -619,4 +730,9 @@ void registerScreensaverRoutes() {
   server.on("/screensavers/mode", HTTP_POST, handleSleepModePost);
   server.on("/screensavers/upload", HTTP_POST, handleScreensaverUploadDone,
             handleScreensaverUploadStream);
+  server.on("/api/screensavers", HTTP_GET, handleApiList);
+  server.on("/api/screensavers/upload", HTTP_POST, handleApiUploadDone,
+            handleScreensaverUploadStream);
+  server.on("/api/screensavers/select", HTTP_POST, handleApiSelect);
+  server.on("/api/screensavers/delete", HTTP_POST, handleApiDelete);
 }

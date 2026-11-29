@@ -6,8 +6,12 @@ root=Path(__file__).resolve().parents[1]
 web=root/'Pala_One_2_1/src/web'
 manifest=json.loads((web/'web-assets-manifest.json').read_text())
 source=(web/'web_assets_data.cpp').read_text()
+urls={item['name']:item['url'] for item in manifest['assets']}
 for item in manifest['assets']:
     raw=(web/'assets'/item['file']).read_bytes()
+    if item.get('template'):
+        raw=re.sub(rb'\{\{asset:([A-Za-z]+)\}\}',lambda m:urls[m[1].decode()].encode(),raw)
+        assert b'{{' not in raw and b'<html' in raw
     match=re.search(r'asset'+item['name']+r'\[\]=\{([^}]+)',source)
     packed=bytes(int(n) for n in re.findall(r'\d+',match[1]))
     assert gzip.decompress(packed)==raw

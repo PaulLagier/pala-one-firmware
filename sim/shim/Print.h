@@ -10,6 +10,15 @@
 
 #include "WString.h"
 
+class Print;
+
+// As in the Arduino core; ArduinoJson converts Printable values.
+class Printable {
+public:
+  virtual ~Printable() = default;
+  virtual size_t printTo(Print& p) const = 0;
+};
+
 class Print {
 public:
   virtual ~Print() = default;

@@ -44,8 +44,63 @@
       "gzipBytes": 1607,
       "rawSHA256": "513df9f440fb9661c256723624fa949ae147cf45ddfe92e02fcfbe79356ceabd",
       "gzipSHA256": "e650ffc0d25363921a102a819ec54caf4ed5d102723af06a295dd73c5db4a5f6"
+    },
+    {
+      "name": "SpaCss",
+      "file": "spa.css",
+      "url": "/assets/spa.eac407e89d33.css",
+      "rawBytes": 6813,
+      "gzipBytes": 2292,
+      "rawSHA256": "eac407e89d332f90dc9ee11e8ab4c054d4fc736fa14757fe8bfd94a9cb44eefd",
+      "gzipSHA256": "d76f541aa36e6803328baf047eb7a083520b2a372a4d8ace077fc6c288190a89"
+    },
+    {
+      "name": "SpaPbtJs",
+      "file": "spa-pbt.js",
+      "url": "/assets/spa-pbt.0d60f8ce4471.js",
+      "rawBytes": 7614,
+      "gzipBytes": 2859,
+      "rawSHA256": "0d60f8ce44713dd08b81f0691be9735aa24a8271748ce1d4f3fa0317a7c1ffc6",
+      "gzipSHA256": "5401e189335120a0a6dbfd2f86c88cc4f4b9df42f82d070d67424d7281a300a3"
+    },
+    {
+      "name": "SpaEpubJs",
+      "file": "spa-epub.js",
+      "url": "/assets/spa-epub.8a0953c96804.js",
+      "rawBytes": 30525,
+      "gzipBytes": 9110,
+      "rawSHA256": "8a0953c968047710da440e44142c1ac57a857079603158ca736466d8d2f84579",
+      "gzipSHA256": "8816b10e7ab552d4e6d24c5016b69667f09b90625a82657d2e8f52e791a62526"
+    },
+    {
+      "name": "SpaDitherJs",
+      "file": "spa-dither.js",
+      "url": "/assets/spa-dither.ed2740f9e883.js",
+      "rawBytes": 3590,
+      "gzipBytes": 1516,
+      "rawSHA256": "ed2740f9e8837d483b00c2c42ec152280b0082444de9dc4b2c80407edb64618e",
+      "gzipSHA256": "d9651503b3390b43686d1f0c3e532aada14d82630ccdd481da77eca255804869"
+    },
+    {
+      "name": "SpaJs",
+      "file": "spa.js",
+      "url": "/assets/spa.da41ff0af779.js",
+      "rawBytes": 64857,
+      "gzipBytes": 18528,
+      "rawSHA256": "da41ff0af77953766b6c93452c0d32cc49ae8c1d452e182b4bb3d9e6068db43b",
+      "gzipSHA256": "63d9fc2e95da9dc750cfc699c6ff1639b71ebd4c8cccc9ac0718d0219550f872"
+    },
+    {
+      "name": "SpaHtml",
+      "file": "spa.html",
+      "url": "/assets/spa.7818395ce13d.html",
+      "rawBytes": 1645,
+      "gzipBytes": 718,
+      "rawSHA256": "7818395ce13d4809645598813323e896ce41b8c1047919215342c17a98726dcb",
+      "gzipSHA256": "bf66542808f700c214a6e1002918bcceb8ce618daaa95b7b0df58a1e0d6584e4",
+      "template": true
     }
   ],
-  "rawBytes": 19273,
-  "gzipBytes": 7165
+  "rawBytes": 134317,
+  "gzipBytes": 42188
 }

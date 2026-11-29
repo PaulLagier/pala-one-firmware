@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Pala One</title>
+<link rel="stylesheet" href="{{asset:SpaCss}}">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><div><h1>Pala One</h1><p id="sub" class="meta"></p></div></div>
+  <nav id="nav" aria-label="Sections">
+    <a href="#library" data-view="library" data-t="nav.library">Library</a>
+    <a href="#reader" data-view="reader" data-t="nav.reader">Read &amp; find</a>
+    <a href="#bookmarks" data-view="bookmarks" data-t="nav.bookmarks">Bookmarks</a>
+    <a href="#screensavers" data-view="screensavers" data-t="nav.screensavers">Screensavers</a>
+    <a href="#settings" data-view="settings" data-t="nav.settings">Settings</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button></div>
+</header>
+<main id="view" tabindex="-1"><p class="muted">Loading…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer class="foot"><a href="/classic" data-t="foot.classic">Classic pages</a><span id="foot"></span></footer>
+<noscript><p class="card">JavaScript is off. Use the <a href="/classic">classic pages</a>.</p></noscript>
+<script src="{{asset:SpaPbtJs}}"></script>
+<script src="{{asset:SpaEpubJs}}"></script>
+<script src="{{asset:SpaDitherJs}}"></script>
+<script src="{{asset:SpaJs}}"></script>
+</body>
+</html>

@@ -15,6 +15,7 @@
 #include "src/ui/screens/reader_screen.h" // g_readerScreen (active-reader check)
 #include "src/ui/text.h"                  // pageOffsetForPage
 #include "src/web/chrome.h"
+#include "src/web/library_ops.h"
 
 namespace {
 
@@ -93,40 +94,11 @@ static void handleJumpOffset() {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_OFFSET);
     return;
   }
-
-  String path = String(g_library.books[id].path);
-  String key = prefKeyForBook(path);
-
-  File f = FS.open(path, "r");
-  if (!f) {
-    server.send(500, "text/plain; charset=utf-8", D_WEB_ERR_OPEN_FAILED);
+  const WebOp op = jumpLibraryBookToOffset(id, server.arg("offset").toInt());
+  if (!op.ok()) {
+    server.send(op.status, "text/plain; charset=utf-8", op.error);
     return;
   }
-  size_t fileSize = bookLogicalSize(f);
-  long requested = server.arg("offset").toInt();
-  if (requested < 0)
-    requested = 0;
-  if ((size_t)requested >= fileSize)
-    requested = (long)(fileSize > 0 ? fileSize - 1 : 0);
-
-  PreferencesStore kv(prefs);
-  saveSavedOffset(kv, key, (uint32_t)requested);
-
-  // If the reader is currently active on this book, update the in-memory
-  // cursor + save the matching page number so the device sees the jump on
-  // its next render. Otherwise the offset alone is enough: openBookByIndex
-  // resolves it to a page on next open via findPageForOffset (the saved
-  // page-number key is just a stale display hint, refreshed on next open).
-  bool activeOnThisBook = (g_currentScreen == &g_readerScreen) && g_bookview.book.isOpen() &&
-                          g_bookview.book.path() == path;
-
-  if (activeOnThisBook) {
-    int newPage = findPageForOffset((uint32_t)requested);
-    g_bookview.cursor.pageIndex = newPage;
-    saveSavedPage(kv, key, newPage);
-  }
-  f.close();
-
   server.sendHeader("Location", String("/read?id=") + String(id));
   server.send(302, "text/plain", "");
 }

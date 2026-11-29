@@ -8,14 +8,18 @@ import zlib
 BLOCK_SIZE = 4096
 MAXIMUM_SIZE = 2 * 1024 * 1024
 
-def pack_text(text: bytes, level: int = 9) -> bytes:
+def pack_text(text: bytes, level: int = 9, compress=None) -> bytes:
+    """`compress` maps one block to a zlib stream; it defaults to zlib.compress
+    at `level`. Other zlib builds (a browser's) emit different but equally
+    valid streams, and the container around them must not change."""
     if not 0 < len(text) <= MAXIMUM_SIZE:
         raise ValueError('Text must contain 1 through 2097152 bytes')
     text.decode('utf-8')
+    compress = compress or (lambda block: zlib.compress(block, level))
     blocks = []
     for offset in range(0, len(text), BLOCK_SIZE):
         decoded = text[offset:offset + BLOCK_SIZE]
-        compressed = zlib.compress(decoded, level)
+        compressed = compress(decoded)
         raw = len(compressed) >= len(decoded)
         payload = decoded if raw else compressed
         stored = len(payload) | (0x80000000 if raw else 0)

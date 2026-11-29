@@ -62,9 +62,13 @@ struct HTTPUpload {
 struct TestServer {
   HTTPUpload incoming;
   int status=0;
+  String body;
+  std::map<std::string,std::string> args;
+  bool hasArg(const char* name) const { return args.count(name)!=0; }
+  String arg(const char* name) const { auto a=args.find(name); return a==args.end()?String():String(a->second.c_str()); }
   std::map<std::string,std::pair<void(*)(),void(*)()>> routes;
   HTTPUpload& upload() { return incoming; }
-  void send(int code,const char*,const String&) { status=code; }
+  void send(int code,const char*,const String& content) { status=code; body=content; }
   void on(const char* path,int,void(*done)(),void(*stream)()) { routes[path]={done,stream}; }
 };
 extern TestServer server;
