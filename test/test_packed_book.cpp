@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include "test_framework.h"
+#include "src/pure/md_stream.h"
 #include "src/pure/packed_book.h"
 #include "src/pure/paginator.h"
 
@@ -158,5 +159,32 @@ TEST_CASE("PBT firmware stream decodes Python encoder fixtures without text chan
     REQUIRE(bool(input));
     Source source; source.bytes.assign(std::istreambuf_iterator<char>(input), {});
     bool valid=false; CHECK(decode(source,&valid)==expected); CHECK(valid);
+  }
+}
+
+TEST_CASE("MdReadStream over packed stream matches plain markdown bytes and styles") {
+  std::string md;
+  for (int i = 0; i < 200; ++i)
+    md += "# Heading " + std::to_string(i) + "\n\nSome *italic* and **bold** prose across block boundaries.\n\n";
+  auto source = encode(md);
+  PalaPacked::Stream<Source> packed(source, inflateBlock);
+  StringReadStream plain(md.c_str());
+  MdReadStream mdPacked(packed);
+  MdReadStream mdPlain(plain);
+  REQUIRE(mdPacked.size() == md.size());
+  REQUIRE(mdPlain.size() == md.size());
+  while (mdPlain.available()) {
+    CHECK_EQ(mdPacked.read(), mdPlain.read());
+  }
+  CHECK_EQ(mdPacked.read(), -1);
+  for (uint32_t pos : {0u, 15u, 4096u, 4120u, uint32_t(md.size() / 2), uint32_t(md.size() - 5)}) {
+    REQUIRE(mdPacked.seek(pos));
+    REQUIRE(mdPlain.seek(pos));
+    CHECK_EQ(mdPacked.read(), mdPlain.read());
+    const auto stPacked = mdPacked.styleAt(pos);
+    const auto stPlain = mdPlain.styleAt(pos);
+    CHECK_EQ(stPacked.bold, stPlain.bold);
+    CHECK_EQ(stPacked.italic, stPlain.italic);
+    CHECK_EQ(stPacked.indent, stPlain.indent);
   }
 }

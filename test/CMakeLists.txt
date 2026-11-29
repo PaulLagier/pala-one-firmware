@@ -114,7 +114,8 @@ add_test(NAME improv_serial_tests COMMAND improv_serial_tests)
 # Firmware uses the pinned ESP32 SDK's bounded miniz implementation instead.
 find_package(ZLIB REQUIRED)
 add_executable(packed_book_tests main.cpp test_packed_book.cpp
-  ${FW_SRC}/pure/paginator.cpp ${FW_SRC}/pure/text_util.cpp)
+  ${FW_SRC}/pure/paginator.cpp ${FW_SRC}/pure/text_util.cpp
+  ${FW_SRC}/pure/md_style.cpp ${FW_SRC}/pure/md_stream.cpp)
 target_include_directories(packed_book_tests PRIVATE
   ${CMAKE_SOURCE_DIR}/../Pala_One_2_1 ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(packed_book_tests PRIVATE ZLIB::ZLIB)

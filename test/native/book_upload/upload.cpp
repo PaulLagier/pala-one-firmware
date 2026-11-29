@@ -126,3 +126,15 @@ TEST_CASE("Browser upload preserves a destination created after streaming starts
   const auto& kept=*FS.files.at("/books/racing.txt");
   CHECK(std::string(kept.begin(),kept.end())=="keep this");
 }
+TEST_CASE("Web upload stores .md.pbt as validated packed markdown book") {
+  reset();
+  auto bytes = fixture();
+  REQUIRE(!bytes.empty());
+  upload(bytes, "story.md.pbt", 31);
+  CHECK_EQ(server.status, 200);
+  REQUIRE(FS.exists("/books/story.md.pbt"));
+  CHECK(*FS.files.at("/books/story.md.pbt") == bytes);
+  CHECK(isMarkdownBookPath("/books/story.md.pbt"));
+  auto f = FS.open("/books/story.md.pbt", "r");
+  REQUIRE(validatePackedBook(f));
+}

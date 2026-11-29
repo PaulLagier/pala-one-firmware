@@ -69,6 +69,14 @@ class EncoderTests(unittest.TestCase):
             self.assertNotEqual(run.returncode, 0)
             self.assertEqual(source.read_bytes(), original)
 
+            md_source = Path(folder) / 'story.md'
+            md_target = Path(folder) / 'story.md.pbt'
+            md_text = '# Chapter\n\nSome *italic* text.\n'.encode()
+            md_source.write_bytes(md_text)
+            run = subprocess.run([sys.executable, '-B', str(ENCODER), str(md_source)], capture_output=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(unpack(md_target.read_bytes()), md_text)
+
 
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--fixtures':

@@ -2,6 +2,7 @@
 #include "paths.h"
 
 String stripTxtExt(const String& s) {
+  if (s.endsWith(".md.pbt")) return s.substring(0, s.length() - 7);
   if (s.endsWith(".txt") || s.endsWith(".pbt")) return s.substring(0, s.length() - 4);
   if (s.endsWith(".md"))  return s.substring(0, s.length() - 3);
   return s;
@@ -12,14 +13,17 @@ bool isBookFilename(const String& s) {
 }
 
 bool isMarkdownBookPath(const String& s) {
-  return s.endsWith(".md");
+  return s.endsWith(".md") || s.endsWith(".md.pbt");
 }
 
 String bookPathWithExt(const String& path, const char* ext) {
-  if (!ext || !(path.endsWith(".txt") || path.endsWith(".md"))) return String();
+  if (!ext || !isBookFilename(path)) return String();
   String e(ext);
   if (e != ".txt" && e != ".md") return String();
-  String out = stripTxtExt(path) + e;
+  const char* targetExt = path.endsWith(".pbt")
+      ? (e == ".md" ? ".md.pbt" : ".pbt")
+      : e.c_str();
+  String out = stripTxtExt(path) + targetExt;
   if (out.length() >= MAX_FILE_NAME) return String();
   return out;
 }
@@ -124,7 +128,10 @@ String sanitizeUploadedFilename(String fname) {
   if (clean.length() >= MAX_UPLOAD_FILE_NAME) {
     // Keep the base short enough that base + ext stays below
     // MAX_UPLOAD_FILE_NAME, so "/books/" + name fits BookInfo::path[MAX_FILE_NAME].
-    String ext = clean.endsWith(".md") ? ".md" : clean.endsWith(".pbt") ? ".pbt" : ".txt";
+    String ext = clean.endsWith(".md.pbt") ? ".md.pbt"
+               : clean.endsWith(".md")     ? ".md"
+               : clean.endsWith(".pbt")    ? ".pbt"
+                                           : ".txt";
     int cut = MAX_UPLOAD_FILE_NAME - 1 - ext.length();
     // Don't split a multi-byte UTF-8 character: back off continuation bytes.
     while (cut > 0 && ((uint8_t)clean[cut] & 0xC0) == 0x80) cut--;

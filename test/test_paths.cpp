@@ -6,41 +6,52 @@ TEST_CASE("stripTxtExt removes supported book extensions") {
   CHECK(stripTxtExt("book.txt") == "book");
   CHECK(stripTxtExt("book.md") == "book");
   CHECK(stripTxtExt("book.pbt") == "book");
+  CHECK(stripTxtExt("book.md.pbt") == "book");
   CHECK(stripTxtExt("book") == "book");
   CHECK(stripTxtExt("book.TXT") == "book.TXT");  // case-sensitive
   CHECK(stripTxtExt("book.MD") == "book.MD");
   CHECK(stripTxtExt(".txt") == "");
   CHECK(stripTxtExt(".md") == "");
+  CHECK(stripTxtExt(".md.pbt") == "");
   CHECK(stripTxtExt("") == "");
 }
 
-TEST_CASE("isBookFilename accepts .txt, .md and .pbt") {
+TEST_CASE("isBookFilename accepts .txt, .md, .pbt, and .md.pbt") {
   CHECK(isBookFilename("a.txt"));
   CHECK(isBookFilename("a.md"));
   CHECK(isBookFilename("a.pbt"));
+  CHECK(isBookFilename("a.md.pbt"));
   CHECK(isBookFilename("/books/a.txt"));
   CHECK(isBookFilename("/books/a.md"));
+  CHECK(isBookFilename("/books/a.md.pbt"));
   CHECK(!isBookFilename("a.bin"));
   CHECK(!isBookFilename("a.TXT"));
   CHECK(!isBookFilename("a"));
   CHECK(!isBookFilename(""));
 }
 
-TEST_CASE("isMarkdownBookPath is .md only") {
+TEST_CASE("isMarkdownBookPath accepts .md and .md.pbt") {
   CHECK(isMarkdownBookPath("notes.md"));
   CHECK(isMarkdownBookPath("/books/notes.md"));
+  CHECK(isMarkdownBookPath("notes.md.pbt"));
+  CHECK(isMarkdownBookPath("/books/notes.md.pbt"));
   CHECK(!isMarkdownBookPath("notes.txt"));
   CHECK(!isMarkdownBookPath("/books/notes.txt"));
+  CHECK(!isMarkdownBookPath("notes.pbt"));
   CHECK(!isMarkdownBookPath("notes"));
   CHECK(!isMarkdownBookPath("notes.MD"));
+  CHECK(!isMarkdownBookPath("notes.MD.pbt"));
 }
 
-TEST_CASE("bookPathWithExt swaps .txt and .md") {
+TEST_CASE("bookPathWithExt swaps .txt/.md and .pbt/.md.pbt") {
   CHECK(bookPathWithExt("/books/a/notes.txt", ".md") == "/books/a/notes.md");
   CHECK(bookPathWithExt("/books/a/notes.md", ".txt") == "/books/a/notes.txt");
   CHECK(bookPathWithExt("/books/notes.md", ".md") == "/books/notes.md");
+  CHECK(bookPathWithExt("/books/notes.pbt", ".md") == "/books/notes.md.pbt");
+  CHECK(bookPathWithExt("/books/notes.md.pbt", ".txt") == "/books/notes.pbt");
+  CHECK(bookPathWithExt("/books/notes.md.pbt", ".md") == "/books/notes.md.pbt");
+  CHECK(bookPathWithExt("/books/notes.pbt", ".txt") == "/books/notes.pbt");
   CHECK(bookPathWithExt("/books/notes.pdf", ".md") == "");
-  CHECK(bookPathWithExt("/books/notes.pbt", ".md") == "");
   CHECK(bookPathWithExt("/books/notes.txt", ".pbt") == "");
   CHECK(bookPathWithExt("/books/notes.txt", ".pdf") == "");
   CHECK(bookPathWithExt("/books/notes.txt", nullptr) == "");
@@ -50,6 +61,12 @@ TEST_CASE("bookPathWithExt swaps .txt and .md") {
   longMd += ".md";
   REQUIRE(longMd.length() == MAX_FILE_NAME - 1);
   CHECK(bookPathWithExt(longMd, ".txt") == "");
+
+  String longPbt = "/books/";
+  while (longPbt.length() < MAX_FILE_NAME - 5) longPbt += "x";
+  longPbt += ".pbt";
+  REQUIRE(longPbt.length() == MAX_FILE_NAME - 1);
+  CHECK(bookPathWithExt(longPbt, ".md") == "");
 }
 
 TEST_CASE("lastPathComponent") {
@@ -139,12 +156,19 @@ TEST_CASE("sanitizeUploadedFilename") {
 
 TEST_CASE("Packed book filenames preserve extension and fit catalog paths") {
   CHECK(stripTxtExt("book.pbt") == "book");
+  CHECK(stripTxtExt("book.md.pbt") == "book");
   CHECK(bookLeafLabel("/books/a_book.pbt") == "a book");
+  CHECK(bookLeafLabel("/books/a_book.md.pbt") == "a book");
   CHECK(prettyRelativeLabel("folder/a_book.pbt") == "folder / a book");
+  CHECK(prettyRelativeLabel("folder/a_book.md.pbt") == "folder / a book");
   CHECK(sanitizeUploadedFilename("../book.pbt") == "book.pbt");
+  CHECK(sanitizeUploadedFilename("../book.md.pbt") == "book.md.pbt");
   String longName;
   for (int i = 0; i < 200; ++i) longName += 'a';
   auto clean = sanitizeUploadedFilename(longName + ".pbt");
   CHECK(clean.endsWith(".pbt"));
   CHECK(clean.length() < MAX_UPLOAD_FILE_NAME);
+  auto cleanMd = sanitizeUploadedFilename(longName + ".md.pbt");
+  CHECK(cleanMd.endsWith(".md.pbt"));
+  CHECK(cleanMd.length() < MAX_UPLOAD_FILE_NAME);
 }

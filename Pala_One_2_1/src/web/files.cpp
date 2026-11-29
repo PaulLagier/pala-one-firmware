@@ -144,8 +144,7 @@ static void handleFiles() {
       out += String((int)g_library.books[i].size);
       out += Language::join({D_WEB_BOOK_BYTES_LABEL, D_WEB_BOOK_FOLDER_LABEL}).c_str();
       out += htmlEscape(folderLabel);
-      if (!filePath.endsWith(".pbt"))
-        out += isMarkdownBookPath(filePath) ? D_WEB_BOOK_FORMAT_MD : D_WEB_BOOK_FORMAT_TXT;
+      out += isMarkdownBookPath(filePath) ? D_WEB_BOOK_FORMAT_MD : D_WEB_BOOK_FORMAT_TXT;
       out += D_WEB_BOOK_CURRENT_PAGE;
       out += String(savedPage);
       out += "</div>";
@@ -163,7 +162,7 @@ static void handleFiles() {
       out += Language::join({"<div class='actions'><button type='submit'>", D_WEB_MOVE_BUTTON, "</button><span class='muted'>", D_WEB_MOVE_HINT, "</span></div></form></div>"}).c_str();
       out += "<div style='display:flex;flex-direction:column;gap:6px;align-items:flex-end'>";
       out += "<a class='btn secondary' href='/download-book?id=" + String(i) + Language::join({"' download>", D_WEB_DOWNLOAD_BUTTON, "</a>"}).c_str();
-      if (!filePath.endsWith(".pbt")) {
+      {
         const bool asMd = isMarkdownBookPath(filePath);
         out += "<form method='POST' action='/set-format' style='margin:0'>";
         out += "<input type='hidden' name='id' value='" + String(i) + "'>";

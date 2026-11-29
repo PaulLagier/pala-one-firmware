@@ -5,18 +5,18 @@
 
 // Pure path / folder / filename utilities. No hardware deps.
 
-// Strip a book extension. "book.txt" / "book.md" / "book.pbt" -> "book", "book" -> "book".
+// Strip a book extension. "book.txt" / "book.md" / "book.pbt" / "book.md.pbt" -> "book".
 String stripTxtExt(const String& s);
 
-// True if path/filename ends with a catalogued book extension (.txt, .md or .pbt).
+// True if path/filename ends with a catalogued book extension (.txt, .md, .pbt, or .md.pbt).
 bool isBookFilename(const String& s);
 
-// True if path should be measured/drawn with markdown styling (.md suffix).
+// True if path should be measured/drawn with markdown styling (.md or .md.pbt suffix).
 bool isMarkdownBookPath(const String& s);
 
-// Same directory + stem as `path`, with `ext` (".txt" or ".md"). Empty if
-// `path` is not a .txt/.md book, `ext` is not one of those, or the result
-// would not fit BookInfo::path[MAX_FILE_NAME].
+// Same directory + stem as `path`, with `ext` (".txt" or ".md"). Packed books
+// preserve compression (.pbt <-> .md.pbt). Empty if `path` is not a catalogued
+// book, `ext` is not ".txt" or ".md", or the result exceeds BookInfo::path[MAX_FILE_NAME].
 String bookPathWithExt(const String& path, const char* ext);
 
 // Last "/" component. "/a/b/c" -> "c", "c" -> "c".

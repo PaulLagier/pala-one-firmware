@@ -36,7 +36,11 @@ def main() -> None:
     args = parser.parse_args()
     if not 0 < args.source.stat().st_size <= MAXIMUM_SIZE:
         parser.error('Source must contain 1 through 2097152 bytes')
-    target = args.destination or args.source.with_suffix('.pbt')
+    target = args.destination or (
+        args.source.with_name(args.source.name + '.pbt')
+        if args.source.suffix == '.md'
+        else args.source.with_suffix('.pbt')
+    )
     created = False
     try:
         packed = pack_text(args.source.read_bytes(), args.level)
