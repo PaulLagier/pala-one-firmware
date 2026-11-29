@@ -6,7 +6,10 @@ name: Simulator
 # fake yet — fix those in sim/shim/, not in src/.
 
 on:
+  # Branches only: a release tag points at a commit its branch push already
+  # checked, and deploy-installer.yml builds the tag itself.
   push:
+    branches: ['**']
   pull_request:
 
 concurrency:

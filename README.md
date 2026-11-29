@@ -238,6 +238,8 @@ All four environments share libraries and the partition table via `platformio.in
 - `FW_VERSION` from `git describe --tags --always --dirty` (e.g. `v3.1.8`, `v3.1.8-3-gabc1234`, `…-dirty`)
 - `BUILD_GIT_HASH` from the current short SHA
 
+Only `Pala_One_2_1/src/build_info.cpp` sees these values, so a new commit recompiles that one file instead of the whole firmware. Set `PALA_DEBUG_BUILD=0` to hide the hash from the library-screen header, as stable releases do. Compiled objects are shared across envs, checkouts and worktrees through `build_cache_dir` (`~/.platformio/.build-cache`); delete that folder if it grows too large.
+
 ### Arduino IDE 2 (outdated)
 
 1. Install the **esp32 by Espressif Systems** board package (Boards Manager) and select the **Heltec WiFi LoRa 32 V3** board.

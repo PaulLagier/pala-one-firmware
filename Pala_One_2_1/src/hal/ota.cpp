@@ -7,6 +7,7 @@
 #include <esp_ota_ops.h>
 
 #include "src/config.h"
+#include "src/build_info.h"
 
 // Built-in Mozilla root bundle embedded in libmbedtls.a by the IDF.
 // setCACertBundle requires both start pointer and byte length (arduino-esp32 >= 3.0.4).
@@ -102,7 +103,7 @@ OtaCheckResult OTA::checkAvailable(const String& channel) {
   if (!ver || ver[0] == '\0') return result;
 
   result.remoteVersion   = ver;
-  result.updateAvailable = result.remoteVersion != String(FW_VERSION);
+  result.updateAvailable = result.remoteVersion != String(BuildInfo::kFirmwareVersion);
   return result;
 }
 

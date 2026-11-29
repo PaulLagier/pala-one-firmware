@@ -20,34 +20,6 @@
 
 #include "src/pure/arduino_compat.h"
 
-// FW_VERSION and BUILD_GIT_HASH are injected by scripts/build_info.py from
-// `git describe --tags --always --dirty` and the short SHA respectively, at
-// PlatformIO build time. Host-test and Arduino IDE builds skip that script,
-// so provide fallbacks so the preprocessor never sees an undefined macro.
-// The Arduino IDE path is for developer iteration — releases go through the
-// PIO + tagged-CI flow, where the real values get injected.
-#ifndef FW_VERSION
-#define FW_VERSION "dev-lf"
-#endif
-
-#ifndef BUILD_GIT_HASH
-#define BUILD_GIT_HASH "unknown"
-#endif
-
-// DEBUG_BUILD = 1 shows the git hash in the on-device library screen header
-// (the front face of the device). About screen + web UI always show the
-// hash regardless — those are debug surfaces. Defaults on for local + main-
-// branch CI builds; the release workflow passes `-DDEBUG_BUILD=0` for tags.
-#ifndef DEBUG_BUILD
-#define DEBUG_BUILD 1
-#endif
-
-#if DEBUG_BUILD
-  #define LIB_HEADER_TITLE "Pala One " BUILD_GIT_HASH
-#else
-  #define LIB_HEADER_TITLE "Pala One"
-#endif
-
 // Language selection (LANG_EN / LANG_ES_LA / LANG_FR) and the LANG_EN fallback live in
 // src/lang/lang.h itself — included at the end of this header so every TU
 // that pulls in config.h transitively sees the D_* macros.

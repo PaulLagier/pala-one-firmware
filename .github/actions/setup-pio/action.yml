@@ -1,0 +1,48 @@
+name: Set up PlatformIO
+description: >
+  Python, pinned PlatformIO, the cached toolchain and, when an env is given,
+  that env's libraries and incremental build directory.
+
+inputs:
+  env:
+    description: PlatformIO env whose .pio/libdeps and .pio/build are cached. Empty skips both.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.11'
+
+    - name: Cache PlatformIO toolchain
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/.platformio/.cache
+          ~/.platformio/packages
+          ~/.platformio/platforms
+          ~/.cache/pip
+        key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+    - name: Cache libraries
+      if: inputs.env != ''
+      uses: actions/cache@v6
+      with:
+        path: .pio/libdeps/${{ inputs.env }}
+        key: pio-libdeps-${{ runner.os }}-${{ inputs.env }}-${{ hashFiles('platformio.ini') }}
+
+    # Keyed per commit and restored from the newest earlier one, so SCons only
+    # recompiles what changed. Caching .pio/build rather than build_cache_dir
+    # keeps the entry from growing with every commit.
+    - name: Cache build directory
+      if: inputs.env != ''
+      uses: actions/cache@v6
+      with:
+        path: .pio/build/${{ inputs.env }}
+        key: pio-build-${{ runner.os }}-${{ inputs.env }}-${{ github.sha }}
+        restore-keys: pio-build-${{ runner.os }}-${{ inputs.env }}-
+
+    - name: Install PlatformIO
+      shell: bash
+      run: pip install platformio==6.1.19

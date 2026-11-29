@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -45,23 +46,41 @@ def fw_version():
     return format_fw_version(_git("describe", "--tags", "--always", "--dirty")) or None
 
 
+defines = []
 sha = build_id()
 if sha:
-    env.Append(CPPDEFINES=[("BUILD_GIT_HASH", env.StringifyMacro(sha))])  # noqa: F821
+    defines.append(("BUILD_GIT_HASH", env.StringifyMacro(sha)))  # noqa: F821
     print(f"build_info.py: BUILD_GIT_HASH={sha}")
 else:
     # No git checkout (zip download, CI without history, etc.). Force
     # DEBUG_BUILD=0 so the library-screen header shows plain "Pala One"
-    # instead of "Pala One unknown". config.h's fallback BUILD_GIT_HASH
-    # = "unknown" remains the macro value for anything else that needs it.
-    env.Append(CPPDEFINES=[("DEBUG_BUILD", 0)])  # noqa: F821
+    # instead of "Pala One unknown".
+    defines.append(("DEBUG_BUILD", 0))
     print("build_info.py: git unavailable, forcing DEBUG_BUILD=0")
 
 ver = fw_version()
 if ver:
-    env.Append(CPPDEFINES=[("FW_VERSION", env.StringifyMacro(ver))])  # noqa: F821
+    defines.append(("FW_VERSION", env.StringifyMacro(ver)))  # noqa: F821
     print(f"build_info.py: FW_VERSION={ver}")
 else:
-    # No git available — config.h's fallback "dev" wins. Same situations
-    # as above (zip download, etc.).
-    print("build_info.py: git unavailable, leaving FW_VERSION to config.h fallback")
+    # No git available — build_info.cpp's fallback "dev-lf" wins. Same
+    # situations as above (zip download, etc.).
+    print("build_info.py: git unavailable, leaving FW_VERSION to build_info.cpp fallback")
+
+
+# The stable release workflow sets PALA_DEBUG_BUILD=0 to hide the git hash
+# from the library-screen header.
+if os.environ.get("PALA_DEBUG_BUILD"):
+    defines = [d for d in defines if d[0] != "DEBUG_BUILD"]
+    defines.append(("DEBUG_BUILD", int(os.environ["PALA_DEBUG_BUILD"])))
+    print(f"build_info.py: DEBUG_BUILD={os.environ['PALA_DEBUG_BUILD']}")
+
+# These values change with every commit and with every clean/dirty switch.
+# A global define would change the command line of all ~290 objects
+# (framework and libraries included) and force a full rebuild each time, and
+# it would defeat build_cache_dir. Only build_info.cpp needs them.
+def _with_build_info(env, node):
+    return env.Object(node, CPPDEFINES=list(env.get("CPPDEFINES", [])) + defines)
+
+
+env.AddBuildMiddleware(_with_build_info, "*/src/build_info.cpp")  # noqa: F821

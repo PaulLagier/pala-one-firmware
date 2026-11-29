@@ -21,6 +21,7 @@
 #include "src/ui/statusbar.h"
 #include "src/ui/widgets.h"               // forceNextMenuFrameFull
 #include "src/web/api.h"
+#include "src/build_info.h"
 
 // GET/POST /api/settings and shared settings helpers for /api/backup & /api/restore.
 
@@ -247,7 +248,7 @@ void fillSettingsObject(JsonObject doc, bool includeWifi) {
   doc["ok"] = true;
   doc["language"] = Language::currentCode();
   doc["headerTitle"] = HeaderTitle::current();
-  doc["headerTitleDefault"] = LIB_HEADER_TITLE;
+  doc["headerTitleDefault"] = BuildInfo::kHeaderTitle;
   doc["flipScreen"] = ScreenSettings::isScreenFlipped();
   doc["darkMode"] = ScreenSettings::darkModeEnabled();
   doc["sleepIcon"] = Icons::sleepIconEnabled();

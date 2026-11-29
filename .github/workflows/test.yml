@@ -5,7 +5,10 @@ name: Host tests
 # See test/README.md for the validation layers and their limits.
 
 on:
+  # Branches only: a release tag points at a commit its branch push already
+  # checked, and deploy-installer.yml builds the tag itself.
   push:
+    branches: ['**']
   pull_request:
 
 # Cancel superseded runs — including the redundant push-triggered run that
@@ -32,8 +35,8 @@ jobs:
         run: cmake -S test -B test/build
 
       - name: Build
-        run: cmake --build test/build --config Release
+        run: cmake --build test/build --config Release --parallel 4
 
       # Show individual regression cases as well as CTest target results.
       - name: Run tests
-        run: ctest --test-dir test/build -C Release -V
+        run: ctest --test-dir test/build -C Release -V --parallel 4

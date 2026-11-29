@@ -12,6 +12,7 @@
 
 #include "src/config.h"
 #include "src/storage/wifi_creds.h"
+#include "src/build_info.h"
 
 namespace WifiProvisioning {
 
@@ -65,7 +66,7 @@ static void clearGraceTimer() {
 void beginLocalSetup() {
   s_state.lib.setLocalSetupOnly(true);
   s_state.lib.onSetLanguage([](const char *code) { return Language::setLanguage(code); });
-  s_state.lib.setDeviceInfo(ImprovTypes::ChipFamily::CF_ESP32_S3, "Pala One", FW_VERSION,
+  s_state.lib.setDeviceInfo(ImprovTypes::ChipFamily::CF_ESP32_S3, "Pala One", BuildInfo::kFirmwareVersion,
                             "Pala One",
                             "https://kasulio.github.io/pala-one-firmware/connected.html");
 }

@@ -9,6 +9,7 @@
 #include "src/ui/screens/library_screen.h"
 #include "src/ui/sleep.h"
 #include "src/ui/widgets.h"
+#include "src/build_info.h"
 
 void AboutScreen::onEnter() {
   draw();
@@ -54,7 +55,7 @@ void AboutScreen::draw() {
   };
   AboutRow rows[8];
   int rowCount = 0;
-  rows[rowCount++] = {D_ABOUT_FIRMWARE_PREFIX, FW_VERSION};
+  rows[rowCount++] = {D_ABOUT_FIRMWARE_PREFIX, BuildInfo::kFirmwareVersion};
   rows[rowCount++] = {D_ABOUT_GESTURE_CLICK, actionLabel(Gestures::actionShort())};
   rows[rowCount++] = {D_ABOUT_GESTURE_CLICK_2, actionLabel(Gestures::actionDouble())};
   rows[rowCount++] = {D_ABOUT_GESTURE_CLICK_3, actionLabel(Gestures::actionTriple())};

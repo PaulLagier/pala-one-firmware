@@ -17,6 +17,7 @@
 #include "src/ui/sleep.h"
 #include "src/ui/widgets.h"
 #include "src/ui/wifi_connect_view.h"
+#include "src/build_info.h"
 
 static constexpr const char* kKeyOtaChannel = "cfg_ota_channel";
 
@@ -198,7 +199,7 @@ void UpdateScreen::draw() {
   // Version line
   u8g2.setCursor(MARGIN_X, y);
   u8g2.print(D_UPDATE_VERSION_PREFIX);
-  u8g2.print(FW_VERSION);
+  u8g2.print(BuildInfo::kFirmwareVersion);
   y += 16;
 
   // Channel label on its own line

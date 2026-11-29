@@ -238,9 +238,24 @@ endforeach()
 add_test(NAME compressed_web_assets COMMAND ${Python3_EXECUTABLE} -B
   ${CMAKE_CURRENT_SOURCE_DIR}/test_web_assets.py)
 
+set(READER_WINDOW_PRODUCTION lang/join.cpp web/bookmarks.cpp pure/paths.cpp
+  ui/bookmark_settings.cpp ui/reader.cpp ui/text.cpp ui/font.cpp ui/language_fonts.cpp
+  ui/statusbar.cpp storage/page_cache.cpp storage/book_metadata.cpp pure/paginator.cpp
+  pure/text_util.cpp pure/hashing.cpp pure/bookmarks_codec.cpp pure/bookmark_label.cpp
+  pure/md_style.cpp pure/md_stream.cpp)
+list(TRANSFORM READER_WINDOW_PRODUCTION PREPEND ${FW_SRC}/)
+add_executable(reader_window_tests native/reader_window/main.cpp
+  native/reader_window/legacy_fonts.cpp native/font_catalog/decoder/U8g2_for_Adafruit_GFX.cpp
+  ${READER_WINDOW_PRODUCTION})
+target_compile_definitions(reader_window_tests PRIVATE LANG_EN)
+target_include_directories(reader_window_tests BEFORE PRIVATE native/reader_window/stubs
+  native/font_catalog/decoder ${CMAKE_SOURCE_DIR}/../Pala_One_2_1)
+target_compile_options(reader_window_tests PRIVATE -O1 -g -fsanitize=address,undefined)
+target_link_options(reader_window_tests PRIVATE -fsanitize=address,undefined)
+target_link_libraries(reader_window_tests PRIVATE ZLIB::ZLIB)
 add_test(NAME reader_window_integration COMMAND ${Python3_EXECUTABLE} -B
   ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test_reader_window.py
-  --firmware ${CMAKE_CURRENT_SOURCE_DIR}/..)
+  --binary $<TARGET_FILE:reader_window_tests>)
 
 add_executable(factory_reset_tests main.cpp native/factory_reset/main.cpp
   ${FW_SRC}/storage/factory_reset.cpp)
@@ -269,7 +284,8 @@ add_test(NAME spa_nav COMMAND ${NODE_EXECUTABLE}
 
 # Real wrapper + framed parser: finite USB activity and radio-ownership cleanup.
 add_executable(provisioning_lifecycle_tests main.cpp native/provisioning/main.cpp
-  ${FW_SRC}/hal/wifi_provisioning.cpp ${FW_SRC}/third_party/improv/ImprovWiFiLibrary.cpp)
+  ${FW_SRC}/hal/wifi_provisioning.cpp ${FW_SRC}/third_party/improv/ImprovWiFiLibrary.cpp
+  ${FW_SRC}/build_info.cpp)
 target_compile_definitions(provisioning_lifecycle_tests PRIVATE ARDUINO ARDUINO_ARCH_ESP32)
 target_include_directories(provisioning_lifecycle_tests PRIVATE native/provisioning/stubs
   native/improv_serial/stubs ${CMAKE_SOURCE_DIR}/../Pala_One_2_1 ${CMAKE_CURRENT_SOURCE_DIR})

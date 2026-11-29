@@ -5,7 +5,10 @@ name: Build firmware
 # Check the final padded binary as well as PlatformIO's ELF size estimate.
 
 on:
+  # Branches only: a release tag points at a commit its branch push already
+  # checked, and deploy-installer.yml builds the tag itself.
   push:
+    branches: ['**']
   pull_request:
 
 # Cancel superseded runs — including the redundant push-triggered run that
@@ -27,22 +30,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-pio
         with:
-          python-version: '3.11'
-
-      - name: Cache PlatformIO
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.platformio/.cache
-            ~/.platformio/packages
-            ~/.platformio/platforms
-            ~/.cache/pip
-          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
-
-      - name: Install PlatformIO
-        run: pip install --upgrade platformio
+          env: ${{ matrix.env }}
 
       - name: Build firmware
         run: pio run -e ${{ matrix.env }}

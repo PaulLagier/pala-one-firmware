@@ -20,6 +20,7 @@
 #include "src/web/library_ops.h"
 #include "src/web/repack.h"
 #include "src/web/web_assets.h"
+#include "src/build_info.h"
 
 void markWebActivity() {
   notifyWebActivity();
@@ -107,8 +108,8 @@ void handleSpaShell() {
 }
 
 void fillStatus(JsonObject out) {
-  out["firmware"] = FW_VERSION;
-  out["build"] = BUILD_GIT_HASH;
+  out["firmware"] = BuildInfo::kFirmwareVersion;
+  out["build"] = BuildInfo::kGitHash;
   out["language"] = Language::currentCode();
   JsonArray languages = out["languages"].to<JsonArray>();
   for (size_t i = 0; i < Language::count(); ++i) {

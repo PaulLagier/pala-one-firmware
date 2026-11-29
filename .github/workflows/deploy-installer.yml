@@ -38,41 +38,20 @@ on:
 permissions:
   contents: write
 
-# Serialise all writes to the gh-pages branch so two runs cannot race
-# the checkout/commit/push cycle. cancel-in-progress is false: each run
-# represents a different commit's artefacts, we want them all published.
-concurrency:
-  group: gh-pages-deploy
-  cancel-in-progress: false
-
 jobs:
-  build-and-deploy:
+  meta:
     # Prerelease tags must never replace the stable installer.
     if: ${{ !startsWith(github.ref, 'refs/tags/') || (!contains(github.ref_name, '-rc') && !contains(github.ref_name, '-alpha') && !contains(github.ref_name, '-beta')) }}
     runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.meta.outputs.channel }}
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
           # Full history + tags so scripts/build_info.py can derive FW_VERSION
           # via `git describe --tags`. Shallow (default depth=1) breaks that.
           fetch-depth: 0
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-
-      - name: Cache PlatformIO
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.platformio/.cache
-            ~/.platformio/packages
-            ~/.platformio/platforms
-            ~/.cache/pip
-          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
-
-      - name: Install PlatformIO and esptool
-        run: pip install --upgrade platformio esptool
 
       - name: Resolve channel and version
         id: meta
@@ -105,44 +84,97 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Publishing channel=$CHANNEL version=$VERSION"
 
-      # Four leaf envs: (V1.1, V1.2) x (English, Deutsch). Every image includes
-      # EN + DE runtime catalogs — see README "Language".
-      #
-      # Stable channel always builds clean (no git-hash UI). Dev keeps
-      # DEBUG_BUILD=1 from config.h so the hash stays visible.
-      - name: Build firmware (V1.2 EN)
-        env:
-          PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
-        run: pio run -e wireless-paper-v1_2-en
+  # Four leaf envs: (V1.1, V1.2) x (English, Deutsch), built in parallel.
+  # Every image includes EN + DE runtime catalogs — see README "Language".
+  # Stable channel always builds clean (no git-hash UI). Dev keeps
+  # DEBUG_BUILD=1 so the hash stays visible.
+  build:
+    needs: meta
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        env: [wireless-paper-v1_1-en, wireless-paper-v1_1-de, wireless-paper-v1_2-en, wireless-paper-v1_2-de]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
-      - name: Build firmware (V1.2 DE)
-        env:
-          PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
-        run: pio run -e wireless-paper-v1_2-de
+      - uses: ./.github/actions/setup-pio
+        with:
+          env: ${{ matrix.env }}
 
-      - name: Build firmware (V1.1 EN)
+      - name: Build firmware
         env:
-          PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
-        run: pio run -e wireless-paper-v1_1-en
+          PALA_DEBUG_BUILD: ${{ needs.meta.outputs.channel == 'stable' && '0' || '' }}
+        run: pio run -e ${{ matrix.env }}
 
-      - name: Build firmware (V1.1 DE)
-        env:
-          PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
-        run: pio run -e wireless-paper-v1_1-de
+      - name: Check final OTA image size
+        run: test "$(wc -c < .pio/build/${{ matrix.env }}/firmware.bin)" -le 1900544
+
+      - name: Collect images
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp .pio/build/${{ matrix.env }}/{firmware,bootloader,partitions}.bin out/
+          cp ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin out/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: images-${{ matrix.env }}
+          path: out/
+          retention-days: 1
+
+  deploy:
+    needs: [meta, build]
+    runs-on: ubuntu-latest
+    # Serialise all writes to the gh-pages branch so two runs cannot race
+    # the checkout/commit/push cycle. Only this job queues: builds of a
+    # tag and of main run side by side. cancel-in-progress is false: each
+    # run represents a different commit's artefacts, we want them all published.
+    concurrency:
+      group: gh-pages-deploy
+      cancel-in-progress: false
+    env:
+      CHANNEL: ${{ needs.meta.outputs.channel }}
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: images-*
+          path: images
+
+      # assemble_site.py reads the layout a local `pio run` leaves behind.
+      - name: Restore build layout
+        run: |
+          set -euo pipefail
+          for dir in images/images-*; do
+            env_name="${dir#images/images-}"
+            mkdir -p ".pio/build/$env_name"
+            cp "$dir"/{firmware,bootloader,partitions}.bin ".pio/build/$env_name/"
+          done
+          boot_dir=~/.platformio/packages/framework-arduinoespressif32/tools/partitions
+          mkdir -p "$boot_dir"
+          cp images/images-wireless-paper-v1_2-en/boot_app0.bin "$boot_dir/"
 
       - name: Assemble site
         run: |
           python scripts/assemble_site.py \
-            --channel "${{ steps.meta.outputs.channel }}" \
-            --version "${{ steps.meta.outputs.version }}"
+            --channel "${{ env.CHANNEL }}" \
+            --version "${{ env.VERSION }}"
 
       - name: Package release zips
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           set -euo pipefail
           python3 scripts/package_release.py \
-            --site "site/${{ steps.meta.outputs.channel }}" \
-            --out release --version "${{ steps.meta.outputs.version }}" \
+            --site "site/${{ env.CHANNEL }}" \
+            --out release --version "${{ env.VERSION }}" \
             --commit "$GITHUB_SHA"
 
 
@@ -153,7 +185,7 @@ jobs:
           publish_branch: gh-pages
           publish_dir: ./site
           keep_files: ${{ !(github.event_name == 'workflow_dispatch' && inputs.clean_gh_pages == true) }}
-          commit_message: "Deploy ${{ steps.meta.outputs.channel }} ${{ steps.meta.outputs.version }}"
+          commit_message: "Deploy ${{ env.CHANNEL }} ${{ env.VERSION }}"
           user_name: 'github-actions[bot]'
           user_email: 'github-actions[bot]@users.noreply.github.com'
 
@@ -163,8 +195,8 @@ jobs:
       - name: Upload firmware bins as workflow artifact
         uses: actions/upload-artifact@v7
         with:
-          name: firmware-${{ steps.meta.outputs.version }}
-          path: site/${{ steps.meta.outputs.channel }}/firmware-*.bin
+          name: firmware-${{ env.VERSION }}
+          path: site/${{ env.CHANNEL }}/firmware-*.bin
           retention-days: 30
 
       # Tag pushes also get a GitHub Release with four self-contained zips
@@ -188,7 +220,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="${{ steps.meta.outputs.version }}"
+          TAG="${{ env.VERSION }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists — uploading assets to it"
             gh release upload "$TAG" --clobber release/*.zip release/release.json release/SHA256SUMS

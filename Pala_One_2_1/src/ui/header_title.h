@@ -3,7 +3,7 @@
 
 // ============================================================================
 //  HeaderTitle module — owns the user-configurable library screen header
-//  title (NVS key `cfg_hdr_title`, default: compile-time LIB_HEADER_TITLE,
+//  title (NVS key `cfg_hdr_title`, default: BuildInfo::kHeaderTitle,
 //  max 31 chars). An empty string means "show no header text."
 // ============================================================================
 namespace HeaderTitle {

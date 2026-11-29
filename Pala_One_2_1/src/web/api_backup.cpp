@@ -13,6 +13,7 @@
 #include "src/ui/screens/reader_screen.h" // g_readerScreen
 #include "src/web/api.h"
 #include "src/web/api_settings.h"
+#include "src/build_info.h"
 
 namespace {
 
@@ -131,7 +132,7 @@ bool validateBackupDocument(JsonObjectConst body, String &errOut, const char *&c
 void handleGetBackup() {
   JsonDocument doc;
   doc["schemaVersion"] = 1;
-  doc["firmware"] = FW_VERSION;
+  doc["firmware"] = BuildInfo::kFirmwareVersion;
   fillSettingsObject(doc["settings"].to<JsonObject>(), /*includeWifi=*/false);
   doc["lastBook"] = lastBookPath();
 

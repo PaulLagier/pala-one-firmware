@@ -2,6 +2,7 @@
 
 #include "src/config.h"
 #include "src/state.h"
+#include "src/build_info.h"
 
 namespace HeaderTitle {
 
@@ -19,7 +20,7 @@ void loadSettings() {
     s_title[kMaxLen] = '\0';
   } else {
     s_custom = false;
-    strncpy(s_title, LIB_HEADER_TITLE, kMaxLen);
+    strncpy(s_title, BuildInfo::kHeaderTitle, kMaxLen);
     s_title[kMaxLen] = '\0';
   }
 }
@@ -42,7 +43,7 @@ void set(const char* title) {
 void resetToDefault() {
   s_custom = false;
   prefs.remove(kNvsKey);
-  strncpy(s_title, LIB_HEADER_TITLE, kMaxLen);
+  strncpy(s_title, BuildInfo::kHeaderTitle, kMaxLen);
   s_title[kMaxLen] = '\0';
 }
 
