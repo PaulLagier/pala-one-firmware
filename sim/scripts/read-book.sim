@@ -10,7 +10,7 @@
 
 wait 3s
 shot library.png
-double
+long
 shot page-01.png
 short
 shot page-02.png

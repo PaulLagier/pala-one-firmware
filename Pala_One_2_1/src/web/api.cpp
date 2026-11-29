@@ -13,12 +13,20 @@
 #include "src/storage/fs_util.h"
 #include "src/storage/library.h"
 #include "src/storage/preferences_store.h"
+#include "src/ui/screens/upload_screen.h"
 #include "src/ui/text.h" // resolveBookmarkOffset, bookmarkLabelAt
+#include "src/web/api_backup.h"
+#include "src/web/api_settings.h"
 #include "src/web/library_ops.h"
 #include "src/web/repack.h"
 #include "src/web/web_assets.h"
 
+void markWebActivity() {
+  notifyWebActivity();
+}
+
 void sendJson(int status, const JsonDocument &doc) {
+  markWebActivity();
   String out;
   serializeJson(doc, out);
   server.sendHeader("Cache-Control", "no-store");
@@ -84,6 +92,7 @@ void sendOp(const WebOp &op) {
 }
 
 void handleSpaShell() {
+  markWebActivity();
   const auto &item = WebAssets::get(WebAssets::Id::SpaHtml);
   // The shell names content-hashed assets, so it must revalidate after OTA.
   server.sendHeader("Cache-Control", "no-cache");
@@ -316,6 +325,7 @@ void registerApiRoutes() {
   server.on("/api/bookmarks", HTTP_GET, handleBookmarks);
   server.on("/api/bookmarks/delete", HTTP_POST, handleDeleteBookmark);
   server.on("/api/reset", HTTP_POST, handleReset);
+  registerBackupApiRoutes();
   registerRepackRoutes();
   registerSettingsApiRoutes();
 }

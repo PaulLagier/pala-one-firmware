@@ -607,6 +607,8 @@ void persistReaderState() {
   if (!g_bookview.book.isOpen() || s_indexCancelled ||
       !g_bookview.pages.contains(g_bookview.cursor.pageIndex))
     return;
+  PreferencesStore kv(prefs);
+  saveLastBookPath(kv, g_bookview.book.path());
   saveProgress();
   // Font/status settings may have changed while the menu still holds the
   // old layout's table. Its canonical byte offset is valid; its page cache

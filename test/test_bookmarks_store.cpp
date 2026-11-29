@@ -196,3 +196,26 @@ TEST_CASE("Oversized bookmark blobs are not silently truncated and rewritten") {
   CHECK_EQ(kv.attemptedWrites, writes);
   CHECK_EQ(kv.bytesSize("b_toggle_bm"), sizeof(oversized));
 }
+
+TEST_CASE("last book path save, load, overwrite, and clear round-trip") {
+  MapKvStore kv;
+  CHECK_EQ(loadLastBookPath(kv), String());
+
+  saveLastBookPath(kv, "/books/dune.txt");
+  CHECK_EQ(loadLastBookPath(kv), String("/books/dune.txt"));
+
+  // Re-saving the same path is a no-op; a new path overwrites.
+  saveLastBookPath(kv, "/books/dune.txt");
+  saveLastBookPath(kv, "/books/sci-fi/hyperion.pbt");
+  CHECK_EQ(loadLastBookPath(kv), String("/books/sci-fi/hyperion.pbt"));
+
+  // Empty string or explicit clear removes the key.
+  saveLastBookPath(kv, "");
+  CHECK(!kv.has("last_book"));
+  CHECK_EQ(loadLastBookPath(kv), String());
+
+  saveLastBookPath(kv, "/books/a.md");
+  clearLastBookPath(kv);
+  CHECK(!kv.has("last_book"));
+  CHECK_EQ(loadLastBookPath(kv), String());
+}

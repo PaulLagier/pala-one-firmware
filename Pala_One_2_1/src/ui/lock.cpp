@@ -42,16 +42,15 @@ void disengage() {
 }
 
 bool isUnlockGesture(const ButtonEvent &ev) {
-  if (!Gestures::legacyControlsOn()) {
-    // Match saved lock bindings, including clicks. If none is assigned,
-    // retain the hold fallback for automatic locking and older settings.
-    const auto kinds = {ButtonEvent::Short,    ButtonEvent::Double, ButtonEvent::Triple,
-                        ButtonEvent::Quad,     ButtonEvent::Long,   ButtonEvent::VeryLong,
-                        ButtonEvent::ClickHold};
-    if (std::any_of(kinds.begin(), kinds.end(), [](ButtonEvent::Kind kind) {
-          return Gestures::actionFor(kind) == ACTION_LOCK;
-        }))
-      return Gestures::actionFor(ev.kind) == ACTION_LOCK;
+  // Match saved lock bindings, including clicks. If none is assigned,
+  // retain the hold fallback for automatic locking.
+  const auto kinds = {ButtonEvent::Short,    ButtonEvent::Double, ButtonEvent::Triple,
+                      ButtonEvent::Quad,     ButtonEvent::Long,   ButtonEvent::VeryLong,
+                      ButtonEvent::ClickHold};
+  if (std::any_of(kinds.begin(), kinds.end(), [](ButtonEvent::Kind kind) {
+        return Gestures::actionFor(kind) == ACTION_LOCK;
+      })) {
+    return Gestures::actionFor(ev.kind) == ACTION_LOCK;
   }
   return ev.kind == ButtonEvent::Long || ev.kind == ButtonEvent::VeryLong ||
          ev.kind == ButtonEvent::ClickHold;

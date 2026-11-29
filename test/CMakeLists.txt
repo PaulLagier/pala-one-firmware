@@ -24,9 +24,11 @@ set(SUT_SRC
   ${FW_SRC}/pure/bookmark_label.cpp
   ${FW_SRC}/pure/bookmarks_codec.cpp
   ${FW_SRC}/pure/hold_gesture.cpp
+  ${FW_SRC}/pure/qr_code.cpp
   ${FW_SRC}/pure/streak_log.cpp
   ${FW_SRC}/storage/click_timings.cpp
   ${FW_SRC}/storage/book_metadata.cpp
+  ${FW_SRC}/storage/wifi_creds.cpp
 )
 
 set(TEST_SRC
@@ -43,7 +45,9 @@ set(TEST_SRC
   ${CMAKE_CURRENT_SOURCE_DIR}/test_bookmarks_store.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_hold_gesture.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_click_timings.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_qr_code.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_streak_log.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_wifi_creds.cpp
 )
 
 add_executable(host_tests ${SUT_SRC} ${TEST_SRC})

@@ -19,6 +19,7 @@ bool isValidLibEntry(LibraryEntryType type, bool includeSystemEntries) {
       return true;
     case LIB_ENTRY_FOLDER:
     case LIB_ENTRY_BOOK:
+    case LIB_ENTRY_CONTINUE:
       if (includeSystemEntries) {
         return true;
       }
@@ -54,8 +55,13 @@ int buildLibraryEntries(
     const Catalog& cat,
     const bool* folderExpanded,
     const LibraryEntryType* systemEntries, int systemCount,
-    LibEntry* out, int outCap) {
+    LibEntry* out, int outCap,
+    int continueBookIdx) {
   int count = 0;
+
+  if (continueBookIdx >= 0 && continueBookIdx < cat.bookCount && count < outCap) {
+    out[count++] = { LIB_ENTRY_CONTINUE, continueBookIdx, 0 };
+  }
 
   addFolderTree(cat, folderExpanded, String(""), 0, out, count, outCap);
 

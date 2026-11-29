@@ -32,4 +32,38 @@ curl -fsS -F "file=@$work/upload.txt;filename=upload.txt" "$base/upload" | grep 
 grep -q 'Line 300 of a book uploaded' "$work/data/fs/books/upload.txt" || fail "uploaded book is incomplete"
 curl -fsS "$base/api/bootstrap" | grep -q '"ok":true' || fail "bootstrap"
 curl -fsS "$base/api/library" | grep -q 'upload' || fail "library api does not show the book"
+
+# Multi-Wi-Fi add/remove (passwords must never be returned).
+curl -fsS -H 'Content-Type: application/json' \
+  -d '{"wifi":{"add":{"ssid":"SmokeNet","password":"secret123"}}}' \
+  "$base/api/settings" > "$work/settings.json"
+grep -q '"ssid":"SmokeNet"' "$work/settings.json" || fail "wifi add missing SmokeNet"
+grep -q '"wifiMaxNetworks":4' "$work/settings.json" || fail "wifiMaxNetworks missing"
+if grep -q 'secret123' "$work/settings.json"; then
+  fail "wifi password leaked in /api/settings"
+fi
+curl -fsS -H 'Content-Type: application/json' \
+  -d '{"wifi":{"remove":"SmokeNet"}}' \
+  "$base/api/settings" | grep -q '"wifiNetworks":\[\]' || fail "wifi remove failed"
+
+# Backup & restore roundtrip (must keep Wi-Fi credentials out of backup JSON).
+curl -fsS "$base/api/backup" > "$work/backup.json"
+grep -q '"schemaVersion":1' "$work/backup.json" || fail "backup missing schemaVersion"
+if grep -q 'wifiNetworks\|wifi_pass\|secret123' "$work/backup.json"; then
+  fail "backup exposed wifi credentials"
+fi
+python3 - "$work/backup.json" "$work/restore-req.json" <<'PY'
+import json, sys
+b = json.load(open(sys.argv[1]))
+b["settings"]["darkMode"] = True
+b["books"] = [{"path": "/books/upload.txt", "offset": 42, "page": 1, "bookmarks": [{"page": 0, "offset": 10}]}]
+json.dump(b, open(sys.argv[2], "w"))
+PY
+curl -fsS -H 'Content-Type: application/json' \
+  -d @"$work/restore-req.json" \
+  "$base/api/restore" > "$work/restore-resp.json"
+grep -q '"ok":true' "$work/restore-resp.json" || fail "restore failed"
+grep -q '"restoredBookmarks":1' "$work/restore-resp.json" || fail "restore bookmarks count mismatch"
+curl -fsS "$base/api/settings" | grep -q '"darkMode":true' || fail "restored darkMode did not stick"
+
 echo "web smoke: ok"

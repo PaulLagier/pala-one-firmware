@@ -183,6 +183,7 @@ void finishRepack() {
 }
 
 void handleRepackStream() {
+  markWebActivity();
   HTTPUpload &up = server.upload();
   if (up.status == UPLOAD_FILE_START)
     startRepack();

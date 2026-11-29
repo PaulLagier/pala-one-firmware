@@ -55,6 +55,7 @@ static uint8_t reverseBits8(uint8_t b) {
 //  Used by the slot grid + the "current single image" preview.
 // ============================================================================
 static void handleSleepThumb() {
+  markWebActivity();
   uint8_t buf[Screensavers::SCREENSAVER_BYTES];
   bool gotBytes = false;
 
@@ -182,6 +183,7 @@ static void handleSleepThumb() {
 //  GET /screensavers/download — serve raw 3904-byte .bin for sharing.
 // ============================================================================
 static void handleSleepDownload() {
+  markWebActivity();
   uint8_t buf[Screensavers::SCREENSAVER_BYTES];
   bool gotBytes = false;
   String filename = "screensaver.bin";
@@ -221,6 +223,7 @@ static void handleSleepDownload() {
 // ============================================================================
 
 static void handleScreensaverUploadStream() {
+  markWebActivity();
   HTTPUpload &up = server.upload();
 
   if (up.status == UPLOAD_FILE_START) {

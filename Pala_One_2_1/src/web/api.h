@@ -4,16 +4,18 @@
 #include <ArduinoJson.h>
 
 #include "src/pure/arduino_compat.h"
+#include "src/web/activity.h"
 
 // JSON API used by the single-page app. Every route answers with
 // `application/json`; failures carry `{"ok":false,"error":"..."}` and an
 // HTTP status. Mutations are POST with a JSON body (`server.arg("plain")`).
 //
-//   GET  /api/bootstrap  /api/status  /api/library  /api/bookmarks  /api/settings
+//   GET  /api/bootstrap  /api/status  /api/library  /api/bookmarks
+//   GET  /api/settings   /api/backup
 //   POST /api/folders  /api/folders/delete
 //   POST /api/books/move  /api/books/delete  /api/books/format  /api/books/jump
 //   POST /api/books/repack (multipart, see repack.h)
-//   POST /api/bookmarks/delete  /api/settings  /api/reset
+//   POST /api/bookmarks/delete  /api/settings  /api/restore  /api/reset
 //
 // The screensaver routes live in src/web/screensavers.cpp next to their
 // upload stream handler.

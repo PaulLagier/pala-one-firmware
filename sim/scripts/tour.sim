@@ -1,5 +1,5 @@
 # Walk through the main flows with the default gesture mapping
-# (Short = next, Double = open/close, Long = menu).
+# (Short = next, Double = prev, Long = menu/open, Triple = home).
 #
 #   sim/build/pala_sim --script sim/scripts/tour.sim --frames /tmp/tour
 #
@@ -8,7 +8,7 @@
 wait 3s                # boot; presses during boot are discarded, as on the device
 shot library.png
 
-double                 # open the first entry (a book)
+long                   # open the first entry (a book)
 shot page-1.png
 short
 short
@@ -16,7 +16,8 @@ shot page-3.png
 
 long                   # reader menu
 shot reader-menu.png
-double                 # close it
+short                  # cycle statusbar
+double                 # close reader menu (any non-Next action)
 
 wait 125s              # idle timeout (120 s default) -> deep sleep
 shot screensaver.png

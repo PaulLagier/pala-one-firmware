@@ -5,13 +5,39 @@
 #include <esp_bt.h>
 #include <esp_wifi.h>
 
-#include "src/state.h"               // AP_SSID, AP_PASS
+#include "src/state.h" // AP_SSID, AP_PASS
 #include "src/storage/wifi_creds.h"
 
-static constexpr const char* kMdnsHost = "pala-one";
+static constexpr const char *kMdnsHost = "pala-one";
+static constexpr uint32_t kCandidateMinSettleMs = 250;
+static constexpr uint32_t kCandidateSwitchMs = 4000;
 
-// Restart mDNS cleanly so retries or mode changes never leave stale state.
-static bool startMdns() {
+namespace {
+
+enum class StaPhase { Idle, Scanning, Associating };
+
+struct RankedCandidate {
+  int profileIdx = 0;
+  int32_t rssi = -999;
+};
+
+StaPhase s_phase = StaPhase::Idle;
+WifiProfile s_profiles[kMaxWifiNetworks];
+int s_profileCount = 0;
+WifiProfile s_candidates[kMaxWifiNetworks];
+int s_candCount = 0;
+int s_candIdx = 0;
+uint32_t s_attemptStartMs = 0;
+
+// Cached STA SSID so wifiStaPoll() can fill the WifiSession without going
+// back to NVS. Cleared by wifiStaAbort() / wifiEnd().
+String s_staSsid;
+
+// True between any successful begin and the matching teardown. Drives the
+// header status icon policy; cleared on abort or end.
+bool s_wifiActive = false;
+
+bool startMdns() {
   MDNS.end();
   if (!MDNS.begin(kMdnsHost)) {
     Serial.println("[wifi] MDNS.begin failed");
@@ -22,66 +48,164 @@ static bool startMdns() {
   return true;
 }
 
-// Cached STA SSID so wifiStaPoll() can fill the WifiSession without going
-// back to NVS. Cleared by wifiStaAbort() / wifiEnd().
-static String s_staSsid;
+void startCandidate(int idx) {
+  s_candIdx = idx;
+  const WifiProfile &p = s_candidates[idx];
+  s_staSsid = p.ssid;
+  s_attemptStartMs = millis();
+  s_phase = StaPhase::Associating;
+  const char *pass = p.pass.length() > 0 ? p.pass.c_str() : nullptr;
+  WiFi.begin(p.ssid.c_str(), pass);
+}
 
-// True between any successful begin and the matching teardown. Drives the
-// header status icon; see wifiActive() in the header for the caveats.
-static bool s_wifiActive = false;
+void buildCandidatesFromScan(int scanCount) {
+  RankedCandidate ranked[kMaxWifiNetworks];
+  int rankedCount = 0;
 
+  if (scanCount > 0) {
+    for (int p = 0; p < s_profileCount; ++p) {
+      int32_t bestRssi = -999;
+      bool matched = false;
+      for (int i = 0; i < scanCount; ++i) {
+        if (WiFi.SSID(i) == s_profiles[p].ssid) {
+          const int32_t r = WiFi.RSSI(i);
+          if (!matched || r > bestRssi) {
+            bestRssi = r;
+            matched = true;
+          }
+        }
+      }
+      if (matched) {
+        ranked[rankedCount++] = {p, bestRssi};
+      }
+    }
+  }
+
+  for (int i = 1; i < rankedCount; ++i) {
+    const RankedCandidate key = ranked[i];
+    int j = i - 1;
+    while (j >= 0 && ranked[j].rssi < key.rssi) {
+      ranked[j + 1] = ranked[j];
+      --j;
+    }
+    ranked[j + 1] = key;
+  }
+
+  if (rankedCount > 0) {
+    s_candCount = rankedCount;
+    for (int i = 0; i < rankedCount; ++i) {
+      s_candidates[i] = s_profiles[ranked[i].profileIdx];
+    }
+  } else {
+    // Hidden network or failed scan — fall back to most recently used profile.
+    s_candidates[0] = s_profiles[0];
+    s_candCount = 1;
+  }
+}
+
+void resetStaState() {
+  WiFi.scanDelete();
+  s_phase = StaPhase::Idle;
+  s_profileCount = 0;
+  s_candCount = 0;
+  s_candIdx = 0;
+  s_attemptStartMs = 0;
+  s_staSsid = "";
+}
+
+} // namespace
+
+// cppcheck-suppress unusedFunction
 bool wifiActive() { return s_wifiActive; }
 
 bool wifiStaBegin() {
-  if (!WifiCreds::has()) return false;
+  s_profileCount = WifiCreds::loadAll(s_profiles);
+  if (s_profileCount <= 0)
+    return false;
 
   setCpuFrequencyMhz(240);
-
-  s_staSsid = WifiCreds::ssid();
-  const String pass = WifiCreds::pass();
 
   // Disable modem sleep before associating so multicast mDNS queries and HTTP
   // requests aren't delayed or dropped between DTIM beacons.
   WiFi.setSleep(false);
   WiFi.setHostname(kMdnsHost);
   WiFi.mode(WIFI_STA);
-  WiFi.begin(s_staSsid.c_str(), pass.c_str());
   s_wifiActive = true;
+  s_candCount = 0;
+  s_candIdx = 0;
+
+  if (s_profileCount == 1) {
+    s_candidates[0] = s_profiles[0];
+    s_candCount = 1;
+    startCandidate(0);
+    return true;
+  }
+
+  WiFi.scanDelete();
+  WiFi.scanNetworks(/*async=*/true, /*show_hidden=*/false);
+  s_phase = StaPhase::Scanning;
   return true;
 }
 
-WifiStaResult wifiStaPoll(WifiSession& out) {
-  switch (WiFi.status()) {
-    case WL_CONNECTED: {
-      IPAddress ip = WiFi.localIP();
-      esp_wifi_set_ps(WIFI_PS_NONE);
-      const bool mdnsOk = startMdns();
-
-      out.mode    = WifiMode::Station;
-      out.staSsid = s_staSsid;
-      if (mdnsOk) {
-        out.primaryUrl  = String("http://") + kMdnsHost + ".local";
-        out.fallbackUrl = String("http://") + ip.toString();
-      } else {
-        out.primaryUrl  = String("http://") + ip.toString();
-        out.fallbackUrl = "";
-      }
-      return WifiStaResult::Connected;
-    }
-    case WL_NO_SSID_AVAIL:
-    case WL_CONNECT_FAILED:
-    case WL_CONNECTION_LOST:
-      return WifiStaResult::Failed;
-    default:
+WifiStaResult wifiStaPoll(WifiSession &out) {
+  if (s_phase == StaPhase::Scanning) {
+    const int n = WiFi.scanComplete();
+    if (n == WIFI_SCAN_RUNNING) {
       return WifiStaResult::Connecting;
+    }
+    buildCandidatesFromScan(n);
+    WiFi.scanDelete();
+    startCandidate(0);
+    return WifiStaResult::Connecting;
   }
+
+  if (s_phase != StaPhase::Associating) {
+    return WifiStaResult::Failed;
+  }
+
+  const wl_status_t st = WiFi.status();
+  if (st == WL_CONNECTED) {
+    IPAddress ip = WiFi.localIP();
+    esp_wifi_set_ps(WIFI_PS_NONE);
+    const bool mdnsOk = startMdns();
+    WifiCreds::promote(s_staSsid);
+
+    out.mode = WifiMode::Station;
+    out.staSsid = s_staSsid;
+    if (mdnsOk) {
+      out.primaryUrl = String("http://") + kMdnsHost + ".local";
+      out.fallbackUrl = String("http://") + ip.toString();
+    } else {
+      out.primaryUrl = String("http://") + ip.toString();
+      out.fallbackUrl = "";
+    }
+    s_phase = StaPhase::Idle;
+    return WifiStaResult::Connected;
+  }
+
+  const uint32_t elapsed = (uint32_t)(millis() - s_attemptStartMs);
+  const bool hardFailure = (elapsed >= kCandidateMinSettleMs) &&
+                           (st == WL_NO_SSID_AVAIL || st == WL_CONNECT_FAILED ||
+                            st == WL_CONNECTION_LOST);
+  const bool candTimedOut = (s_candIdx + 1 < s_candCount) && (elapsed >= kCandidateSwitchMs);
+
+  if (hardFailure || candTimedOut) {
+    if (s_candIdx + 1 < s_candCount) {
+      WiFi.disconnect(false, false);
+      startCandidate(s_candIdx + 1);
+      return WifiStaResult::Connecting;
+    }
+    return WifiStaResult::Failed;
+  }
+
+  return WifiStaResult::Connecting;
 }
 
 void wifiStaAbort() {
   MDNS.end();
   WiFi.disconnect(true, true);
   WiFi.mode(WIFI_OFF);
-  s_staSsid = "";
+  resetStaState();
   // Cleared here too: a caller that aborts without falling through to
   // wifiBeginAccessPoint() would otherwise leave the flag stuck on. The
   // normal fallback path re-sets it a moment later.
@@ -102,9 +226,9 @@ WifiSession wifiBeginAccessPoint() {
   IPAddress ip = WiFi.softAPIP();
 
   WifiSession s;
-  s.mode       = WifiMode::AccessPoint;
-  s.apSsid     = AP_SSID;
-  s.apPass     = AP_PASS;
+  s.mode = WifiMode::AccessPoint;
+  s.apSsid = AP_SSID;
+  s.apPass = AP_PASS;
   s.primaryUrl = String("http://") + ip.toString();
   return s;
 }
@@ -116,7 +240,7 @@ void wifiEnd() {
   WiFi.mode(WIFI_OFF);
   delay(100);
   btStop();
-  s_staSsid = "";
+  resetStaState();
   s_wifiActive = false;
-  setCpuFrequencyMhz(80);  // back to low-power idle
+  setCpuFrequencyMhz(80);
 }

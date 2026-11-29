@@ -181,6 +181,7 @@ TEST_CASE("assertLibraryEntryValuesLocked: keep LibraryEntryType values consiste
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_ABOUT, 6);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_BOOK, 1);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_BOOKMARKS, 2);
+  CHECK_EQ(LibraryEntryType::LIB_ENTRY_CONTINUE, 10);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_FOLDER, 0);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_SETTINGS, 9);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_STATISTICS, 5);
@@ -188,4 +189,37 @@ TEST_CASE("assertLibraryEntryValuesLocked: keep LibraryEntryType values consiste
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_UPLOAD, 8);
   CHECK(!isValidLibEntry(static_cast<LibraryEntryType>(3)));
   CHECK(!isValidLibEntry(static_cast<LibraryEntryType>(4)));
+  CHECK(!isValidLibEntry(LIB_ENTRY_CONTINUE, false));
+  CHECK(isValidLibEntry(LIB_ENTRY_CONTINUE, true));
+}
+
+TEST_CASE("buildLibraryEntries: pins continue entry first when index is valid") {
+  Catalog cat;
+  addFolder(cat, "fiction");
+  addBook(cat, "first.txt", "/books/first.txt", "");
+  addBook(cat, "novel.txt", "/books/fiction/novel.txt", "fiction");
+  bool expanded[MAX_FOLDERS] = {false};
+  LibraryEntryType sys[] = {LIB_ENTRY_UPLOAD};
+  LibEntry out[MAX_LIBRARY_ENTRIES];
+
+  int n = buildLibraryEntries(cat, expanded, sys, 1, out, MAX_LIBRARY_ENTRIES, 1);
+  REQUIRE(n == 4);
+  CHECK_EQ(out[0].type, LIB_ENTRY_CONTINUE);
+  CHECK_EQ(out[0].ref, 1);
+  CHECK_EQ(out[0].depth, 0);
+  CHECK_EQ(out[1].type, LIB_ENTRY_FOLDER);
+  CHECK_EQ(out[2].type, LIB_ENTRY_BOOK);
+  CHECK_EQ(out[3].type, LIB_ENTRY_UPLOAD);
+}
+
+TEST_CASE("buildLibraryEntries: ignores invalid continue indices") {
+  Catalog cat;
+  addBook(cat, "first.txt", "/books/first.txt", "");
+  bool expanded[MAX_FOLDERS] = {false};
+  LibEntry out[MAX_LIBRARY_ENTRIES];
+
+  CHECK_EQ(buildLibraryEntries(cat, expanded, nullptr, 0, out, MAX_LIBRARY_ENTRIES, -1), 1);
+  CHECK_EQ(out[0].type, LIB_ENTRY_BOOK);
+  CHECK_EQ(buildLibraryEntries(cat, expanded, nullptr, 0, out, MAX_LIBRARY_ENTRIES, 1), 1);
+  CHECK_EQ(out[0].type, LIB_ENTRY_BOOK);
 }

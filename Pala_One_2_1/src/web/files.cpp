@@ -7,12 +7,14 @@
 #include "src/hal/packed_file_stream.h"
 #include "src/pure/paths.h"
 #include "src/storage/library.h"
+#include "src/web/activity.h"
 
 // ============================================================================
 //  /download-book  — GET: stream raw .txt/.md/.pbt bytes (?path=<p> or ?id=N)
 // ============================================================================
 
 static void handleDownloadBook() {
+  markWebActivity();
   int id = -1;
   if (server.hasArg("path")) {
     id = bookIndexForPath(server.arg("path"));

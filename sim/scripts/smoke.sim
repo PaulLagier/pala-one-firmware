@@ -1,7 +1,7 @@
 # CI smoke run: boots, pages, sleeps and wakes. Fails only if the
 # simulator crashes or cannot parse the script.
 wait 1s
-double
+long
 short
 double
 long

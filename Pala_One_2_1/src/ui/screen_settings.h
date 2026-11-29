@@ -10,6 +10,9 @@ namespace ScreenSettings
     void setScreenRotation(bool);
     bool batteryIndicatorsEnabled();
     void setBatteryIndicatorsEnabled(bool enabled);
+    bool darkModeEnabled();
+    void setDarkModeEnabled(bool enabled);
+    void toggleDarkMode();
 }
 
 #endif

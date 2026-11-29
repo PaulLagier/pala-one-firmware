@@ -28,6 +28,13 @@ class GeneratorTests(unittest.TestCase):
             '--interface-source', str(ROOT / 'Pala_One_2_1/src'), '--require-all'],
             capture_output=True, text=True)
 
+    def add_both(self, key, en_val, de_val):
+        for lang, val in [('en', en_val), ('de', de_val)]:
+            path = self.catalogs / f'{lang}.json'
+            data = json.loads(path.read_text())
+            data[key] = val
+            path.write_text(json.dumps(data, ensure_ascii=False))
+
     def edit(self, key, value):
         path = self.catalogs / 'de.json'
         data = json.loads(path.read_text())
@@ -73,15 +80,18 @@ class GeneratorTests(unittest.TestCase):
         self.rejected('printf placeholders differ')
 
     def test_javascript_numbered_placeholders(self):
-        self.edit('D_WEB_READ_JS_MATCH_FMT', 'Treffer %1 von %2 (Byte %9)')
+        self.add_both('D_TEST_JS_FMT', 'Match %1 of %2 (byte %3)', 'Treffer %1 von %2 (Byte %3)')
+        self.edit('D_TEST_JS_FMT', 'Treffer %1 von %2 (Byte %9)')
         self.rejected('JavaScript placeholders differ')
 
     def test_html_markup(self):
-        self.edit('D_WEB_UPLOAD_BOOK_DESC', 'Bücher nach <i>/books</i> senden.')
+        self.add_both('D_TEST_HTML', 'Send books to <b>/books</b>.', 'Bücher nach <b>/books</b> senden.')
+        self.edit('D_TEST_HTML', 'Bücher nach <i>/books</i> senden.')
         self.rejected('HTML markup differs')
 
     def test_inline_confirmation_injection(self):
-        self.edit('D_WEB_CONFIRM_DELETE_FILE', "Don't delete this book?")
+        self.add_both('D_WEB_CONFIRM_TEST', 'Delete file?', 'Datei löschen?')
+        self.edit('D_WEB_CONFIRM_TEST', "Don't delete this book?")
         self.rejected('unsafe inline confirmation')
 
     def test_single_string_allocation_bound(self):

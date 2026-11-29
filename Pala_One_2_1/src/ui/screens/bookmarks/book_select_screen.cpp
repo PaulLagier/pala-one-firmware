@@ -4,11 +4,14 @@
 #include "src/hal/display.h"
 #include "src/storage/library.h" // g_library
 #include "src/ui/font.h"
+#include "src/ui/lock.h"
+#include "src/ui/reader_actions.h"
+#include "src/ui/screen_settings.h"
 #include "src/ui/screens/bookmarks/bookmark_list_screen.h"
 #include "src/ui/screens/bookmarks/session.h"
 #include "src/ui/screens/library_screen.h"
+#include "src/ui/sleep.h"
 #include "src/ui/widgets.h"
-#include "src/ui/reader_actions.h"
 
 void BookmarkBookSelectScreen::onEnter() { draw(); }
 
@@ -34,37 +37,47 @@ void BookmarkBookSelectScreen::draw() {
 }
 
 void BookmarkBookSelectScreen::onButton(const ButtonEvent &e) {
+  if (!e.any())
+    return;
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Triple, ACTION_HOME)) {
+  if (Gestures::isAction(e, ACTION_LOCK)) {
+    Lock::engage();
+    Sleep::enter();
+    return;
+  }
+  if (Gestures::isAction(e, ACTION_ROTATE)) {
+    ScreenSettings::toggleScreenRotation();
+    draw();
+    return;
+  }
+  if (Gestures::isAction(e, ACTION_HOME)) {
     nextScreen = &g_libraryScreen;
     return;
   }
 
   if (g_library.bookCount == 0) {
-    if (e.any())
-      nextScreen = &g_libraryScreen;
+    nextScreen = &g_libraryScreen;
     return;
   }
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Short, ACTION_NEXT)) {
+  switch (Gestures::actionFor(e.kind)) {
+  case ACTION_NEXT:
     g_bookmarkSession.bookIndex++;
     if (g_bookmarkSession.bookIndex >= g_library.bookCount)
       g_bookmarkSession.bookIndex = 0;
     draw();
     return;
-  }
-
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Long, ACTION_PREV)) {
+  case ACTION_PREV:
     g_bookmarkSession.bookIndex--;
     if (g_bookmarkSession.bookIndex < 0)
       g_bookmarkSession.bookIndex = g_library.bookCount - 1;
     draw();
     return;
-  }
-
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Double, ACTION_MENU)) {
+  case ACTION_MENU:
     g_bookmarkSession.selectedIndex = 0;
     nextScreen = &g_bmListScreen;
+    return;
+  default:
     return;
   }
 }

@@ -1,6 +1,7 @@
 #pragma once
 #include <ArduinoJson.h>
 #include "src/state.h"
+inline void markWebActivity() {}
 inline void sendJson(int status,const JsonDocument& doc) {
   std::string out; serializeJson(doc,out);
   server.send(status,"application/json",String(out.c_str()));

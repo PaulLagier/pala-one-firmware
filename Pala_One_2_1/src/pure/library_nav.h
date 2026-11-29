@@ -39,6 +39,7 @@ enum LibraryEntryType {
   LIB_ENTRY_ABOUT      = 6,
   LIB_ENTRY_BOOK       = 1,
   LIB_ENTRY_BOOKMARKS  = 2,
+  LIB_ENTRY_CONTINUE   = 10,
   LIB_ENTRY_FOLDER     = 0,
   LIB_ENTRY_SETTINGS   = 9,
   LIB_ENTRY_STATISTICS = 5,
@@ -69,10 +70,14 @@ struct LibEntry {
 //
 // `systemEntries` is the list of system entries (Bookmarks/List/About/
 // Upload, in any order the caller wants — the screen decides which apply).
+// If `continueBookIdx` is within `[0, cat.bookCount)`, emits a `LIB_ENTRY_CONTINUE`
+// row referencing that catalog index at `out[0]` ahead of folders, root books,
+// and system entries.
 int buildLibraryEntries(
     const Catalog& cat,
     const bool* folderExpanded,
     const LibraryEntryType* systemEntries, int systemCount,
-    LibEntry* out, int outCap);
+    LibEntry* out, int outCap,
+    int continueBookIdx = -1);
 
 #endif  // PALA_PURE_LIBRARY_NAV_H

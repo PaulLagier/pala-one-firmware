@@ -95,7 +95,7 @@ bool onButton(const ButtonEvent &ev) {
   if (!ev.any())
     return false;
 
-  if (Gestures::resolveLegacyAction(ev, ButtonEvent::Short, ACTION_NEXT)) {
+  if (Gestures::isAction(ev, ACTION_NEXT)) {
     Statusbar::cycleMode();
     draw();
     return true;

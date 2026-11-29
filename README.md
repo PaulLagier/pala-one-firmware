@@ -21,12 +21,12 @@ https://ko-fi.com/s/e14ed892ea
 
 ## Install (no toolchain needed)
 
-[Web Installer](https://paullagier.github.io/pala-one-firmware/)
+[Web Installer](https://kasulio.github.io/pala-one-firmware/)
 
 The easiest way to flash a board is via the web installer. Plug your Heltec Wireless Paper into a desktop computer running Chrome, Edge, or Opera, then open the installer page and pick a channel:
 
-- **Stable** ([`/stable/`](https://paullagier.github.io/pala-one-firmware/stable/)) — [latest tagged release](https://github.com/PaulLagier/pala-one-firmware/releases/latest). Use this unless you have a reason not to.
-- **Development** ([`/dev/`](https://paullagier.github.io/pala-one-firmware/dev/)) — development channel; may contain unreleased changes. It can match Stable when the branches are synchronized.
+- **Stable** ([`/stable/`](https://kasulio.github.io/pala-one-firmware/stable/)) — [latest tagged release](https://github.com/kasulio/pala-one-firmware/releases/latest). Use this unless you have a reason not to.
+- **Development** ([`/dev/`](https://kasulio.github.io/pala-one-firmware/dev/)) — builds automatically from `main`; may contain unreleased changes. It can match Stable right after a release tag.
 
 Each channel page lists both display revisions (V1.1 / V1.2) and EN/DE initial-default images. Every image contains EN and DE runtime languages. Pick your board, install, close the dialog and apply your preferred language with **Apply language over USB**; its initial selection follows the browser language. Reader web settings can also change the language. Leave the installer’s erase option disabled to retain stored content with the unchanged partition layout. Back up content before migrating another layout or rolling back.
 
@@ -79,39 +79,33 @@ two methods: Improv WiFi provisioning via USB; or, the Web UI.
 
 USB provisioning keeps the reader awake for up to five minutes after the latest host traffic. An idle USB connection or charging cable does not disable automatic sleep indefinitely. Wake the reader before starting setup if it has already slept. Wi-Fi association is advanced between normal input-loop iterations, with a 30-second timeout; failed or cancelled attempts do not replace saved credentials.
 
-The firmware supports **Improv Serial** Wi-Fi provisioning ([improv-wifi.com](https://www.improv-wifi.com)) over the USB-CDC port, using a [vendored serial subset](Pala_One_2_1/src/third_party/improv/README.md) of [`jnthas/Improv-WiFi-Library`](https://github.com/jnthas/Improv-WiFi-Library). The same bounded parser is compiled by Arduino IDE and PlatformIO; no separate Improv library installation is required. When the board is plugged into a computer, a browser can hand it Wi-Fi credentials directly — the [web installer](https://paullagier.github.io/pala-one-firmware/) offers **Connect to Wi-Fi** when provisioning is available and can then redirect to `connected.html`.
+The firmware supports **Improv Serial** Wi-Fi provisioning ([improv-wifi.com](https://www.improv-wifi.com)) over the USB-CDC port, using a [vendored serial subset](Pala_One_2_1/src/third_party/improv/README.md) of [`jnthas/Improv-WiFi-Library`](https://github.com/jnthas/Improv-WiFi-Library). The same bounded parser is compiled by Arduino IDE and PlatformIO; no separate Improv library installation is required. When the board is plugged into a computer, a browser can hand it Wi-Fi credentials directly — the [web installer](https://kasulio.github.io/pala-one-firmware/) offers **Connect to Wi-Fi** when provisioning is available and can then redirect to `connected.html`.
 
-Saved credentials let the device join your network in **Station mode** the next time it enters the web UI / upload mode; if none are saved (or the join fails) it falls back to the built-in SoftAP at `192.168.4.1` (password: `palaread`).
+Up to **4 Wi-Fi networks** can be saved. When entering **Upload** or **Firmware Update**, the reader scans when multiple networks are saved, tries matching networks in strongest-signal order, and promotes the connected network for faster reconnects next time. If none are saved (or joining fails) it falls back to the built-in SoftAP at `192.168.4.1` (password: `palaread`), showing a scannable Wi-Fi or URL QR code on the e-ink screen.
 
 ### Configuring using Web UI
 
-On the `/settings` page of the device's Web UI, you can also find a "WiFi" section at the bottom. This will let you enter an SSID and password for the device to connect to. The next time you select "Upload"
-from the main menu, the device will try to connect to the configured WiFi network before falling back to the Soft AP mode (you can also force the fallback by pressing the button).
+On the **Settings → Wi-Fi** tab of the device's Web UI, you can save up to 4 Wi-Fi networks (SSID and optional password) or remove individual saved networks. On the next **Upload** or **Firmware Update** session, the device connects to the strongest available saved network before falling back to SoftAP mode (tapping the button while connecting also switches straight to the hotspot).
 
-Note: The `/settings` page will never show your actual WiFi password, it will simply indicate if one is saved or not.
+Note: The Web UI and Backup exports never expose stored Wi-Fi passwords back to the browser.
 
 ## Customization
 
 ### Click behaviours
 
-The firmware supports a fully customizable action system. You can now bind *any* **action** (e.g. go-home, bookmark, sleep, ...) to any **gesture** (e.g. single click, double click, ...).
+The firmware supports a customizable action system across every screen. You can bind *any* **action** (e.g. next, previous, menu/select, home, bookmark, lock, rotate screen) to any **gesture** in the Web UI under **Settings → Controls**.
 
-This option is disabled by default and can be enabled in the WebUI unchecking the "Legacy mode" in the settings page.
+| **Action** | Main menu effect | Submenu effect | Reading | Locked | Default **gesture** binding |
+|------------|------------------|----------------|---------|--------|-----------------------------|
+| NEXT       | Next item        | Next item      | Next page | / | Short click |
+| PREV       | Previous item    | Previous item  | Previous page | / | Double click |
+| HOME       | Go to first item | Back / Home    | Go to main menu | / | Triple click |
+| OK (MENU)  | Select / Open    | Interact / Toggle | Book menu | / | Long press |
+| LOCK       | Lock             | Lock           | Lock | Unlock | Very long press |
+| BOOKMARK   | /                | /              | Bookmark page | / | Click + Hold |
+| ROTATE     | Flip screen 180° | Flip screen 180° | Flip screen 180° | / | Unassigned |
 
-The following table summarizes the different **actions** with their effect in the various screens and menus, as well as the default **gesture** binding, which can be changed by the user.
-
-
-|**Action**| Main menu effect   | Submenu effect (e.g. "connect") | Reading            | Locked | Default **gesture** binding |
-|----------|--------------------|---------------------------------|--------------------|--------|-----------------------------|
-| NEXT     | Next item          | Next page (if multi-page)       | Next page          | /      | Short click                 |
-| PREV     | Previous item      | Previous page (if multi-page)   | Previous page      | /      | Double click                |
-| OK       | Select item        | Interact/Cycle options          | Book menu          | /      | Long click                  |
-| LOCK     | Lock               | Lock                            | Lock               | Unlock | Extra long click            |
-| HOME     | Go to first item   | Go to previous menu             | Go to main menu    | /      | Triple click                |
-| BOOKMARK | /                  | /                               | Bookmark page      | /      | Click + Hold                |
-| ROTATE   | Flip screen 180deg |  Flip screen 180deg             | Flip screen 180deg | /      | /                           |
-
-If "Legacy mode" is enabled, single, double and triple clicks retain their legacy behavior regardless of custom bindings. Quadruple clicks are ignored. With custom controls enabled, a quadruple click can also be assigned an action; it is unassigned by default.
+A quadruple click can also be assigned an action in **Settings → Controls** (unassigned by default). **Device** displays the currently active gesture bindings.
 
 ### Main menu
 
@@ -152,7 +146,7 @@ Once the device has Wi-Fi credentials stored (see [Wi-Fi Setup](#wi-fi-setup)), 
 ### Requirements
 
 - Wi-Fi credentials must be provisioned first (see [Wi-Fi Setup](#wi-fi-setup)). If none are stored the screen shows *"No Wi-Fi credentials — setup via web installer"*.
-- The device must be able to reach `paullagier.github.io` over HTTPS. A local network without internet access will be reported as *"Cannot reach update server"*.
+- **Device** ([`/stable/`](https://kasulio.github.io/pala-one-firmware/stable/) or **Dev** [`/dev/`](https://kasulio.github.io/pala-one-firmware/dev/)) — ensure the device can reach `kasulio.github.io` over HTTPS. A local network without internet access will be reported as *"Cannot reach update server"*.
 
 ## Notes
 
@@ -200,13 +194,13 @@ The build-time default only affects the *first* visit from a given browser — o
 
 The device can be locked to stop accidental input (page turns, menu, navigation) while it rests in a bag or pocket. The locked state is persisted to NVS (`cfg_locked`), so a device that fully powers down comes back locked.
 
-Locking is a remappable button action. Configure gesture bindings in the web UI under **Settings → Buttons**. Out-of-box hold defaults:
+Locking is a remappable button action. Configure gesture bindings in the web UI under **Settings → Controls**. Out-of-box hold defaults:
 
-- **Long press** → Menu
-- **Very-long press** (≥ 2 s) → Lock device
+- **Long press** → Menu / Select
+- **Very-long press** (≥ 1.5 s) → Lock device
 - **Click-hold** → Bookmark
 
-With custom controls enabled, unlock using a gesture assigned to **Lock device**. Unrelated gestures do not unlock the reader. Legacy controls, and automatic locking with no assigned lock gesture, retain the long/very-long/click-hold fallback. Saved bindings are loaded before storage recovery, and wake input preserves click-hold sequences. While locked, the sleep screen shows a small padlock badge in the top-right corner by default; its visibility can be changed in browser settings.
+Unlock using any gesture assigned to **Lock device**. Unrelated gestures do not unlock the reader; if no gesture is assigned to Lock (e.g. after automatic locking), Long / Very-long / Click-hold unlock as a safe fallback. Saved bindings are loaded before storage recovery, and wake input preserves click-hold sequences. While locked, the sleep screen shows a small padlock badge in the top-right corner by default; its visibility can be changed in browser settings.
 
 ## Contributing
 
@@ -260,15 +254,15 @@ Arduino IDE / host-test builds skip the script and fall back to `"dev"` and `"un
 
 ### Web Installer site (channels & CI)
 
-The [web installer](https://paullagier.github.io/pala-one-firmware/) is published to the `gh-pages` branch by [`.github/workflows/deploy-installer.yml`](.github/workflows/deploy-installer.yml). Two channels live side-by-side and never overwrite each other:
+The [web installer](https://kasulio.github.io/pala-one-firmware/) is published to the `gh-pages` branch by [`.github/workflows/deploy-installer.yml`](.github/workflows/deploy-installer.yml). Two channels live side-by-side and never overwrite each other:
 
 | Trigger                       | Channel  | URL path     | `DEBUG_BUILD` | Manifest version |
 |-------------------------------|----------|--------------|---------------|------------------|
-| push to `dev`                 | `dev`    | `/dev/`      | `1` (git hash visible on device) | `dev-<sha>` |
-| tag `v*`                      | `stable` | `/stable/`   | `0` (clean UI) | `vX.Y.Z` |
-| `workflow_dispatch`           | choose   | matches      | depends on channel | `dev-<sha>` / `manual-<sha>` |
+| push to `main`                | `dev`    | `/dev/`      | `1` (git hash visible on device) | `vX.Y.Z-lf-N-gSHA` |
+| tag `v*`                      | `stable` | `/stable/`   | `0` (clean UI) | `vX.Y.Z-lf` |
+| `workflow_dispatch`           | choose   | matches      | depends on channel | `git describe` |
 
-Merges to `main` do **not** auto-publish. Tagging is the explicit release event, so `/stable/` never carries an arbitrary mid-release snapshot and the install dialog always shows a clean version name. To cut a release: merge to `main`, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+Merges to `main` automatically update `/dev/`. Tagging is the explicit release event for `/stable/`, so `/stable/` never carries an arbitrary mid-release snapshot and always shows a clean release tag (`git tag vX.Y.Z-lf && git push origin vX.Y.Z-lf`).
 
 Every run rebuilds the channel it owns and publishes only the corresponding `gh-pages/<channel>/` subdirectory (the workflow uses `keep_files: true`, so the other channel's directory is preserved). A small landing page at the gh-pages root links to both — it is republished on every run with identical content, so the cross-write is safe. The Improv post-provisioning `connected.html` also lives at the gh-pages root (its content is channel-agnostic and the URL is baked into the firmware).
 
@@ -338,17 +332,19 @@ See [test/README.md](test/README.md) for prerequisites (CMake + a C++17 compiler
 
 ## Features
 
-- TXT, Markdown (`.md`), and packed `.pbt` / `.md.pbt` book support
+- TXT, Markdown (`.md`), EPUB browser conversion, and packed `.pbt` / `.md.pbt` book support
+- Persistent **Continue Reading** shortcut pinned at the top of the library
+- E-Ink **Dark Mode** (white text on black panel, on-device & web UI)
 - Adjustable font size and line spacing
 - Bionic reading mode
-- Reading progress saving
+- Reading progress saving + **JSON Backup & Restore** (settings, progress, bookmarks)
 - Bookmarks (on-device and over the web UI)
 - In-book text search (web UI)
 - Device lock (see [Device lock](#device-lock))
-- Remappable button gestures
+- Unified customizable button gestures
 - Custom screensavers with rotation slots, image rotation, BIN import and BMP/BIN downloads
 - Adjustable idle sleep timeout
-- Wi-Fi provisioning (Improv) + captive-portal web UI
+- Up to 4 saved Wi-Fi networks with signal ranking, Improv USB provisioning, QR code connect/URL on Upload screen, and captive-portal E-Ink SPA Web UI
 - OTA firmware updates over Wi-Fi (see [OTA firmware updates](#ota-firmware-updates))
 - Deep sleep mode
 - USB-C charging

@@ -139,11 +139,11 @@ TEST_CASE("Lazy browser pools retain earlier strings within the same language") 
   reset();
   const char *otherCode = std::string(Language::defaultCode) == "de" ? "en" : "de";
   REQUIRE(Language::select(otherCode, inflate));
-  const char *old = D_WEB_UPLOAD_BOOK_DESC;
+  const char *old = D_WEB_ERR_BAD_BOOK;
   const std::string copy = old;
   for (size_t key = 0; key < Language::keyCount; ++key)
     REQUIRE(*Language::text(static_cast<Language::Key>(key)));
-  CHECK(old == D_WEB_UPLOAD_BOOK_DESC);
+  CHECK(old == D_WEB_ERR_BAD_BOOK);
   CHECK(std::string(old) == copy);
   const auto calls = decodeCalls;
   for (size_t key = 0; key < Language::keyCount; ++key)

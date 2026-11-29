@@ -1,8 +1,10 @@
 #include "src/web/web_assets.h"
 #include "src/state.h"
+#include "src/web/activity.h"
 
 namespace WebAssets {
 void serve(Id id, bool immutable) {
+  markWebActivity();
   const auto &item = get(id);
   server.sendHeader("Content-Encoding", "gzip");
   server.sendHeader("Cache-Control",

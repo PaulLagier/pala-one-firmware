@@ -1,4 +1,4 @@
-#include "src/web/api.h"
+#include "src/web/api_settings.h"
 
 #include "src/config.h"
 #include "src/state.h"
@@ -20,10 +20,9 @@
 #include "src/ui/sleep.h"
 #include "src/ui/statusbar.h"
 #include "src/ui/widgets.h"               // forceNextMenuFrameFull
+#include "src/web/api.h"
 
-// GET/POST /api/settings — every preference the classic /settings page
-// edits. POST takes any subset of the GET keys; the whole body is validated
-// before anything is persisted, then the response repeats the GET document.
+// GET/POST /api/settings and shared settings helpers for /api/backup & /api/restore.
 
 namespace {
 
@@ -44,141 +43,15 @@ const GestureField kGestures[] = {
     {"extraLong", Gestures::actionExtraLong, Gestures::setActionExtraLong},
     {"clickHold", Gestures::actionClickHold, Gestures::setActionClickHold},
 };
-constexpr size_t kGestureCount = sizeof(kGestures) / sizeof(kGestures[0]);
-
-void fillSettings(JsonDocument &doc) {
-  doc["ok"] = true;
-  doc["language"] = Language::currentCode();
-  doc["headerTitle"] = HeaderTitle::current();
-  doc["headerTitleDefault"] = LIB_HEADER_TITLE;
-  doc["flipScreen"] = ScreenSettings::isScreenFlipped();
-  doc["sleepIcon"] = Icons::sleepIconEnabled();
-  doc["batteryIndicators"] = ScreenSettings::batteryIndicatorsEnabled();
-
-  LibraryEntryType order[LibraryMenuOrder::kMaxSystemEntries];
-  const int count = LibraryMenuOrder::copyEntries(order, LibraryMenuOrder::kMaxSystemEntries);
-  JsonArray menu = doc["libraryMenu"].to<JsonArray>();
-  for (int i = 0; i < count; ++i)
-    menu.add((int)order[i]);
-
-  doc["fontSize"] = Font::currentBodySize();
-  doc["lineGap"] = Font::currentLineGap();
-  doc["bionic"] = Font::bionicEnabled();
-  doc["halfParagraphGaps"] = Font::halfParagraphGapsEnabled();
-  doc["sleepTimeout"] = Sleep::idleTimeoutSecs();
-  doc["noScreensaver"] = Sleep::noScreensaver();
-  doc["lockOnSleep"] = Sleep::lockOnSleep();
-
-  JsonObject buttons = doc["buttons"].to<JsonObject>();
-  for (const auto &g : kGestures)
-    buttons[g.key] = (int)g.get();
-  doc["legacyControls"] = Gestures::legacyControlsOn();
-
-  JsonObject timings = doc["timings"].to<JsonObject>();
-  const ClickTimings::TimingSettingSpec *specs = ClickTimings::timingSettings();
-  for (uint8_t i = 0; i < ClickTimings::timingSettingsCount(); ++i) {
-    JsonObject t = timings[kTimingKeys[i]].to<JsonObject>();
-    t["value"] = specs[i].current();
-    t["default"] = specs[i].defaultValue;
-    t["min"] = specs[i].minValue();
-    t["max"] = specs[i].maxValue();
-  }
-
-  JsonObject wifi = doc["wifi"].to<JsonObject>();
-  wifi["ssid"] = WifiCreds::ssid();
-  // The stored password is never sent back to a browser.
-  wifi["hasPassword"] = WifiCreds::pass().length() > 0;
-
-  doc["statusbar"] = (int)Statusbar::mode();
-  doc["lockIcon"] = Lock::iconEnabled();
-  doc["bookmarkToggle"] = BookmarkSettings::toggleEnabled();
-}
-
-void handleGet() {
-  JsonDocument doc;
-  fillSettings(doc);
-  sendJson(200, doc);
-}
 
 bool isBool(JsonVariantConst v) { return v.is<bool>(); }
 
-// Rejects a body before any setter runs, so one bad field never leaves
-// the device half-updated.
-bool validate(JsonObjectConst body) {
-  if (!body["language"].isNull()) {
-    const char *code = body["language"] | "";
-    bool known = false;
-    for (size_t i = 0; i < Language::count(); ++i)
-      known = known || strcmp(code, Language::codeAt(i)) == 0;
-    if (!known) {
-      sendJsonError(400, D_LANGUAGE_INVALID, "language_invalid");
-      return false;
-    }
-  }
-  if (!body["statusbar"].isNull()) {
-    const int mode = body["statusbar"] | -1;
-    if (!body["statusbar"].is<int>() || mode < 0 || mode > 2) {
-      sendJsonError(400, D_WEB_SETTINGS_INVALID, "statusbar_invalid");
-      return false;
-    }
-  }
-  if (!body["headerTitle"].isNull() && !body["headerTitle"].is<const char *>()) {
-    sendJsonError(400, D_WEB_SETTINGS_INVALID, "settings_invalid");
-    return false;
-  }
-  for (const char *key : {"fontSize", "lineGap", "sleepTimeout"}) {
-    if (!body[key].isNull() && !body[key].is<int>()) {
-      sendJsonError(400, D_WEB_SETTINGS_INVALID, "settings_invalid");
-      return false;
-    }
-  }
-  for (const char *key : {"flipScreen", "sleepIcon", "batteryIndicators", "bionic",
-                          "halfParagraphGaps", "noScreensaver", "lockOnSleep",
-                          "legacyControls", "lockIcon", "bookmarkToggle", "libraryMenuReset"}) {
-    if (!body[key].isNull() && !isBool(body[key])) {
-      sendJsonError(400, D_WEB_SETTINGS_INVALID, "settings_invalid");
-      return false;
-    }
-  }
-  if (!body["libraryMenu"].isNull() && !body["libraryMenu"].is<JsonArrayConst>()) {
-    sendJsonError(400, D_WEB_SETTINGS_INVALID, "settings_invalid");
-    return false;
-  }
-  JsonObjectConst buttons = body["buttons"];
-  if (!body["buttons"].isNull()) {
-    if (buttons.isNull()) {
-      sendJsonError(400, D_WEB_SETTINGS_INVALID, "settings_invalid");
-      return false;
-    }
-    // The merged bindings must keep Next, Home and Menu reachable.
-    bool hasNext = false, hasHome = false, hasMenu = false;
-    for (const auto &g : kGestures) {
-      const int action = buttons[g.key].isNull() ? (int)g.get() : (buttons[g.key] | -1);
-      if (action < ACTION_NONE || action > ACTION_ROTATE) {
-        sendJsonError(400, D_WEB_SETTINGS_INVALID, "settings_invalid");
-        return false;
-      }
-      hasNext = hasNext || action == ACTION_NEXT;
-      hasHome = hasHome || action == ACTION_HOME;
-      hasMenu = hasMenu || action == ACTION_MENU;
-    }
-    if (!hasNext || !hasHome || !hasMenu) {
-      sendJsonError(400, D_WEB_MISSING_REQUIRED_BUTTON_MSG, "buttons_invalid");
-      return false;
-    }
-  }
-  if (!body["timings"].isNull() && !body["timings"].is<JsonObjectConst>()) {
-    sendJsonError(400, D_WEB_SETTINGS_INVALID, "settings_invalid");
-    return false;
-  }
-  if (!body["wifi"].isNull() && !body["wifi"].is<JsonObjectConst>()) {
-    sendJsonError(400, D_WEB_SETTINGS_INVALID, "settings_invalid");
-    return false;
-  }
-  return true;
+bool failVal(String &errOut, const char *&codeOut, const char *msg, const char *code) {
+  errOut = msg;
+  codeOut = code;
+  return false;
 }
 
-// Reading geometry changes: returns true when pagination must be redone.
 bool applyReading(JsonObjectConst body) {
   bool layoutChanged = false;
   if (body["fontSize"].is<int>() && body["fontSize"].as<int>() != Font::currentBodySize()) {
@@ -203,17 +76,73 @@ bool applyReading(JsonObjectConst body) {
   return layoutChanged;
 }
 
-void applyRest(JsonObjectConst body) {
+void applyWifiUpdate(JsonObjectConst wifi) {
+  if (wifi.isNull())
+    return;
+  if (isBool(wifi["clear"]) && wifi["clear"].as<bool>()) {
+    WifiCreds::clear();
+    return;
+  }
+  if (wifi["remove"].is<const char *>()) {
+    WifiCreds::remove(String(wifi["remove"].as<const char *>()));
+    return;
+  }
+  if (wifi["add"].is<JsonObjectConst>()) {
+    JsonObjectConst add = wifi["add"].as<JsonObjectConst>();
+    String ssid = add["ssid"] | "";
+    ssid.trim();
+    if (ssid.length() == 0)
+      return;
+    String pass = add["password"] | "";
+    if (pass.isEmpty()) {
+      String kept;
+      if (WifiCreds::findPass(ssid, kept))
+        pass = kept;
+    }
+    WifiCreds::save(ssid, pass);
+    return;
+  }
+  if (wifi["ssid"].is<const char *>()) {
+    String ssid = wifi["ssid"] | "";
+    ssid.trim();
+    if (ssid.length() == 0) {
+      WifiCreds::clear();
+    } else {
+      String pass = wifi["password"] | "";
+      if (pass.isEmpty()) {
+        String kept;
+        if (WifiCreds::findPass(ssid, kept))
+          pass = kept;
+      }
+      WifiCreds::save(ssid, pass);
+    }
+  }
+}
+
+void applyRest(JsonObjectConst body, bool includeWifi, bool &redrawOut) {
   if (isBool(body["noScreensaver"]) && body["noScreensaver"].as<bool>() != Sleep::noScreensaver())
     Sleep::setNoScreensaver(body["noScreensaver"].as<bool>());
   if (isBool(body["lockOnSleep"]) && body["lockOnSleep"].as<bool>() != Sleep::lockOnSleep())
     Sleep::setLockOnSleep(body["lockOnSleep"].as<bool>());
-  if (isBool(body["sleepIcon"]) && body["sleepIcon"].as<bool>() != Icons::sleepIconEnabled())
+  if (isBool(body["sleepIcon"]) && body["sleepIcon"].as<bool>() != Icons::sleepIconEnabled()) {
     Icons::setSleepIconEnabled(body["sleepIcon"].as<bool>());
-  if (isBool(body["batteryIndicators"]))
+    redrawOut = true;
+  }
+  if (isBool(body["batteryIndicators"]) &&
+      body["batteryIndicators"].as<bool>() != ScreenSettings::batteryIndicatorsEnabled()) {
     ScreenSettings::setBatteryIndicatorsEnabled(body["batteryIndicators"].as<bool>());
-  if (isBool(body["flipScreen"]))
+    redrawOut = true;
+  }
+  if (isBool(body["flipScreen"]) &&
+      body["flipScreen"].as<bool>() != ScreenSettings::isScreenFlipped()) {
     ScreenSettings::setScreenRotation(body["flipScreen"].as<bool>());
+    redrawOut = true;
+  }
+  if (isBool(body["darkMode"]) &&
+      body["darkMode"].as<bool>() != ScreenSettings::darkModeEnabled()) {
+    ScreenSettings::setDarkModeEnabled(body["darkMode"].as<bool>());
+    redrawOut = true;
+  }
 
   if (body["headerTitle"].is<const char *>()) {
     String title = body["headerTitle"].as<const char *>();
@@ -250,8 +179,6 @@ void applyRest(JsonObjectConst body) {
       if (buttons[g.key].is<int>())
         g.set((ButtonAction)buttons[g.key].as<int>());
   }
-  if (isBool(body["legacyControls"]))
-    Gestures::setLegacyControls(body["legacyControls"].as<bool>());
 
   JsonObjectConst timings = body["timings"];
   if (!timings.isNull()) {
@@ -271,19 +198,8 @@ void applyRest(JsonObjectConst body) {
     }
   }
 
-  JsonObjectConst wifi = body["wifi"];
-  if (!wifi.isNull()) {
-    String ssid = wifi["ssid"] | "";
-    ssid.trim();
-    if (ssid.length() == 0) {
-      WifiCreds::clear();
-    } else {
-      // An empty password keeps the stored one only for the same network.
-      String pass = wifi["password"] | "";
-      if (pass.isEmpty() && ssid == WifiCreds::ssid())
-        pass = WifiCreds::pass();
-      WifiCreds::save(ssid, pass);
-    }
+  if (includeWifi && body["wifi"].is<JsonObjectConst>()) {
+    applyWifiUpdate(body["wifi"].as<JsonObjectConst>());
   }
 
   if (isBool(body["lockIcon"]))
@@ -292,37 +208,199 @@ void applyRest(JsonObjectConst body) {
     BookmarkSettings::setToggleEnabled(body["bookmarkToggle"].as<bool>());
 }
 
+void handleGet() {
+  JsonDocument doc;
+  fillSettingsObject(doc.to<JsonObject>(), /*includeWifi=*/true);
+  sendJson(200, doc);
+}
+
 void handlePost() {
   JsonDocument doc;
   if (!readJsonBody(doc))
     return;
   JsonObjectConst body = doc.as<JsonObjectConst>();
-  if (!validate(body))
+  String err;
+  const char *code = nullptr;
+  if (!validateSettingsObject(body, err, code)) {
+    sendJsonError(400, err, code);
     return;
-
-  bool redraw = false;
-  if (body["language"].is<const char *>() &&
-      strcmp(body["language"].as<const char *>(), Language::currentCode()) != 0) {
-    if (!Language::setLanguage(body["language"].as<const char *>())) {
-      sendJsonError(400, D_LANGUAGE_INVALID, "language_invalid");
-      return;
-    }
-    redraw = true;
-  }
-  if (body["statusbar"].is<int>() && body["statusbar"].as<int>() != (int)Statusbar::mode()) {
-    Statusbar::setMode(Statusbar::Mode(body["statusbar"].as<int>()));
-    redraw = true;
   }
 
-  // Snapshot the reader's byte position so a new layout re-lands on it.
   const bool readerActive = (g_currentScreen == &g_readerScreen) && g_bookview.book.isOpen();
   uint32_t savedByte = 0;
   if (readerActive && g_bookview.pages.contains(g_bookview.cursor.pageIndex))
     savedByte = g_bookview.pages.offsetAt(g_bookview.cursor.pageIndex);
 
-  const bool layoutChanged = applyReading(body);
-  applyRest(body);
+  bool redraw = false;
+  bool layoutChanged = false;
+  applySettingsObject(body, /*includeWifi=*/true, redraw, layoutChanged);
+  finalizeSettingsDisplayUpdate(redraw, layoutChanged, savedByte, readerActive);
 
+  JsonDocument out;
+  fillSettingsObject(out.to<JsonObject>(), /*includeWifi=*/true);
+  sendJson(200, out);
+}
+
+} // namespace
+
+void fillSettingsObject(JsonObject doc, bool includeWifi) {
+  doc["ok"] = true;
+  doc["language"] = Language::currentCode();
+  doc["headerTitle"] = HeaderTitle::current();
+  doc["headerTitleDefault"] = LIB_HEADER_TITLE;
+  doc["flipScreen"] = ScreenSettings::isScreenFlipped();
+  doc["darkMode"] = ScreenSettings::darkModeEnabled();
+  doc["sleepIcon"] = Icons::sleepIconEnabled();
+  doc["batteryIndicators"] = ScreenSettings::batteryIndicatorsEnabled();
+
+  LibraryEntryType order[LibraryMenuOrder::kMaxSystemEntries];
+  const int count = LibraryMenuOrder::copyEntries(order, LibraryMenuOrder::kMaxSystemEntries);
+  JsonArray menu = doc["libraryMenu"].to<JsonArray>();
+  for (int i = 0; i < count; ++i)
+    menu.add((int)order[i]);
+
+  doc["fontSize"] = Font::currentBodySize();
+  doc["lineGap"] = Font::currentLineGap();
+  doc["bionic"] = Font::bionicEnabled();
+  doc["halfParagraphGaps"] = Font::halfParagraphGapsEnabled();
+  doc["sleepTimeout"] = Sleep::idleTimeoutSecs();
+  doc["noScreensaver"] = Sleep::noScreensaver();
+  doc["lockOnSleep"] = Sleep::lockOnSleep();
+
+  JsonObject buttons = doc["buttons"].to<JsonObject>();
+  for (const auto &g : kGestures)
+    buttons[g.key] = (int)g.get();
+
+  JsonObject timings = doc["timings"].to<JsonObject>();
+  const ClickTimings::TimingSettingSpec *specs = ClickTimings::timingSettings();
+  for (uint8_t i = 0; i < ClickTimings::timingSettingsCount(); ++i) {
+    JsonObject t = timings[kTimingKeys[i]].to<JsonObject>();
+    t["value"] = specs[i].current();
+    t["default"] = specs[i].defaultValue;
+    t["min"] = specs[i].minValue();
+    t["max"] = specs[i].maxValue();
+  }
+
+  if (includeWifi) {
+    JsonObject wifi = doc["wifi"].to<JsonObject>();
+    wifi["ssid"] = WifiCreds::ssid();
+    // Stored passwords are never sent back to a browser.
+    wifi["hasPassword"] = WifiCreds::pass().length() > 0;
+    doc["wifiMaxNetworks"] = kMaxWifiNetworks;
+    WifiProfile profiles[kMaxWifiNetworks];
+    const int n = WifiCreds::loadAll(profiles);
+    JsonArray nets = doc["wifiNetworks"].to<JsonArray>();
+    for (int i = 0; i < n; ++i) {
+      JsonObject net = nets.add<JsonObject>();
+      net["ssid"] = profiles[i].ssid;
+      net["hasPassword"] = profiles[i].pass.length() > 0;
+    }
+  }
+
+  doc["statusbar"] = (int)Statusbar::mode();
+  doc["lockIcon"] = Lock::iconEnabled();
+  doc["bookmarkToggle"] = BookmarkSettings::toggleEnabled();
+}
+
+bool validateSettingsObject(JsonObjectConst body, String &errOut, const char *&codeOut) {
+  if (!body["language"].isNull()) {
+    const char *code = body["language"] | "";
+    bool known = false;
+    for (size_t i = 0; i < Language::count(); ++i)
+      known = known || strcmp(code, Language::codeAt(i)) == 0;
+    if (!known)
+      return failVal(errOut, codeOut, D_LANGUAGE_INVALID, "language_invalid");
+  }
+  if (!body["statusbar"].isNull()) {
+    const int mode = body["statusbar"] | -1;
+    if (!body["statusbar"].is<int>() || mode < 0 || mode > 2)
+      return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "statusbar_invalid");
+  }
+  if (!body["headerTitle"].isNull() && !body["headerTitle"].is<const char *>()) {
+    return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+  }
+  for (const char *key : {"fontSize", "lineGap", "sleepTimeout"}) {
+    if (!body[key].isNull() && !body[key].is<int>())
+      return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+  }
+  for (const char *key : {"flipScreen", "darkMode", "sleepIcon", "batteryIndicators", "bionic",
+                          "halfParagraphGaps", "noScreensaver", "lockOnSleep",
+                          "lockIcon", "bookmarkToggle", "libraryMenuReset"}) {
+    if (!body[key].isNull() && !isBool(body[key]))
+      return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+  }
+  if (!body["libraryMenu"].isNull() && !body["libraryMenu"].is<JsonArrayConst>()) {
+    return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+  }
+  JsonObjectConst buttons = body["buttons"];
+  if (!body["buttons"].isNull()) {
+    if (buttons.isNull())
+      return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+    // Merged bindings must keep Next, Home and Menu reachable.
+    bool hasNext = false, hasHome = false, hasMenu = false;
+    for (const auto &g : kGestures) {
+      const int action = buttons[g.key].isNull() ? (int)g.get() : (buttons[g.key] | -1);
+      if (action < ACTION_NONE || action > ACTION_ROTATE)
+        return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+      hasNext = hasNext || action == ACTION_NEXT;
+      hasHome = hasHome || action == ACTION_HOME;
+      hasMenu = hasMenu || action == ACTION_MENU;
+    }
+    if (!hasNext || !hasHome || !hasMenu)
+      return failVal(errOut, codeOut, D_WEB_MISSING_REQUIRED_BUTTON_MSG, "buttons_invalid");
+  }
+  if (!body["timings"].isNull() && !body["timings"].is<JsonObjectConst>()) {
+    return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+  }
+  if (!body["wifi"].isNull()) {
+    if (!body["wifi"].is<JsonObjectConst>())
+      return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+    JsonObjectConst wifi = body["wifi"].as<JsonObjectConst>();
+    if (!wifi["clear"].isNull() && !isBool(wifi["clear"]))
+      return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+    if (!wifi["remove"].isNull() && !wifi["remove"].is<const char *>())
+      return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+    if (!wifi["add"].isNull()) {
+      if (!wifi["add"].is<JsonObjectConst>())
+        return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+      JsonObjectConst add = wifi["add"].as<JsonObjectConst>();
+      if (!add["ssid"].is<const char *>())
+        return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+      String s = add["ssid"].as<const char *>();
+      s.trim();
+      if (s.length() == 0 || s.length() > 32)
+        return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+      if (!add["password"].isNull() && !add["password"].is<const char *>())
+        return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+    }
+    if (!wifi["ssid"].isNull() && !wifi["ssid"].is<const char *>())
+      return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+    if (!wifi["password"].isNull() && !wifi["password"].is<const char *>())
+      return failVal(errOut, codeOut, D_WEB_SETTINGS_INVALID, "settings_invalid");
+  }
+  return true;
+}
+
+void applySettingsObject(JsonObjectConst body, bool includeWifi, bool &redrawOut,
+                         bool &layoutChangedOut) {
+  if (body["language"].is<const char *>() &&
+      strcmp(body["language"].as<const char *>(), Language::currentCode()) != 0) {
+    if (Language::setLanguage(body["language"].as<const char *>())) {
+      redrawOut = true;
+    }
+  }
+  if (body["statusbar"].is<int>() && body["statusbar"].as<int>() != (int)Statusbar::mode()) {
+    Statusbar::setMode(Statusbar::Mode(body["statusbar"].as<int>()));
+    redrawOut = true;
+  }
+  if (applyReading(body)) {
+    layoutChangedOut = true;
+  }
+  applyRest(body, includeWifi, redrawOut);
+}
+
+void finalizeSettingsDisplayUpdate(bool redraw, bool layoutChanged, uint32_t savedByte,
+                                   bool readerActive) {
   if (readerActive && layoutChanged) {
     g_bookview.pages.reset();
     int newPage = findPageForOffset(savedByte);
@@ -332,19 +410,14 @@ void handlePost() {
     g_bookview.cursor.pageTurnsSinceFull = 0;
     PreferencesStore kv(prefs);
     saveSavedPage(kv, g_bookview.book.key(), newPage);
+    forceNextRenderFull();
     renderCurrentPage();
   } else if (redraw) {
     forceNextMenuFrameFull();
     if (g_currentScreen)
       g_currentScreen->draw();
   }
-
-  JsonDocument out;
-  fillSettings(out);
-  sendJson(200, out);
 }
-
-} // namespace
 
 void registerSettingsApiRoutes() {
   server.on("/api/settings", HTTP_GET, handleGet);

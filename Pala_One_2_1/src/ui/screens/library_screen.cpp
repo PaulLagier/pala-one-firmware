@@ -4,6 +4,7 @@
 #include "src/ui/header_title.h"
 #include "src/pure/library_nav.h" // buildLibraryEntries
 #include "src/pure/paths.h"       // folderLeafLabel, bookLeafLabel
+#include "src/storage/book_metadata.h"
 #include "src/storage/library.h"
 #include "src/storage/library_menu_order.h"
 #include "src/ui/font.h"
@@ -19,6 +20,7 @@
 #include "src/ui/widgets.h"
 #include "src/ui/reader_actions.h"
 #include "src/ui/lock.h"
+#include "src/ui/screen_settings.h"
 #include "src/ui/sleep.h"
 // ============================================================================
 //  Library screen nav state
@@ -120,6 +122,8 @@ static String entryLabel(const LibEntry &e) {
     return D_MENU_DEVICE;
   case LIB_ENTRY_BOOK:
     return bookLeafLabel(String(g_library.books[e.ref].path));
+  case LIB_ENTRY_CONTINUE:
+    return String(D_MENU_CONTINUE_PREFIX) + bookLeafLabel(String(g_library.books[e.ref].path));
   case LIB_ENTRY_BOOKMARKS:
     return D_MENU_BOOKMARKS;
   case LIB_ENTRY_FOLDER: {
@@ -173,8 +177,14 @@ void LibraryScreen::draw() {
     expanded[i] = isExpanded(g_library.folders[i]);
   }
 
+  int continueIdx = -1;
+  String lastPath = lastBookPath();
+  if (lastPath.length() > 0) {
+    continueIdx = bookIndexForPath(lastPath);
+  }
+
   s_entryCount = buildLibraryEntries(g_library, expanded, systemEntries, systemCount, s_entries,
-                                     MAX_LIBRARY_ENTRIES);
+                                     MAX_LIBRARY_ENTRIES, continueIdx);
 
   if (s_cursor < 0)
     s_cursor = 0;
@@ -196,44 +206,36 @@ void LibraryScreen::onButton(const ButtonEvent &e) {
   if (!e.any())
     return;
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Short, ACTION_NEXT)) {
+  switch (Gestures::actionFor(e.kind)) {
+  case ACTION_NEXT:
     if (s_entryCount > 0) {
       s_cursor = (s_cursor + 1) % s_entryCount;
     }
     draw();
     return;
-  }
-
-  // Goes to the previous element (not supported in legacy)
-  if (Gestures::isNonLegacyAction(e, ACTION_PREV)) {
-    s_cursor--;
-
-    if (s_cursor < 0) {
-      s_cursor = s_entryCount - 1;
+  case ACTION_PREV:
+    if (s_entryCount > 0) {
+      s_cursor = (s_cursor <= 0) ? (s_entryCount - 1) : (s_cursor - 1);
     }
     draw();
     return;
-  }
-
-  if (Gestures::isNonLegacyAction(e, ACTION_LOCK)) {
+  case ACTION_LOCK:
     Lock::engage();
     Sleep::enter();
     return;
-  }
-  if (Gestures::isNonLegacyAction(e, ACTION_ROTATE)) {
+  case ACTION_ROTATE:
     ScreenSettings::toggleScreenRotation();
+    draw();
     return;
-  }
-  if (Gestures::isNonLegacyAction(e, ACTION_HOME)) {
+  case ACTION_HOME:
     s_cursor = 0;
     draw();
     return;
+  case ACTION_MENU:
+    break;
+  default:
+    return;
   }
-
-  if (Gestures::legacyControlsOn() && e.kind != ButtonEvent::Double)
-    return;
-  if (!Gestures::legacyControlsOn() && Gestures::actionFor(e.kind) != ACTION_MENU)
-    return;
 
   if (s_cursor < 0 || s_cursor >= s_entryCount) {
     draw();
@@ -247,6 +249,7 @@ void LibraryScreen::onButton(const ButtonEvent &e) {
     nextScreen = &g_aboutScreen;
     return;
   case LIB_ENTRY_BOOK:
+  case LIB_ENTRY_CONTINUE:
     if (openBookByIndex(sel.ref)) {
       nextScreen = &g_readerScreen;
     } else {

@@ -41,10 +41,11 @@
       'set.icons': 'Status icons', 'set.sleepIcon': 'Show the sleep-timer icon', 'set.battery': 'Show battery indicators', 'set.menu': 'Library menu', 'set.menuHint': 'Order of the system entries under your books. Hidden entries stay reachable from Settings on the device.',
       'set.slotN': 'Position %1', 'set.hidden': '— hidden —', 'set.menuReset': 'Restore default order', 'set.reading': 'Reading', 'set.font': 'Font size', 'set.lineGap': 'Line spacing',
       'set.sleep': 'Sleep after', 'set.bionic': 'Bionic reading (bold word starts)', 'set.hgap': 'Half-height paragraph gaps', 'set.noScr': 'No screensaver (keep the page on sleep)',
-      'set.lockSleep': 'Lock when going to sleep', 'set.buttons': 'Button gestures', 'set.buttonsHint': 'Next, Home and Menu must stay assigned.', 'set.legacy': 'Legacy controls',
-      'set.timings': 'Click timings (ms)', 'set.default': 'default %1', 'set.wifi': 'Wi-Fi', 'set.ssid': 'Network name', 'set.pass': 'Password', 'set.passKeep': 'unchanged',
-      'set.wifiHint': 'Used by the Upload screen. Leave the name empty to forget the network.', 'set.display': 'Reading display', 'set.statusbar': 'Status bar', 'set.lockIcon': 'Show the lock icon',
-      'set.bmToggle': 'Bookmark button toggles (second press removes)', 'set.status': 'Device status', 'set.reset': 'Factory reset', 'set.resetText': 'Deletes all books, bookmarks, reading progress and settings, then restarts.',
+      'set.lockSleep': 'Lock when going to sleep', 'set.darkMode': 'Dark mode (invert e-ink display)', 'set.buttons': 'Button gestures', 'set.buttonsHint': 'Next, Home and Menu must stay assigned.',
+      'set.timings': 'Click timings (ms)', 'set.default': 'default %1', 'set.wifi': 'Add or update network', 'set.wifiSaved': 'Saved networks', 'set.wifiNone': 'No Wi-Fi networks saved yet (hotspot only).', 'set.wifiProtected': 'password set', 'set.wifiOpen': 'open', 'set.wifiNeedSsid': 'Enter a network name first.', 'set.ssid': 'Network name', 'set.pass': 'Password', 'set.passKeep': 'Leave empty for open / keep existing',
+      'set.wifiHint': 'Up to %1 networks. The device joins the strongest known Wi-Fi on Upload or Update, or starts its hotspot.', 'set.display': 'Reading display', 'set.statusbar': 'Status bar', 'set.lockIcon': 'Show the lock icon',
+      'set.bmToggle': 'Bookmark button toggles (second press removes)', 'set.status': 'Device status', 'backup.title': 'Backup & restore', 'backup.desc': 'Export settings, reading progress, and bookmarks as JSON. Saved Wi-Fi credentials are never included.', 'backup.download': 'Download backup', 'backup.restore': 'Restore from backup', 'backup.confirm': 'Restore settings and %1 book entries from this backup? Saved progress for those books will be overwritten.', 'backup.badFile': 'Not a valid Pala One backup file.', 'backup.restored': 'Restored %1 books (%2 in library) and %3 bookmarks.',
+      'set.reset': 'Factory reset', 'set.resetText': 'Deletes all books, bookmarks, reading progress and settings, then restarts.',
       'set.resetConfirm': 'I understand this cannot be undone', 'set.resetGo': 'Erase everything', 'set.resetDone': 'Reset complete. The device is restarting.',
       'g.short': 'Single click', 'g.double': 'Double click', 'g.triple': 'Triple click', 'g.quad': 'Quadruple click', 'g.long': 'Long press', 'g.extraLong': 'Very long press', 'g.clickHold': 'Click, then hold',
       'a.0': 'Nothing', 'a.1': 'Next', 'a.2': 'Previous', 'a.3': 'Menu / select', 'a.4': 'Lock', 'a.5': 'Home', 'a.6': 'Bookmark', 'a.7': 'Rotate screen',
@@ -89,10 +90,11 @@
       'set.icons': 'Statussymbole', 'set.sleepIcon': 'Symbol für den Schlaf-Timer zeigen', 'set.battery': 'Akkuanzeige zeigen', 'set.menu': 'Bibliotheksmenü', 'set.menuHint': 'Reihenfolge der Systemeinträge unter den Büchern. Ausgeblendete bleiben über die Einstellungen am Gerät erreichbar.',
       'set.slotN': 'Position %1', 'set.hidden': '— ausgeblendet —', 'set.menuReset': 'Standardreihenfolge', 'set.reading': 'Lesen', 'set.font': 'Schriftgröße', 'set.lineGap': 'Zeilenabstand',
       'set.sleep': 'Schlafen nach', 'set.bionic': 'Bionic Reading (Wortanfänge fett)', 'set.hgap': 'Halbe Absatzabstände', 'set.noScr': 'Kein Bildschirmschoner (Seite bleibt stehen)',
-      'set.lockSleep': 'Beim Einschlafen sperren', 'set.buttons': 'Tastengesten', 'set.buttonsHint': 'Weiter, Start und Menü müssen belegt bleiben.', 'set.legacy': 'Klassische Steuerung',
-      'set.timings': 'Klick-Zeiten (ms)', 'set.default': 'Standard %1', 'set.wifi': 'WLAN', 'set.ssid': 'Netzwerkname', 'set.pass': 'Passwort', 'set.passKeep': 'unverändert',
-      'set.wifiHint': 'Für den Upload-Bildschirm. Leerer Name vergisst das Netzwerk.', 'set.display': 'Leseanzeige', 'set.statusbar': 'Statusleiste', 'set.lockIcon': 'Schloss-Symbol zeigen',
-      'set.bmToggle': 'Lesezeichen-Taste schaltet um (zweiter Druck entfernt)', 'set.status': 'Gerätestatus', 'set.reset': 'Werkseinstellungen', 'set.resetText': 'Löscht alle Bücher, Lesezeichen, den Lesefortschritt und alle Einstellungen und startet neu.',
+      'set.lockSleep': 'Beim Einschlafen sperren', 'set.darkMode': 'Dunkelmodus (E-Ink invertieren)', 'set.buttons': 'Tastengesten', 'set.buttonsHint': 'Weiter, Start und Menü müssen belegt bleiben.',
+      'set.timings': 'Klick-Zeiten (ms)', 'set.default': 'Standard %1', 'set.wifi': 'Netzwerk hinzufügen oder aktualisieren', 'set.wifiSaved': 'Gespeicherte Netzwerke', 'set.wifiNone': 'Noch keine WLANs gespeichert (nur Hotspot).', 'set.wifiProtected': 'mit Passwort', 'set.wifiOpen': 'offen', 'set.wifiNeedSsid': 'Zuerst einen Netzwerknamen eingeben.', 'set.ssid': 'Netzwerkname', 'set.pass': 'Passwort', 'set.passKeep': 'Leer = offen / bestehendes behalten',
+      'set.wifiHint': 'Bis zu %1 Netzwerke. Das Gerät wählt automatisch das stärkste bekannte WLAN oder startet den Hotspot.', 'set.display': 'Leseanzeige', 'set.statusbar': 'Statusleiste', 'set.lockIcon': 'Schloss-Symbol zeigen',
+      'set.bmToggle': 'Lesezeichen-Taste schaltet um (zweiter Druck entfernt)', 'set.status': 'Gerätestatus', 'backup.title': 'Sicherung & Wiederherstellung', 'backup.desc': 'Einstellungen, Lesefortschritt und Lesezeichen als JSON exportieren. WLAN-Zugangsdaten werden nicht exportiert.', 'backup.download': 'Sicherung herunterladen', 'backup.restore': 'Aus Sicherung wiederherstellen', 'backup.confirm': 'Einstellungen und %1 Bucheinträge aus der Sicherung wiederherstellen? Gespeicherter Fortschritt dieser Bücher wird überschrieben.', 'backup.badFile': 'Keine gültige Pala-One-Sicherungsdatei.', 'backup.restored': '%1 Bücher (%2 in Bibliothek) und %3 Lesezeichen wiederhergestellt.',
+      'set.reset': 'Werkseinstellungen', 'set.resetText': 'Löscht alle Bücher, Lesezeichen, den Lesefortschritt und alle Einstellungen und startet neu.',
       'set.resetConfirm': 'Mir ist klar, dass das nicht rückgängig zu machen ist', 'set.resetGo': 'Alles löschen', 'set.resetDone': 'Zurückgesetzt. Das Gerät startet neu.',
       'g.short': 'Einfachklick', 'g.double': 'Doppelklick', 'g.triple': 'Dreifachklick', 'g.quad': 'Vierfachklick', 'g.long': 'Langer Druck', 'g.extraLong': 'Sehr langer Druck', 'g.clickHold': 'Klick, dann halten',
       'a.0': 'Nichts', 'a.1': 'Weiter', 'a.2': 'Zurück', 'a.3': 'Menü / Auswahl', 'a.4': 'Sperren', 'a.5': 'Start', 'a.6': 'Lesezeichen', 'a.7': 'Bildschirm drehen',
@@ -1142,13 +1144,13 @@
     if (sleepOpts.indexOf(s.sleepTimeout) < 0) sleepOpts.push(s.sleepTimeout);
     var sleep = select(sleepOpts.map(function (v) { return [v, v < 60 ? v + ' s' : Math.round(v / 60) + ' min']; }), s.sleepTimeout);
     var bionic = check(t('set.bionic'), s.bionic), hgap = check(t('set.hgap'), s.halfParagraphGaps), noScr = check(t('set.noScr'), s.noScreensaver), lockSleep = check(t('set.lockSleep'), s.lockOnSleep);
-    var statusbar = select([0, 1, 2].map(function (v) { return [v, t('sb.' + v)]; }), s.statusbar), lockIcon = check(t('set.lockIcon'), s.lockIcon), bmToggle = check(t('set.bmToggle'), s.bookmarkToggle);
+    var statusbar = select([0, 1, 2].map(function (v) { return [v, t('sb.' + v)]; }), s.statusbar), lockIcon = check(t('set.lockIcon'), s.lockIcon), bmToggle = check(t('set.bmToggle'), s.bookmarkToggle), darkMode = check(t('set.darkMode'), s.darkMode);
     var readingPane = [
       setBlock(t('set.reading'), h('div', { className: 'grid' }, field(t('set.font'), font), field(t('set.lineGap'), gap), field(t('set.sleep'), sleep)),
         bionic, hgap, noScr, lockSleep,
         saveRow(function () { return { fontSize: +font.value, lineGap: +gap.value, sleepTimeout: +sleep.value, bionic: bionic.input.checked, halfParagraphGaps: hgap.input.checked, noScreensaver: noScr.input.checked, lockOnSleep: lockSleep.input.checked }; })),
-      setBlock(t('set.display'), field(t('set.statusbar'), statusbar), lockIcon, bmToggle,
-        saveRow(function () { return { statusbar: +statusbar.value, lockIcon: lockIcon.input.checked, bookmarkToggle: bmToggle.input.checked }; }))
+      setBlock(t('set.display'), field(t('set.statusbar'), statusbar), darkMode, lockIcon, bmToggle,
+        saveRow(function () { return { statusbar: +statusbar.value, darkMode: darkMode.input.checked, lockIcon: lockIcon.input.checked, bookmarkToggle: bmToggle.input.checked }; }))
     ];
 
     var language = select(st.languages.map(function (l) { return [l.code, l.name]; }), s.language);
@@ -1173,27 +1175,86 @@
     ];
 
     var actions = [0, 1, 2, 3, 4, 5, 6, 7].map(function (v) { return [v, t('a.' + v)]; });
-    var gestures = GESTURES.map(function (g) { return select(actions, s.buttons[g]); }), legacy = check(t('set.legacy'), s.legacyControls);
+    var gestures = GESTURES.map(function (g) { return select(actions, s.buttons[g]); });
     var timings = TIMINGS.map(function (k) { var v = s.timings[k]; return h('input', { type: 'number', min: v.min, max: v.max, value: v.value }); });
     var controlsPane = [
       setBlock(t('set.buttons'), h('p', { className: 'hint', text: t('set.buttonsHint') }),
-        h('div', { className: 'grid' }, gestures.map(function (sel, i) { return field(t('g.' + GESTURES[i]), sel); })), legacy,
-        saveRow(function () { var b = {}; GESTURES.forEach(function (g, i) { b[g] = +gestures[i].value; }); return { buttons: b, legacyControls: legacy.input.checked }; })),
+        h('div', { className: 'grid' }, gestures.map(function (sel, i) { return field(t('g.' + GESTURES[i]), sel); })),
+        saveRow(function () { var b = {}; GESTURES.forEach(function (g, i) { b[g] = +gestures[i].value; }); return { buttons: b }; })),
       setBlock(t('set.timings'), h('div', { className: 'grid' }, timings.map(function (input, i) {
         var v = s.timings[TIMINGS[i]];
         return field(t('t.' + TIMINGS[i]), input, t('set.default', v.default) + ' · ' + v.min + '–' + v.max);
       })), saveRow(function () { var o = {}; TIMINGS.forEach(function (k, i) { o[k] = timings[i].value === '' ? null : +timings[i].value; }); return { timings: o }; }))
     ];
 
-    var ssid = h('input', { type: 'text', maxLength: 32, value: s.wifi.ssid }), pass = h('input', { type: 'password', maxLength: 64, placeholder: s.wifi.hasPassword ? t('set.passKeep') : '', autocomplete: 'new-password' });
-    var wifiPane = [
-      setBlock(t('set.wifi'), h('div', { className: 'grid' }, field(t('set.ssid'), ssid), field(t('set.pass'), pass)), h('p', { className: 'hint', text: t('set.wifiHint') }),
-        saveRow(function () { return { wifi: { ssid: ssid.value, password: pass.value } }; }, function (ns) {
-          ssid.value = ns.wifi.ssid; pass.value = ''; pass.placeholder = ns.wifi.hasPassword ? t('set.passKeep') : '';
+    var wifiMax = s.wifiMaxNetworks || 4;
+    var wifiNets = Array.isArray(s.wifiNetworks) ? s.wifiNetworks : (s.wifi && s.wifi.ssid ? [s.wifi] : []);
+    var wifiListNode = wifiNets.length
+      ? h('ul', { className: 'list' }, wifiNets.map(function (nw) {
+          var rm = h('button', { type: 'button', className: 'danger small', text: t('delete'), on: { click: function () {
+            rm.disabled = true;
+            act(api('/api/settings', { wifi: { remove: nw.ssid } }), t('saved')).then(function (ns) {
+              S.settings = ns; markDirty('settings'); route();
+            }, function () { rm.disabled = false; });
+          } } });
+          return h('li', { className: 'row' },
+            h('span', { className: 'grow' }, h('b', { text: nw.ssid }), ' ',
+              h('span', { className: 'badge', text: t(nw.hasPassword ? 'set.wifiProtected' : 'set.wifiOpen') })),
+            rm);
         }))
+      : h('p', { className: 'muted', text: t('set.wifiNone') });
+    var ssid = h('input', { type: 'text', maxLength: 32, value: '' }), pass = h('input', { type: 'password', maxLength: 64, placeholder: t('set.passKeep'), autocomplete: 'new-password' });
+    var wifiSave = h('button', { type: 'button', text: t('save'), on: { click: function () {
+      var name = ssid.value.trim();
+      if (!name) { toast(t('set.wifiNeedSsid'), true); return; }
+      wifiSave.disabled = true;
+      act(api('/api/settings', { wifi: { add: { ssid: name, password: pass.value } } }), t('saved')).then(function (ns) {
+        S.settings = ns; markDirty('settings'); route();
+      }, function () {}).then(function () { wifiSave.disabled = false; });
+    } } });
+    var wifiPane = [
+      setBlock(t('set.wifiSaved') + ' (' + wifiNets.length + ' / ' + wifiMax + ')', wifiListNode),
+      setBlock(t('set.wifi'), h('div', { className: 'grid' }, field(t('set.ssid'), ssid), field(t('set.pass'), pass)),
+        h('p', { className: 'hint', text: t('set.wifiHint', wifiMax) }),
+        h('div', { className: 'row end', style: 'margin-top:10px' }, wifiSave))
     ];
 
     var net = st.network.mode === 'sta' ? t('st.sta', st.network.ssid || '') : st.network.mode === 'ap' ? t('st.ap') : t('st.off');
+    var backupDate = new Date().toISOString().slice(0, 10);
+    var dlBackup = h('a', { className: 'btn', href: '/api/backup', download: 'pala-one-backup-' + backupDate + '.json', text: t('backup.download') });
+    var restoreInput = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
+    var restoreBtn = h('button', { type: 'button', className: 'ghost', text: t('backup.restore'), on: { click: function () { restoreInput.click(); } } });
+    restoreInput.addEventListener('change', function () {
+      var f = restoreInput.files && restoreInput.files[0];
+      restoreInput.value = '';
+      if (!f) return;
+      var readText = typeof f.text === 'function'
+        ? f.text()
+        : f.arrayBuffer().then(function (buf) { return new TextDecoder().decode(buf); });
+      readText.then(function (raw) {
+        var parsed;
+        try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+        if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== 1) {
+          toast(t('backup.badFile'), true);
+          return;
+        }
+        var bookCount = Array.isArray(parsed.books) ? parsed.books.length : 0;
+        if (!confirm(t('backup.confirm', bookCount))) return;
+        restoreBtn.disabled = true;
+        act(api('/api/restore', parsed)).then(function (res) {
+          S.settings = null;
+          invalidateLibraryData();
+          return refresh().then(function () {
+            if (!store.get('lang', null)) setLang(S.status.language);
+            translateChrome();
+            markDirty();
+            toast(t('backup.restored', res.restoredBooks || 0, res.matchedBooks || 0, res.restoredBookmarks || 0));
+            route();
+          });
+        }, function () {}).then(function () { restoreBtn.disabled = false; });
+      }, function () { toast(t('backup.badFile'), true); });
+    });
+
     var sure = check(t('set.resetConfirm'), false), wipe = h('button', { type: 'button', className: 'danger', disabled: true, text: t('set.resetGo') });
     sure.input.addEventListener('change', function () { wipe.disabled = !sure.input.checked; });
     wipe.addEventListener('click', function () {
@@ -1207,6 +1268,8 @@
          [t('st.uptime'), Math.round(st.uptimeMs / 60000) + ' min'], [t('st.heap'), humanBytes(st.freeHeap)]].map(function (r) {
           return h('div', null, h('b', { text: r[1] }), h('span', { text: r[0] }));
         }))),
+      setBlock(t('backup.title'), h('p', { className: 'hint', text: t('backup.desc') }), restoreInput,
+        h('div', { className: 'row', style: 'margin-top:8px' }, dlBackup, restoreBtn)),
       setBlock(t('set.reset'), h('p', { text: t('set.resetText') }), sure, h('div', { className: 'row end' }, wipe))
     ];
 

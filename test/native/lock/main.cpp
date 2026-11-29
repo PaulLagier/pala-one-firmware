@@ -7,10 +7,9 @@ namespace {
 const ButtonEvent::Kind kinds[] = {
     ButtonEvent::None, ButtonEvent::Short, ButtonEvent::Double,   ButtonEvent::Triple,
     ButtonEvent::Quad, ButtonEvent::Long,  ButtonEvent::VeryLong, ButtonEvent::ClickHold};
-void reset(bool legacy) {
+void reset() {
   prefs.values.clear();
   Gestures::loadSettings();
-  Gestures::setLegacyControls(legacy);
   Gestures::setActionShort(ACTION_NONE);
   Gestures::setActionDouble(ACTION_NONE);
   Gestures::setActionTriple(ACTION_NONE);
@@ -25,7 +24,7 @@ TEST_CASE("Custom lock accepts exactly the configured gesture after saved settin
   for (auto target :
        {ButtonEvent::Short, ButtonEvent::Double, ButtonEvent::Triple, ButtonEvent::Quad,
         ButtonEvent::Long, ButtonEvent::VeryLong, ButtonEvent::ClickHold}) {
-    reset(false);
+    reset();
     switch (target) {
     case ButtonEvent::Short:
       Gestures::setActionShort(ACTION_LOCK);
@@ -61,25 +60,23 @@ TEST_CASE("Custom lock accepts exactly the configured gesture after saved settin
   }
 }
 TEST_CASE("Multiple assigned lock gestures all unlock and unrelated gestures do not") {
-  reset(false);
+  reset();
   Gestures::setActionLong(ACTION_LOCK);
   Gestures::setActionClickHold(ACTION_LOCK);
   CHECK(Lock::isUnlockGesture(ButtonEvent{ButtonEvent::Long}));
   CHECK(Lock::isUnlockGesture(ButtonEvent{ButtonEvent::ClickHold}));
   CHECK(!Lock::isUnlockGesture(ButtonEvent{ButtonEvent::VeryLong}));
 }
-TEST_CASE("Legacy controls and unassigned automatic locks retain safe hold fallback") {
-  for (bool legacy : {true, false}) {
-    reset(legacy);
-    for (auto kind : kinds)
-      CHECK(Lock::isUnlockGesture(ButtonEvent{kind}) ==
-            (kind == ButtonEvent::Long || kind == ButtonEvent::VeryLong ||
-             kind == ButtonEvent::ClickHold));
-  }
+TEST_CASE("Unassigned automatic locks retain safe hold fallback") {
+  reset();
+  for (auto kind : kinds)
+    CHECK(Lock::isUnlockGesture(ButtonEvent{kind}) ==
+          (kind == ButtonEvent::Long || kind == ButtonEvent::VeryLong ||
+           kind == ButtonEvent::ClickHold));
 }
 
 TEST_CASE("Optional quadruple binding defaults to none and persists public action IDs") {
-  reset(false);
+  reset();
   CHECK_EQ(Gestures::actionQuad(), ACTION_NONE);
   for (int action = ACTION_NONE; action <= ACTION_ROTATE; ++action) {
     Gestures::setActionQuad(ButtonAction(action));
@@ -91,7 +88,7 @@ TEST_CASE("Optional quadruple binding defaults to none and persists public actio
   CHECK_EQ(Gestures::actionQuad(), ACTION_NONE);
 }
 TEST_CASE("Hiding the sleep badge does not unlock or change saved lock bindings") {
-  reset(false);
+  reset();
   CHECK(Lock::iconEnabled());
   Gestures::setActionQuad(ACTION_LOCK);
   Lock::engage();
@@ -103,17 +100,13 @@ TEST_CASE("Hiding the sleep badge does not unlock or change saved lock bindings"
   CHECK(!Lock::isUnlockGesture(ButtonEvent{ButtonEvent::Long}));
 }
 
-TEST_CASE("Legacy mode suppresses every optional Quad action without losing the saved binding") {
-  reset(false);
+TEST_CASE("isAction matches active gesture actions and ignores NONE") {
+  reset();
+  Gestures::setActionShort(ACTION_NEXT);
   Gestures::setActionLong(ACTION_BOOKMARK);
-  for (int action = ACTION_NONE; action <= ACTION_ROTATE; ++action) {
-    Gestures::setActionQuad(ButtonAction(action));
-    Gestures::setLegacyControls(true);
-    Gestures::loadSettings();
-    CHECK_EQ(int(Gestures::actionQuad()), action);
-    CHECK_EQ(Gestures::actionFor(ButtonEvent::Quad), ACTION_NONE);
-    CHECK_EQ(Gestures::actionFor(ButtonEvent::Long), ACTION_BOOKMARK);
-    Gestures::setLegacyControls(false);
-    CHECK_EQ(int(Gestures::actionFor(ButtonEvent::Quad)), action);
-  }
+  CHECK(Gestures::isAction(ButtonEvent{ButtonEvent::Short}, ACTION_NEXT));
+  CHECK(!Gestures::isAction(ButtonEvent{ButtonEvent::Double}, ACTION_NEXT));
+  CHECK(Gestures::isAction(ButtonEvent{ButtonEvent::Long}, ACTION_BOOKMARK));
+  CHECK(!Gestures::isAction(ButtonEvent{ButtonEvent::None}, ACTION_NONE));
+  CHECK(!Gestures::isAction(ButtonEvent{ButtonEvent::Double}, ACTION_NONE));
 }

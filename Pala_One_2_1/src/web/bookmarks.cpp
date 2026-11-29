@@ -9,6 +9,7 @@
 #include "src/hal/packed_file_stream.h"
 #include "src/storage/library.h"
 #include "src/ui/text.h" // resolveBookmarkOffset, extractPageText, pageOffsetForPage
+#include "src/web/activity.h"
 #include "src/web/library_ops.h"
 
 // One book page rendered as plain text — used by the bookmark export
@@ -32,6 +33,7 @@ static String readPageTextForWeb(const String &path, int page, uint32_t storedOf
 }
 
 static void handleExportBookmarksWeb() {
+  markWebActivity();
   if (!server.hasArg("book")) {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_BOOK);
     return;

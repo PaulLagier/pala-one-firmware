@@ -10,9 +10,12 @@
 #include "src/state.h"
 #include "src/storage/wifi_creds.h"
 #include "src/ui/font.h"
-#include "src/ui/screens/library_screen.h"
-#include "src/ui/widgets.h"
+#include "src/ui/lock.h"
 #include "src/ui/reader_actions.h"
+#include "src/ui/screen_settings.h"
+#include "src/ui/screens/library_screen.h"
+#include "src/ui/sleep.h"
+#include "src/ui/widgets.h"
 
 static constexpr uint32_t    kStaTimeoutMs  = 15000;
 static constexpr const char* kKeyOtaChannel = "cfg_ota_channel";
@@ -153,6 +156,12 @@ void UpdateScreen::draw() {
     display.update();
     return;
   }
+  if (phase_ == Phase::PartitionTooSmall) {
+    u8g2.setCursor(MARGIN_X, y);
+    u8g2.print(D_UPDATE_PARTITION_TOO_SMALL);
+    display.update();
+    return;
+  }
   if (phase_ == Phase::RebootPrompt) {
     Font::useBold();
     u8g2.setCursor(MARGIN_X, y);
@@ -252,14 +261,31 @@ void UpdateScreen::onButton(const ButtonEvent& e) {
 
   // Reboot prompt.
   if (phase_ == Phase::RebootPrompt) {
-    if (Gestures::resolveLegacyAction(e, ButtonEvent::Double, ACTION_MENU)) {
+    if (Gestures::isAction(e, ACTION_MENU)) {
       esp_restart();
     }
     return;
   }
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Triple, ACTION_HOME)) {
+  if (phase_ == Phase::Downloading) return;
+
+  if (Gestures::isAction(e, ACTION_HOME)) {
     exitToLibrary();
+    return;
+  }
+  if (Gestures::isAction(e, ACTION_LOCK)) {
+    if (wifiStarted_) {
+      wifiEnd();
+      WifiProvisioning::notifyUploadSession(false);
+      wifiStarted_ = false;
+    }
+    Lock::engage();
+    Sleep::enter();
+    return;
+  }
+  if (Gestures::isAction(e, ACTION_ROTATE)) {
+    ScreenSettings::toggleScreenRotation();
+    draw();
     return;
   }
 
@@ -271,29 +297,24 @@ void UpdateScreen::onButton(const ButtonEvent& e) {
                       phase_ == Phase::DownloadFailed;
   if (!fullUi) return;
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Short, ACTION_NEXT))
-  {
-    bool hasInstall = (phase_ == Phase::UpdateAvailable ||
-                       phase_ == Phase::DownloadFailed);
-    focusItem_ = (focusItem_ + 1) % (hasInstall ? 4 : 3);
+  const ButtonAction act = Gestures::actionFor(e.kind);
+  const bool hasInstall = (phase_ == Phase::UpdateAvailable ||
+                           phase_ == Phase::DownloadFailed);
+  const int itemCount = hasInstall ? 4 : 3;
+
+  if (act == ACTION_NEXT) {
+    focusItem_ = (focusItem_ + 1) % itemCount;
     draw();
     return;
   }
 
-  if (Gestures::isNonLegacyAction(e, ACTION_PREV))
-  {
-    bool hasInstall = (phase_ == Phase::UpdateAvailable ||
-                       phase_ == Phase::DownloadFailed);
-    focusItem_--;
-    if (focusItem_ < 0) {
-      focusItem_ = hasInstall ? 3 : 2;
-    }
+  if (act == ACTION_PREV) {
+    focusItem_ = (focusItem_ <= 0) ? (itemCount - 1) : (focusItem_ - 1);
     draw();
     return;
   }
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Double, ACTION_MENU))
-  {
+  if (act == ACTION_MENU) {
     if (focusItem_ == 0) {
       stableChan_ = true;
       saveChannel();
@@ -335,14 +356,16 @@ void UpdateScreen::onButton(const ButtonEvent& e) {
                                           onDownloadProgress);
       clearButtonQueue();
       if (r.success) {
-        // Flash complete — tear down WiFi and drop CPU to 80 MHz before
-        // showing the reboot prompt. Sleep is now allowed again.
+        // Flash complete — tear down WiFi before showing the reboot prompt.
+        // Sleep is now allowed again.
         if (wifiStarted_) {
           wifiEnd();
           WifiProvisioning::notifyUploadSession(false);
           wifiStarted_ = false;
         }
         phase_ = Phase::RebootPrompt;
+      } else if (r.partitionTooSmall) {
+        phase_ = Phase::PartitionTooSmall;
       } else {
         phase_ = Phase::DownloadFailed;
       }

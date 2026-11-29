@@ -13,7 +13,11 @@ public:
 
   // The Wi-Fi session (AP or STA) can't keep running while the device
   // deep-sleeps.
+  // Block sleep while the Wi-Fi session is active.
   bool allowSleep() const override { return false; }
+
+  // Resets the auto-exit inactivity timer while the HTTP server is live.
+  void touchActivity();
 
 private:
   // Two phases:
@@ -35,5 +39,8 @@ private:
 };
 
 extern UploadScreen g_uploadScreen;
+
+// Called by HTTP handlers to postpone auto-exit while the browser is active.
+void notifyWebActivity();
 
 #endif // PALA_UI_SCREENS_UPLOAD_SCREEN_H

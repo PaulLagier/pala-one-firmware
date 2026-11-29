@@ -104,6 +104,7 @@ bool inhibited() {
 // Render the screensaver onto the e-ink before powering down. Falls back to
 // the built-in icon if no user-uploaded screensavers are available.
 static void drawSleepScreen() {
+  ScopedNormalPolarity normalPolarity;
   display.fastmodeOff();
   beginPageCanvas();
 

@@ -6,14 +6,17 @@
 #include "src/storage/book_metadata.h"
 #include "src/storage/library.h" // g_library
 #include "src/ui/font.h"
+#include "src/ui/lock.h"
 #include "src/ui/reader.h"
+#include "src/ui/reader_actions.h"
+#include "src/ui/screen_settings.h"
 #include "src/ui/screens/bookmarks/book_select_screen.h"
 #include "src/ui/screens/bookmarks/preview_screen.h"
 #include "src/ui/screens/bookmarks/session.h"
 #include "src/ui/screens/library_screen.h"
+#include "src/ui/sleep.h"
 #include "src/ui/text.h"
 #include "src/ui/widgets.h"
-#include "src/ui/reader_actions.h"
 
 void BookmarkListScreen::onEnter() { draw(); }
 
@@ -69,7 +72,8 @@ void BookmarkListScreen::onButton(const ButtonEvent &e) {
   if (g_bookmarkSession.selectedIndex >= (int)g_bookmarkSession.count)
     g_bookmarkSession.selectedIndex = max(0, (int)g_bookmarkSession.count - 1);
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Short, ACTION_NEXT)) {
+  switch (Gestures::actionFor(e.kind)) {
+  case ACTION_NEXT:
     if (g_bookmarkSession.count > 0) {
       g_bookmarkSession.selectedIndex++;
       if (g_bookmarkSession.selectedIndex >= (int)g_bookmarkSession.count)
@@ -77,9 +81,7 @@ void BookmarkListScreen::onButton(const ButtonEvent &e) {
     }
     draw();
     return;
-  }
-
-  if (Gestures::isNonLegacyAction(e, ACTION_PREV)) {
+  case ACTION_PREV:
     if (g_bookmarkSession.count > 0) {
       g_bookmarkSession.selectedIndex--;
       if (g_bookmarkSession.selectedIndex < 0)
@@ -87,9 +89,7 @@ void BookmarkListScreen::onButton(const ButtonEvent &e) {
     }
     draw();
     return;
-  }
-
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Double, ACTION_MENU)) {
+  case ACTION_MENU:
     if (g_bookmarkSession.count == 0)
       return;
 
@@ -114,26 +114,18 @@ void BookmarkListScreen::onButton(const ButtonEvent &e) {
       nextScreen = &g_libraryScreen;
     }
     return;
-  }
-
-  // Retain legacy behaviour if legacy controls are on
-  if (Gestures::legacyControlsOn()) {
-    if (e.kind == ButtonEvent::Triple) {
-      nextScreen = &g_libraryScreen;
-      return;
-    }
-
-    if (e.kind == ButtonEvent::Long) {
-      nextScreen = &g_bmBookSelectScreen;
-      return;
-    }
-  } else {
-    // In this case the behaviour of ACTION_HOME is slightly different (go back to the previous
-    // menu) instead of the standard "go to main menu" to retain the legacy behaviour of
-    // "ButtonEvent::Long"
-    if (Gestures::isNonLegacyAction(e, ACTION_HOME)) {
-      nextScreen = &g_bmBookSelectScreen;
-      return;
-    }
+  case ACTION_HOME:
+    nextScreen = &g_bmBookSelectScreen;
+    return;
+  case ACTION_LOCK:
+    Lock::engage();
+    Sleep::enter();
+    return;
+  case ACTION_ROTATE:
+    ScreenSettings::toggleScreenRotation();
+    draw();
+    return;
+  default:
+    return;
   }
 }

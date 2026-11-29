@@ -19,7 +19,9 @@ public:
 
   void drawPixel(int16_t x, int16_t y, uint16_t color) override {
     if (x < 0 || y < 0 || x >= SCREEN_W || y >= SCREEN_H) return;
-    uint16_t c = color ? BLACK : WHITE;
+    bool ink = (color != 0);
+    if (!rawColor_ && ScreenSettings::darkModeEnabled()) ink = !ink;
+    uint16_t c = ink ? BLACK : WHITE;
     int16_t xx = (SCREEN_W - 1) - x;
     int16_t yy = (SCREEN_H - 1) - y;
     if (!ScreenSettings::isScreenFlipped())
@@ -31,12 +33,29 @@ public:
     }
   }
 
+  void setRawColor(bool raw) { rawColor_ = raw; }
+  bool isRawColor() const { return rawColor_; }
+
 private:
   EInkDisplay& disp;
+  bool rawColor_ = false;
 };
 
 extern HeltecGFXAdapter gfx;
 extern U8G2_FOR_ADAFRUIT_GFX u8g2;
+
+// RAII guard suspending dark-mode polarity inversion for artwork (screensavers,
+// QR codes) that must render with physical black/white pixels.
+class ScopedNormalPolarity {
+public:
+  ScopedNormalPolarity() : prev_(gfx.isRawColor()) { gfx.setRawColor(true); }
+  ~ScopedNormalPolarity() { gfx.setRawColor(prev_); }
+  ScopedNormalPolarity(const ScopedNormalPolarity&) = delete;
+  ScopedNormalPolarity& operator=(const ScopedNormalPolarity&) = delete;
+
+private:
+  bool prev_;
+};
 
 // ============================================================================
 //  Drawing primitives

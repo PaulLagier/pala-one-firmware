@@ -11,10 +11,10 @@
 //  power cycles via NVS, so a locked device that fully powers down still
 //  comes back locked.
 //
-//  Custom controls unlock only with a gesture bound to ACTION_LOCK. Legacy
-//  controls, or automatic locking with no assigned lock gesture, retain the
-//  Long / VeryLong / ClickHold fallback. Wake input is captured early enough
-//  to reconstruct click-then-hold gestures.
+//  Unlocking uses any gesture bound to ACTION_LOCK, or retains the
+//  Long / VeryLong / ClickHold hold fallback if no gesture is assigned to
+//  ACTION_LOCK (for example with automatic lock on sleep). Wake input is
+//  captured early enough to reconstruct click-then-hold gestures.
 // ============================================================================
 namespace Lock {
 

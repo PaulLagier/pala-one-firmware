@@ -5,9 +5,12 @@
 #include "src/pure/streak_log.h"      // ReadingStreakFile field semantics
 #include "src/storage/statistics.h"
 #include "src/ui/font.h"
-#include "src/ui/screens/library_screen.h"
-#include "src/ui/widgets.h"
+#include "src/ui/lock.h"
 #include "src/ui/reader_actions.h"
+#include "src/ui/screen_settings.h"
+#include "src/ui/screens/library_screen.h"
+#include "src/ui/sleep.h"
+#include "src/ui/widgets.h"
 
 void StatisticsScreen::onEnter() {
   draw();
@@ -77,12 +80,19 @@ void StatisticsScreen::draw() {
 }
 
 void StatisticsScreen::onButton(const ButtonEvent& e) {
-  if (Gestures::legacyControlsOn()){
-    if (e.any()) nextScreen = &g_libraryScreen;
+  if (!e.any()) return;
+
+  if (Gestures::isAction(e, ACTION_LOCK)) {
+    Lock::engage();
+    Sleep::enter();
+    return;
   }
-  else {
-    if (Gestures::isNonLegacyAction(e, ACTION_HOME)) {
-      nextScreen = &g_libraryScreen;
-    }
+  if (Gestures::isAction(e, ACTION_ROTATE)) {
+    ScreenSettings::toggleScreenRotation();
+    draw();
+    return;
+  }
+  if (Gestures::isAction(e, ACTION_HOME)) {
+    nextScreen = &g_libraryScreen;
   }
 }

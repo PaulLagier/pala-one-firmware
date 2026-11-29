@@ -56,6 +56,7 @@ void resetBookUpload() {
 // ============================================================================
 
 static void handleUploadDone() {
+  markWebActivity();
   if (!s_book.ok) {
     server.send(s_book.errorStatus, "text/plain; charset=utf-8",
                 s_book.error.length()
@@ -82,6 +83,7 @@ static void handleUploadDone() {
 }
 
 static void handleUploadBookStream() {
+  markWebActivity();
   HTTPUpload& up = server.upload();
 
   if (up.status == UPLOAD_FILE_START) {

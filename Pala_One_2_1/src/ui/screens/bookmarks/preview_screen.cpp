@@ -1,10 +1,14 @@
 #include "src/ui/screens/bookmarks/preview_screen.h"
 
+#include "src/config.h"
+#include "src/ui/lock.h"
 #include "src/ui/reader.h"
+#include "src/ui/reader_actions.h"
+#include "src/ui/screen_settings.h"
 #include "src/ui/screens/bookmarks/bookmark_list_screen.h"
 #include "src/ui/screens/reader_screen.h"
+#include "src/ui/sleep.h"
 #include "src/ui/text.h"
-#include "src/ui/reader_actions.h"
 
 void BookmarkPreviewScreen::onEnter() {
 
@@ -17,31 +21,39 @@ void BookmarkPreviewScreen::draw() {
 }
 
 void BookmarkPreviewScreen::onButton(const ButtonEvent &e) {
+  if (!e.any())
+    return;
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Triple, ACTION_HOME)) {
+  switch (Gestures::actionFor(e.kind)) {
+  case ACTION_HOME:
     // Cancel — full clear so we don't leave a half-open state for the next
     // screen. The bookmark list screen opens its own file handle for labels.
     cancel();
     return;
-  }
-
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Long, ACTION_MENU)) {
+  case ACTION_MENU:
     // Commit — keep the book open, hand off to reader. Force-save progress
     // at the bookmark's page so a sleep-before-render still resumes here.
     persistReaderState();
     nextScreen = &g_readerScreen;
     return;
-  }
-
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Double, ACTION_PREV)) {
+  case ACTION_PREV:
     if (retreatPage())
       renderCurrentPage();
     return;
-  }
-
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Short, ACTION_NEXT)) {
+  case ACTION_NEXT:
     if (advancePage())
       renderCurrentPage();
+    return;
+  case ACTION_LOCK:
+    Lock::engage();
+    Sleep::enter();
+    return;
+  case ACTION_ROTATE:
+    ScreenSettings::toggleScreenRotation();
+    g_bookview.cursor.pageTurnsSinceFull = FULL_REFRESH_EVERY_N_PAGES;
+    renderCurrentPage();
+    return;
+  default:
     return;
   }
 }

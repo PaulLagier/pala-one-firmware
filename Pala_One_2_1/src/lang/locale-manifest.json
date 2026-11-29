@@ -7,25 +7,25 @@
     "de",
     "en"
   ],
-  "keyCount": 445,
+  "keyCount": 169,
   "complete": true,
   "keysPerPool": 32,
-  "poolsPerCatalog": 15,
+  "poolsPerCatalog": 6,
   "interfacePoolCount": 4,
-  "interfaceKeyCount": 116,
-  "largestAllocation": 1631,
+  "interfaceKeyCount": 120,
+  "largestAllocation": 873,
   "catalogs": {
     "de": {
-      "defaultPoolBytes": 13392,
-      "rawStringsBytes": 12650,
-      "compressedBytes": 7001,
-      "preloadedInterfaceBytes": 2320
+      "defaultPoolBytes": 3847,
+      "rawStringsBytes": 3650,
+      "compressedBytes": 2077,
+      "preloadedInterfaceBytes": 2398
     },
     "en": {
-      "defaultPoolBytes": 11617,
-      "rawStringsBytes": 10808,
-      "compressedBytes": 6183,
-      "preloadedInterfaceBytes": 1975
+      "defaultPoolBytes": 3140,
+      "rawStringsBytes": 2857,
+      "compressedBytes": 1731,
+      "preloadedInterfaceBytes": 2053
     }
   }
 }

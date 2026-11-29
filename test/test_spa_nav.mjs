@@ -278,6 +278,7 @@ const SETTINGS = {
   headerTitle: '',
   headerTitleDefault: 'Pala One',
   flipScreen: false,
+  darkMode: false,
   sleepIcon: true,
   batteryIndicators: true,
   libraryMenu: [2, 5, 6, 8, 7, 9],
@@ -289,7 +290,6 @@ const SETTINGS = {
   noScreensaver: false,
   lockOnSleep: false,
   buttons: {short: 1, double: 2, triple: 3, quad: 0, long: 5, extraLong: 4, clickHold: 6},
-  legacyControls: false,
   timings: {
     gap: {value: 200, default: 200, min: 50, max: 600},
     sequence: {value: 400, default: 400, min: 150, max: 1000},
@@ -298,6 +298,8 @@ const SETTINGS = {
     debounce: {value: 25, default: 25, min: 5, max: 100},
   },
   wifi: {ssid: 'HomeWiFi', hasPassword: true},
+  wifiMaxNetworks: 4,
+  wifiNetworks: [{ssid: 'HomeWiFi', hasPassword: true}],
   statusbar: 0,
   lockIcon: true,
   bookmarkToggle: true,
@@ -326,7 +328,24 @@ H.g.fetch = async (url, init = {}) => {
   if (url === '/api/settings' && method === 'GET') return jsonResp(SETTINGS);
   if (url === '/api/settings' && method === 'POST') {
     const body = JSON.parse(init.body);
-    return jsonResp({...SETTINGS, ...body});
+    let wifiNetworks = SETTINGS.wifiNetworks.slice();
+    if (body.wifi && body.wifi.add && body.wifi.add.ssid) {
+      wifiNetworks = [{ssid: body.wifi.add.ssid, hasPassword: !!body.wifi.add.password},
+        ...wifiNetworks.filter(n => n.ssid !== body.wifi.add.ssid)].slice(0, 4);
+    } else if (body.wifi && body.wifi.remove) {
+      wifiNetworks = wifiNetworks.filter(n => n.ssid !== body.wifi.remove);
+    }
+    return jsonResp({...SETTINGS, ...body, wifiNetworks});
+  }
+  if (url === '/api/restore' && method === 'POST') {
+    const body = JSON.parse(init.body);
+    return jsonResp({
+      ok: true,
+      restoredSettings: !!body.settings,
+      restoredBooks: Array.isArray(body.books) ? body.books.length : 0,
+      matchedBooks: 1,
+      restoredBookmarks: 2,
+    });
   }
   if (url === '/api/bookmarks') return jsonResp(BOOKMARKS);
   if (url === '/api/bookmarks/delete' && method === 'POST') {
@@ -497,5 +516,45 @@ const allChip = collectBy(libPanel, el => el.className === 'chip' && el.textCont
 allChip.click();
 await settle();
 assert.equal(collectBy(libPanel, el => el.className === 'book-row').length, 3);
+
+// 11. Settings exposes darkMode without legacyControls, manages multiple Wi-Fi networks, and restores backups.
+H.navigate('settings'); await settle();
+assert.equal(collectBy(settingsPanel, el => el.textContent === 'Legacy controls').length, 0);
+const darkModeBoxes = collectBy(settingsPanel, el => el.tagName === 'LABEL' && el.textContent.includes('Dark mode'));
+assert.equal(darkModeBoxes.length, 1);
+
+const wifiCatBtn = collectBy(settingsPanel, el => el.tagName === 'BUTTON' && el.textContent === 'Wi-Fi')[0];
+wifiCatBtn.click();
+await settle();
+const wifiPane = collectBy(settingsPanel, el => el.getAttribute('data-set-pane') === 'wifi')[0];
+assert(wifiPane.textContent.includes('HomeWiFi'));
+const wifiSsidInput = collectBy(wifiPane, el => el.tagName === 'INPUT' && el.type === 'text')[0];
+wifiSsidInput.value = 'CafeWiFi';
+const wifiSaveBtn = collectBy(wifiPane, el => el.tagName === 'BUTTON' && el.textContent === 'Save')[0];
+wifiSaveBtn.click();
+await settle();
+const updatedWifiPane = collectBy(settingsPanel, el => el.getAttribute('data-set-pane') === 'wifi')[0];
+assert(updatedWifiPane.textContent.includes('CafeWiFi'), 'saved Wi-Fi list updates from POST response');
+
+const sysCatBtn = collectBy(settingsPanel, el => el.tagName === 'BUTTON' && el.textContent === 'System')[0];
+sysCatBtn.click();
+await settle();
+const sysPane = collectBy(settingsPanel, el => el.getAttribute('data-set-pane') === 'system')[0];
+const backupLink = collectBy(sysPane, el => el.tagName === 'A' && el.href === '/api/backup')[0];
+assert(backupLink, 'backup download link points to /api/backup');
+const restoreInput = collectBy(sysPane, el => el.tagName === 'INPUT' && el.type === 'file')[0];
+const backupPayload = JSON.stringify({
+  schemaVersion: 1,
+  settings: {darkMode: true},
+  lastBook: '/books/Sample.md.pbt',
+  books: [{path: '/books/Sample.md.pbt', offset: 120, page: 2, bookmarks: [{page: 1, offset: 60}]}],
+});
+restoreInput.files = [{text: async () => backupPayload}];
+const callsPreRestore = H.calls.length;
+restoreInput.dispatchEvent({type: 'change', target: restoreInput});
+await settle(15);
+assert.equal(H.calls[callsPreRestore].url, '/api/restore');
+assert.equal(H.calls[callsPreRestore].method, 'POST');
+assert.equal(H.calls[callsPreRestore + 1].url, '/api/bootstrap');
 
 console.log('test_spa_nav: passed');

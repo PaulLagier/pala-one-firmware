@@ -6,6 +6,7 @@
 #include "src/hal/packed_file_stream.h"
 #include "src/state.h"
 #include "src/storage/library.h"
+#include "src/web/activity.h"
 
 namespace {
 
@@ -30,6 +31,7 @@ int requireBookId(const char *arg = "id") {
 //  Decode incrementally; never load a complete book into device RAM.
 // ============================================================================
 static void handleReadbookText() {
+  markWebActivity();
   int id = -1;
   if (server.hasArg("path")) {
     id = bookIndexForPath(server.arg("path"));

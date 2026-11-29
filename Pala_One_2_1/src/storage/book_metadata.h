@@ -49,6 +49,12 @@ bool clearBookMetadata(KeyValueStore &kv, const String &bookKey);
 // Move metadata (progress + bookmarks) from oldKey to newKey.
 void renameBookMetadata(KeyValueStore &kv, const String &oldKey, const String &newKey);
 
+// Persistent "last read book" path (used by LibraryScreen's Continue Reading
+// shortcut). Empty string if unset or cleared.
+String loadLastBookPath(KeyValueStore &kv);
+void saveLastBookPath(KeyValueStore &kv, const String &path);
+void clearLastBookPath(KeyValueStore &kv);
+
 #ifdef ARDUINO
 // ============================================================================
 //  Firmware glue — wraps the testable API with a PreferencesStore around
@@ -70,6 +76,10 @@ int savedPageForBookPath(const String &path);
 // reader has already been fully cleared by `LibraryScreen::onEnter`.
 void deleteBookMetadata(const String &path);
 void migrateBookMetadata(const String &oldPath, const String &newPath);
+
+String lastBookPath();
+void setLastBookPath(const String &path);
+void clearLastBookPath();
 
 // Throttled-save and bookmark-current-page helpers live in ui/reader.h —
 // they manipulate g_bookview and belong on the ui side of the storage boundary.

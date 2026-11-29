@@ -114,6 +114,29 @@ void renameBookMetadata(KeyValueStore &kv, const String &oldKey, const String &n
   }
 }
 
+static constexpr const char *kKeyLastBook = "last_book";
+
+String loadLastBookPath(KeyValueStore &kv) {
+  if (!kv.has(kKeyLastBook))
+    return String();
+  return kv.getString(kKeyLastBook, String());
+}
+
+void saveLastBookPath(KeyValueStore &kv, const String &path) {
+  if (path.length() == 0) {
+    clearLastBookPath(kv);
+    return;
+  }
+  if (loadLastBookPath(kv) == path)
+    return;
+  kv.putString(kKeyLastBook, path);
+}
+
+void clearLastBookPath(KeyValueStore &kv) {
+  if (kv.has(kKeyLastBook))
+    kv.remove(kKeyLastBook);
+}
+
 #ifdef ARDUINO
 // ============================================================================
 //  Firmware glue
@@ -153,17 +176,37 @@ int savedPageForBookPath(const String &path) {
 void deleteBookMetadata(const String &path) {
   PreferencesStore kv(prefs);
   clearBookMetadata(kv, prefKeyForBook(path)); // NVS: progress + bookmarks
+  if (loadLastBookPath(kv) == path)
+    clearLastBookPath(kv);
   deletePageCacheForBook(path);                // disk: pc_<hash>.bin
 }
 
 void migrateBookMetadata(const String &oldPath, const String &newPath) {
   PreferencesStore kv(prefs);
   renameBookMetadata(kv, prefKeyForBook(oldPath), prefKeyForBook(newPath));
+  if (loadLastBookPath(kv) == oldPath)
+    saveLastBookPath(kv, newPath);
   renamePageCacheForBook(oldPath, newPath);
 
   // Sleep-resume stores the raw path, not the hash key.
   if (prefs.getString("wake_path", "") == oldPath) {
     prefs.putString("wake_path", newPath);
   }
+}
+
+String lastBookPath() {
+  PreferencesStore kv(prefs);
+  return loadLastBookPath(kv);
+}
+
+void setLastBookPath(const String &path) {
+  PreferencesStore kv(prefs);
+  saveLastBookPath(kv, path);
+}
+
+// cppcheck-suppress unusedFunction
+void clearLastBookPath() {
+  PreferencesStore kv(prefs);
+  clearLastBookPath(kv);
 }
 #endif // ARDUINO

@@ -31,6 +31,7 @@ private:
     UpToDate,         // versions match
     UpdateAvailable,  // newer version found — shows Install button
     Downloading,      // binary streaming to OTA partition
+    PartitionTooSmall,// binary does not fit in the idle OTA slot
     DownloadFailed,   // write/validation error — shows Install button for retry
     RebootPrompt      // binary flashed — waiting for reboot confirmation
   };

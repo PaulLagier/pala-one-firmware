@@ -2,7 +2,11 @@
 
 #include "src/hal/display.h"
 #include "src/ui/font.h"
+#include "src/ui/lock.h"
+#include "src/ui/reader_actions.h"
+#include "src/ui/screen_settings.h"
 #include "src/ui/screens/library_screen.h" // g_libraryScreen
+#include "src/ui/sleep.h"
 #include "src/ui/widgets.h"
 
 // ============================================================================
@@ -52,12 +56,15 @@ static int getLineGap(void) { return Font::currentLineGap(); }
 static void setLineGap(int v) { Font::setLineGap(v); }
 static int getBionic(void) { return Font::bionicEnabled() ? 1 : 0; }
 static void setBionic(int v) { Font::setBionic(v != 0); }
+static int getDarkMode(void) { return ScreenSettings::darkModeEnabled() ? 1 : 0; }
+static void setDarkMode(int v) { ScreenSettings::setDarkModeEnabled(v != 0); }
 
 static const SettingItem kItems[] = {
     {[]() -> const char * { return D_WEB_FONT_SIZE_LABEL; }, kSizeOptions, 4, getSize, setSize},
     {[]() -> const char * { return D_WEB_LINE_SPACING_LABEL; }, kGapOptions, 4, getLineGap,
      setLineGap},
     {[]() -> const char * { return D_WEB_BIONIC_LABEL; }, nullptr, 0, getBionic, setBionic},
+    {[]() -> const char * { return D_SETTINGS_DARK_MODE; }, nullptr, 0, getDarkMode, setDarkMode},
 };
 static const int kItemCount = sizeof(kItems) / sizeof(kItems[0]);
 
@@ -153,21 +160,35 @@ void SettingsScreen::onButton(const ButtonEvent &e) {
   if (!e.any())
     return;
 
-  if (e.kind == ButtonEvent::Triple) {
+  switch (Gestures::actionFor(e.kind)) {
+  case ACTION_HOME:
     nextScreen = &g_libraryScreen;
     return;
-  }
-
-  if (e.kind == ButtonEvent::Short) {
+  case ACTION_LOCK:
+    Lock::engage();
+    Sleep::enter();
+    return;
+  case ACTION_ROTATE:
+    ScreenSettings::toggleScreenRotation();
+    draw();
+    return;
+  case ACTION_NEXT:
     if (s_rowCount > 0) {
       s_cursor = (s_cursor + 1) % s_rowCount;
     }
     draw();
     return;
-  }
-
-  if (e.kind != ButtonEvent::Double)
+  case ACTION_PREV:
+    if (s_rowCount > 0) {
+      s_cursor = (s_cursor <= 0) ? (s_rowCount - 1) : (s_cursor - 1);
+    }
+    draw();
     return;
+  case ACTION_MENU:
+    break;
+  default:
+    return;
+  }
 
   if (s_cursor < 0 || s_cursor >= s_rowCount) {
     draw();

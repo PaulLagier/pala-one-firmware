@@ -9,7 +9,6 @@
 //  Maps Short / Double / Triple / Quad / Long / VeryLong / ClickHold to
 //  reader actions and persists each choice. The input layer classifies
 //  events; screens decide what the selected action means in their context.
-//  Custom bindings apply when legacy controls are disabled.
 //
 //  Defaults: Short = Next, Double = Previous, Triple = Home, Quad = None,
 //  Long = Menu, VeryLong = Lock, ClickHold = Bookmark.
@@ -50,17 +49,10 @@ void setActionQuad(ButtonAction a);
 void setActionLong(ButtonAction a);
 void setActionExtraLong(ButtonAction a);
 void setActionClickHold(ButtonAction a);
-void setLegacyControls(bool legacy);
 
-bool legacyControlsOn();
-
-// Helps dealing with the conflict between legacy and standard actions/gestures
-// If the user as selected legacy actions (Gestures::legacyControlsOn()) then the function returns true if the kind of
-// event `e` matches `legacyGesture`. Otherwise it checks if event `e` is associated with action `targetAction`
-bool resolveLegacyAction(const ButtonEvent &e, const ButtonEvent::Kind &legacyGesture, ButtonAction targetAction);
-
-// Returns true if legacy actions are off and ButtonEvent `e` matches the ButtonAction `action`
-bool isNonLegacyAction(const ButtonEvent &e, ButtonAction action);
+// Returns true when `e` is a real event whose bound action equals `action`
+// (never matches `ACTION_NONE` or `ButtonEvent::None`).
+bool isAction(const ButtonEvent &e, ButtonAction action);
 
 // Convenience: which action (if any) is currently bound to the gesture
 // kind that just fired. Returns ACTION_NONE for non-remappable kinds

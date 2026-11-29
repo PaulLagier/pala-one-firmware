@@ -2,6 +2,7 @@
 
 #include "src/hal/display.h"
 #include "src/hal/input.h"
+#include "src/storage/book_metadata.h"
 #include "src/ui/lock.h" // Lock::engage on ACTION_LOCK
 #include "src/ui/reader.h"
 #include "src/ui/reader_actions.h" // Gestures::actionFor + ButtonAction
@@ -39,6 +40,8 @@ static void performReaderAction(ButtonAction action) {
     break;
   case ACTION_ROTATE:
     ScreenSettings::toggleScreenRotation();
+    g_bookview.cursor.pageTurnsSinceFull = FULL_REFRESH_EVERY_N_PAGES;
+    renderCurrentPage();
     break;
   case ACTION_NONE:
   default:
@@ -46,7 +49,12 @@ static void performReaderAction(ButtonAction action) {
   }
 }
 
-void ReaderScreen::onEnter() { draw(); }
+void ReaderScreen::onEnter() {
+  if (g_bookview.book.isOpen()) {
+    setLastBookPath(g_bookview.book.path());
+  }
+  draw();
+}
 
 void ReaderScreen::draw() { renderCurrentPage(); }
 
@@ -61,7 +69,7 @@ void ReaderScreen::onButton(const ButtonEvent &e) {
     return;
   }
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Triple, ACTION_HOME)) {
+  if (Gestures::isAction(e, ACTION_HOME)) {
     // Catch any progress / pagination since the last throttled save before
     // we lose the active book.
     persistReaderState();
@@ -69,7 +77,7 @@ void ReaderScreen::onButton(const ButtonEvent &e) {
     return;
   }
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Double, ACTION_PREV)) {
+  if (Gestures::isAction(e, ACTION_PREV)) {
     if (retreatPage()) {
       saveProgressThrottled();
       draw();
@@ -77,7 +85,7 @@ void ReaderScreen::onButton(const ButtonEvent &e) {
     return;
   }
 
-  if (Gestures::resolveLegacyAction(e, ButtonEvent::Short, ACTION_NEXT)) {
+  if (Gestures::isAction(e, ACTION_NEXT)) {
     if (advancePage()) {
       saveProgressThrottled();
       draw();
