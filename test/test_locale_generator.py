@@ -60,12 +60,12 @@ class GeneratorTests(unittest.TestCase):
         self.rejected('Incomplete eleven-language release')
 
     def test_missing_key(self):
-        self.edit('D_BLE_PIN', None)
+        self.edit('D_UPLOAD_PASSWORD', None)
         self.rejected('missing/extra keys')
 
     def test_empty_nul_and_non_nfc(self):
         for value, reason in [('', 'invalid text'), ('bad\0text', 'invalid text'), ('e\u0301', 'not NFC')]:
-            self.edit('D_BLE_PIN', value)
+            self.edit('D_UPLOAD_PASSWORD', value)
             self.rejected(reason)
 
     def test_native_printf_placeholders(self):
@@ -85,7 +85,7 @@ class GeneratorTests(unittest.TestCase):
         self.rejected('unsafe inline confirmation')
 
     def test_single_string_allocation_bound(self):
-        self.edit('D_BLE_PIN', 'x' * 2049)
+        self.edit('D_UPLOAD_PASSWORD', 'x' * 2049)
         self.rejected('Single catalog string exceeds 2KB')
 
 if __name__ == '__main__':

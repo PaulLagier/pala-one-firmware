@@ -49,16 +49,6 @@ English installation instructions, source provenance and SHA-256 checksums.
 
 Browser book uploads reject an existing destination with HTTP 409, including collisions after filename sanitization or shortening. Rename the incoming file or explicitly remove the old book before uploading a replacement. A rejected upload preserves the existing book, progress, bookmarks and page cache.
 
-## Connect the Pala app
-
-In **Upload**, choose **Bluetooth / app** and pair using the six-digit PIN
-shown on the reader. Books, packed books, bookmarks and reader settings can
-then be managed through Pala. **Wi-Fi / browser** retains the existing web
-workflow, including app uploads and advanced settings. See
-[Companion connection](docs/COMPANION.md) for controls, protocol and build notes.
-The app-enabled firmware uses the PlatformIO targets; the existing Arduino IDE
-core build retains Wi-Fi without the optional Bluetooth flag.
-
 ## Storage recovery
 
 If storage cannot be mounted, boot stops at a recovery screen instead of
@@ -144,8 +134,7 @@ Note that the "Upload" item cannot be hidden as this would make it impossible to
 Browser settings include a Full/Minimal/Hidden reading status bar, lock-badge visibility
 and optional bookmark-action toggling. Toggling is off by default: when enabled,
 repeating the bookmark action removes a unique bookmark on the displayed page;
-ambiguous matches are preserved. See [Companion settings](docs/COMPANION.md)
-for the corresponding app protocol options.
+ambiguous matches are preserved.
 
 The screensaver editor accepts normal images and existing 3904-byte `.bin` files,
 with clockwise 90-degree rotation. The main download button saves a standard BMP
@@ -228,7 +217,7 @@ Locking is a remappable button action. Configure gesture bindings in the web UI 
 - **Very-long press** (≥ 2 s) → Lock device
 - **Click-hold** → Bookmark
 
-With custom controls enabled, unlock using a gesture assigned to **Lock device**. Unrelated gestures do not unlock the reader. Legacy controls, and automatic locking with no assigned lock gesture, retain the long/very-long/click-hold fallback. Saved bindings are loaded before storage recovery, and wake input preserves click-hold sequences. While locked, the sleep screen shows a small padlock badge in the top-right corner by default; its visibility can be changed in browser settings or through the companion API.
+With custom controls enabled, unlock using a gesture assigned to **Lock device**. Unrelated gestures do not unlock the reader. Legacy controls, and automatic locking with no assigned lock gesture, retain the long/very-long/click-hold fallback. Saved bindings are loaded before storage recovery, and wake input preserves click-hold sequences. While locked, the sleep screen shows a small padlock badge in the top-right corner by default; its visibility can be changed in browser settings.
 
 ## Apps
 
@@ -463,7 +452,6 @@ Return from `app_main` to exit back to the Apps menu. Apps decide their own exit
 - Remappable button gestures
 - Custom screensavers with rotation slots, image rotation, BIN import and BMP/BIN downloads
 - Adjustable idle sleep timeout
-- Bluetooth connection to the Pala app
 - Wi-Fi provisioning (Improv) + captive-portal web UI
 - OTA firmware updates over Wi-Fi (see [OTA firmware updates](#ota-firmware-updates))
 - User-installable apps (see [Apps](#apps))

@@ -183,33 +183,11 @@ binary chunk boundaries, replacement only after full validation, cleanup on
 abort/reset, failed writes/rename, low space, cache invalidation and logical
 size/seek behavior. The adapter is not a power-loss test of LittleFS.
 
-## Companion app connection
+## ArduinoJson
 
 The host suite downloads the same ArduinoJson 7.2.1 release used by firmware,
 with a fixed SHA-256 checksum. For offline builds, provide its source directory
-using `-DFETCHCONTENT_SOURCE_DIR_ARDUINOJSON=/path/to/ArduinoJson`. Install OpenSSL
-(for example `brew install openssl@3` on macOS, then configure with
-`-DOPENSSL_ROOT_DIR=/opt/homebrew/opt/openssl@3` if CMake does not find it).
-OpenSSL supplies the host SHA-256 adapter; firmware uses SDK mbedTLS.
-
-`companion_queue_tests` exercises actual owner/session/generation gating,
-packet bounds, FIFO/window overflow and the SDK IPC stack-selection policy.
-`companion_rpc_tests` compiles the actual JSON/binary RPC and bookmark code with
-the real JSON library, production timing settings and metadata codecs. It tests
-binary transfers and SHA-256, staging cleanup/failure/overwrite refusal,
-settings type/range and cross-field checks, explicit wire-to-public action
-mapping, uint16 bookmark compatibility and UTF-8 text cursors.
-`companion_ble_tests` compiles the actual transport against a NimBLE contract
-adapter: callback security/ownership checks, deferred main-loop execution,
-reused handles, disconnect races, overflow, four-operation tick limits,
-response sizing and teardown. These host adapters do not claim physical radio,
-phone pairing or ESP32 ROM decoder coverage.
-
-The two `companion_ui_*` targets compile the actual connection screen in English
-and Spanish. They verify Wi-Fi remains the default, selecting/backing out does
-not start radios, Bluetooth initialization runs on the idle tick at 240 MHz,
-startup failure allows normal sleep, PIN/status rendering stays on-screen,
-legacy/standard exit gestures, no redundant first redraw and deadline wraparound.
+using `-DFETCHCONTENT_SOURCE_DIR_ARDUINOJSON=/path/to/ArduinoJson`.
 
 ## Idle-loop and provisioning lifecycle regressions
 

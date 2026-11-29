@@ -3,9 +3,9 @@
 The canonical catalogs in `src/lang/catalogs` cover German, English, French,
 Spanish, Polish, Italian, Czech, Russian, Ukrainian, Dutch and Portuguese.
 Each contains the same 521 keys for the full public interface, apps/settings,
-web pages, recovery and Bluetooth. No missing translation is replaced with
+web pages and recovery. No missing translation is replaced with
 English. French incorporates the original contribution from PR #164 and
-retains that commit history. Runtime/recovery/Bluetooth additions are recorded
+retains that commit history. Runtime/recovery additions are recorded
 in the same catalogs.
 
 `scripts/generate_locales.py --catalogs Pala_One_2_1/src/lang/catalogs --out
@@ -42,7 +42,6 @@ and malformed compressed data under ASan/UBSan. Native/JS placeholders and
 catalog-generation rejection gates have independent Python tests.
 
 Boot now loads the persisted selection before the first recovery/menu draw.
-The companion adapter exposes all runtime catalogs through its existing RPC.
 Web page fragments resolve translated strings per request; reader/screensaver
 scripts quote translated JavaScript strings and escape HTML script delimiters.
 Settings tables resolve labels on use instead of retaining catalog pointers.
@@ -69,13 +68,9 @@ magic changes to reject old font/layout offsets; source bytes and canonical
 positions are unchanged. Existing half-paragraph, family and Bionic settings
 and their public persistence keys are retained.
 
-The companion RPC host target uses the real runtime core rather than its old
-single-language adapter. It exercises every selectable code and maximum-length
-plain/quoted/backslash titles with the existing bounded response format.
-
 Host checks also exercise allocation/decode/persistence rollback, corrupted
 catalogs, every localized reader/editor script, script-safe string round trips,
 malformed/truncated/wrong-language USB replies, serial cleanup, compact metrics,
 Unicode rasterization and matching draw/scan offsets under ASan/UBSan. They do
-not claim physical V1.1 testing or phone pairing. Firmware-size/build evidence
+not claim physical V1.1 testing. Firmware-size/build evidence
 for the exact final commit belongs with the PR and release artifacts.
