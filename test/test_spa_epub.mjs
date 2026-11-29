@@ -91,3 +91,18 @@ assert.deepEqual(mdChapters.map(c => c.title), ['One', 'Two']);
 assert.equal(mdChapters[1].start, '# One\ntext\n'.length);
 const txtChapters = app.chapterList('Intro\nCHAPTER I\nIt was.\n  Chapter 2. The Storm\nend\nchapters are not headings here');
 assert.deepEqual(txtChapters.map(c => c.title), ['CHAPTER I', 'Chapter 2. The Storm']);
+
+// Bookmarks: byte offsets become character ranges about one page long.
+assert.equal(app.pageBytes([{page: 3, offset: 2000}, {page: 5, offset: 4000}, {page: 1, offset: 0}]), 1000);
+assert.equal(app.pageBytes([{page: 1, offset: 0}, {page: 2, offset: 4294967295}]), 1200);
+const bmText = 'Ä'.repeat(100) + ' word '.repeat(400);
+const bmBytes = new TextEncoder().encode(bmText);
+const ranges = app.bookmarkRanges(bmBytes, bmText, [
+  {page: 9, offset: 800, label: 'later'},
+  {page: 1, offset: 200, label: 'first'},
+  {page: 1, offset: 200},
+  {page: 99, offset: bmBytes.length + 5},
+], 300);
+assert.deepEqual(ranges.map(r => [r.start, r.page, r.label]), [[100, 1, 'first'], [700, 9, 'later']], 'sorted, deduplicated, UTF-8 aware');
+assert(ranges[0].end <= ranges[1].start, 'a range stops at the next bookmark');
+assert(ranges[1].end - ranges[1].start >= 200 && /\s/.test(bmText[ranges[1].end]), 'a range ends at a word boundary');

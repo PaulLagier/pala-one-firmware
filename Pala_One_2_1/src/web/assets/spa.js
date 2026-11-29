@@ -27,16 +27,16 @@
       'book.packed': '%1 books packed, %2 freed', 'book.packHint': 'Uncompressed books are packed in this browser; progress, bookmarks and folders stay.',
       'book.asTxt': 'Render as plain text', 'book.moved': 'Moved', 'book.deleted': 'Deleted',
       'book.open': 'Open', 'book.noneHere': 'No books here.', 'folder.rename': 'Rename folder', 'folder.delete': 'Delete folder', 'folder.renamed': 'Folder renamed', 'folder.newName': 'New name',
-      'add.packed': 'Packed', 'add.plain': 'Uncompressed', 'add.mdShort': 'Markdown', 'add.txtShort': 'Plain text', 'ss.chooseImage': 'Choose image…', 'ss.noFile': 'No image chosen',
+      'add.packed': 'Packed', 'add.plain': 'Uncompressed', 'add.mdShort': 'Markdown', 'add.txtShort': 'Plain text', 'ss.chooseImage': 'Choose image…', 'ss.drop': 'Drop an image here or click to choose', 'ss.noFile': 'No image chosen',
       'ss.tone': 'Tone', 'ss.position': 'Position',
       'book.title': 'Title', 'book.rename': 'Rename', 'book.renamed': 'Renamed', 'book.titleHint': 'Renames the file. Progress and bookmarks stay.',
       'read.choose': 'Choose a book', 'read.loaded': '%1 loaded', 'read.find': 'Find in book', 'read.go': 'Find', 'read.hits': '%1 matches', 'read.more': 'first %1 shown',
       'read.none': 'No matches', 'read.jump': 'Open the device here', 'read.jumped': 'Saved. The device continues here.', 'read.page': 'Go to page', 'read.pageSet': 'The device will open at page %1',
       'read.current': 'Current page on device: %1',
-      'read.deviceAt': 'Device is at %1', 'read.prev': 'Previous match', 'read.next': 'Next match', 'read.count': '%1 / %2', 'read.chapters': 'Jump to chapter…', 'read.progress': 'Position in book',
+      'read.deviceAt': 'Device is at %1', 'read.prev': 'Previous match', 'read.next': 'Next match', 'read.count': '%1 / %2', 'read.chapters': 'Jump to chapter…', 'read.bookmarks': 'Bookmarks', 'read.progress': 'Position in book',
       'read.toDevice': 'Show device position', 'read.here': 'Continue on device from here', 'read.pinHint': 'Click anywhere in the text to choose where the device continues.',
       'read.download': 'Download text', 'read.pick': 'Pick a book to read, search and jump around in it.', 'read.loading': 'Loading the book…',
-      'bm.none': 'No bookmarks yet. Set them on the device while reading.', 'bm.export': 'Export all', 'bm.show': 'Show page', 'bm.page': 'Page %1',
+      'bm.none': 'No bookmarks yet. Set them on the device while reading.', 'bm.export': 'Export all', 'bm.open': 'Read from here', 'bm.page': 'Page %1',
       'ss.editor': 'Make a screensaver', 'ss.source': 'Image or .bin', 'ss.fit': 'Fit', 'ss.fill': 'Fill', 'ss.rotate': 'Rotate', 'ss.reset': 'Reset', 'ss.zoom': 'Zoom',
       'ss.panX': 'Move ←→', 'ss.panY': 'Move ↑↓', 'ss.brightness': 'Brightness', 'ss.contrast': 'Contrast', 'ss.threshold': 'Threshold', 'ss.method': 'Dithering',
       'ss.floyd': 'Floyd–Steinberg', 'ss.thresholdOnly': 'Threshold only', 'ss.invert': 'Invert',
@@ -86,16 +86,16 @@
       'book.packed': '%1 Bücher gepackt, %2 frei geworden', 'book.packHint': 'Unkomprimierte Bücher werden in diesem Browser gepackt; Fortschritt, Lesezeichen und Ordner bleiben.',
       'book.asTxt': 'Als reinen Text darstellen', 'book.moved': 'Verschoben', 'book.deleted': 'Gelöscht',
       'book.open': 'Öffnen', 'book.noneHere': 'Hier sind keine Bücher.', 'folder.rename': 'Ordner umbenennen', 'folder.delete': 'Ordner löschen', 'folder.renamed': 'Ordner umbenannt', 'folder.newName': 'Neuer Name',
-      'add.packed': 'Gepackt', 'add.plain': 'Unkomprimiert', 'add.mdShort': 'Markdown', 'add.txtShort': 'Reiner Text', 'ss.chooseImage': 'Bild wählen…', 'ss.noFile': 'Kein Bild gewählt',
+      'add.packed': 'Gepackt', 'add.plain': 'Unkomprimiert', 'add.mdShort': 'Markdown', 'add.txtShort': 'Reiner Text', 'ss.chooseImage': 'Bild wählen…', 'ss.drop': 'Bild hier ablegen oder klicken zum Auswählen', 'ss.noFile': 'Kein Bild gewählt',
       'ss.tone': 'Tonwerte', 'ss.position': 'Position',
       'book.title': 'Titel', 'book.rename': 'Umbenennen', 'book.renamed': 'Umbenannt', 'book.titleHint': 'Benennt die Datei um. Fortschritt und Lesezeichen bleiben.',
       'read.choose': 'Buch wählen', 'read.loaded': '%1 geladen', 'read.find': 'Im Buch suchen', 'read.go': 'Suchen', 'read.hits': '%1 Treffer', 'read.more': 'die ersten %1 angezeigt',
       'read.none': 'Keine Treffer', 'read.jump': 'Gerät hier öffnen', 'read.jumped': 'Gespeichert. Das Gerät liest hier weiter.', 'read.page': 'Zu Seite', 'read.pageSet': 'Das Gerät öffnet auf Seite %1',
       'read.current': 'Aktuelle Seite auf dem Gerät: %1',
-      'read.deviceAt': 'Gerät ist bei %1', 'read.prev': 'Vorheriger Treffer', 'read.next': 'Nächster Treffer', 'read.count': '%1 / %2', 'read.chapters': 'Zu Kapitel springen…', 'read.progress': 'Position im Buch',
+      'read.deviceAt': 'Gerät ist bei %1', 'read.prev': 'Vorheriger Treffer', 'read.next': 'Nächster Treffer', 'read.count': '%1 / %2', 'read.chapters': 'Zu Kapitel springen…', 'read.bookmarks': 'Lesezeichen', 'read.progress': 'Position im Buch',
       'read.toDevice': 'Geräteposition zeigen', 'read.here': 'Auf dem Gerät hier weiterlesen', 'read.pinHint': 'Irgendwo in den Text klicken, um festzulegen, wo das Gerät weitermacht.',
       'read.download': 'Text herunterladen', 'read.pick': 'Buch wählen, um darin zu lesen, zu suchen und zu springen.', 'read.loading': 'Buch wird geladen…',
-      'bm.none': 'Noch keine Lesezeichen. Sie werden beim Lesen auf dem Gerät gesetzt.', 'bm.export': 'Alle exportieren', 'bm.show': 'Seite zeigen', 'bm.page': 'Seite %1',
+      'bm.none': 'Noch keine Lesezeichen. Sie werden beim Lesen auf dem Gerät gesetzt.', 'bm.export': 'Alle exportieren', 'bm.open': 'Hier lesen', 'bm.page': 'Seite %1',
       'ss.editor': 'Bildschirmschoner erstellen', 'ss.source': 'Bild oder .bin', 'ss.fit': 'Einpassen', 'ss.fill': 'Füllen', 'ss.rotate': 'Drehen', 'ss.reset': 'Zurücksetzen', 'ss.zoom': 'Zoom',
       'ss.panX': 'Verschieben ←→', 'ss.panY': 'Verschieben ↑↓', 'ss.brightness': 'Helligkeit', 'ss.contrast': 'Kontrast', 'ss.threshold': 'Schwelle', 'ss.method': 'Rasterung',
       'ss.floyd': 'Floyd–Steinberg', 'ss.thresholdOnly': 'Nur Schwelle', 'ss.invert': 'Invertieren',
@@ -179,6 +179,35 @@
   }
   function utf8Offset(raw, index) { return new TextEncoder().encode(raw.slice(0, index)).length; }
 
+  // Typical bytes per device page, from (offset, page) pairs such as saved
+  // progress and bookmarks; the median ignores pairs from an older layout.
+  function pageBytes(pairs) {
+    var est = pairs.filter(function (p) { return p && p.page > 1 && p.offset > 0 && p.offset < 4294967295; })
+      .map(function (p) { return p.offset / (p.page - 1); }).sort(function (a, b) { return a - b; });
+    return est.length ? est[est.length >> 1] : 1200;
+  }
+  // Text ranges for bookmarks. The device only stores where a page starts, so
+  // each range spans one typical page, ends at a word boundary and never runs
+  // into the next bookmark.
+  function bookmarkRanges(bytes, raw, marks, perPage) {
+    var sorted = marks.filter(function (m) { return m.offset >= 0 && m.offset < bytes.length; })
+      .slice().sort(function (a, b) { return a.offset - b.offset; });
+    var dec = new TextDecoder(), at = 0, chars = 0, out = [];
+    sorted.forEach(function (m) {
+      chars += dec.decode(bytes.subarray(at, m.offset), { stream: true }).length;
+      at = m.offset;
+      if (out.length && out[out.length - 1].start === chars) return;
+      out.push({ start: chars, page: m.page, offset: m.offset, label: m.label || '' });
+    });
+    var len = Math.max(200, Math.round(perPage * raw.length / Math.max(1, bytes.length)));
+    out.forEach(function (r, i) {
+      var limit = i + 1 < out.length ? out[i + 1].start : raw.length, end = Math.min(r.start + len, limit);
+      while (end < limit && end - r.start < len + 40 && /\S/.test(raw[end])) end++;
+      r.end = end;
+    });
+    return out;
+  }
+
   function stemOf(name) { return String(name).replace(/^.*[\\/]/, '').replace(/(\.md)?\.pbt$|\.(txt|text|md|markdown|epub)$/i, ''); }
   function bookTitle(path) { return stemOf(path).replace(/_/g, ' '); }
   function bookExt(name) { var m = /(\.md\.pbt|\.pbt|\.md|\.txt)$/i.exec(name); return m ? m[1] : ''; }
@@ -258,7 +287,7 @@
       .sort(function (a, b) { return a.size - b.size || (a.path < b.path ? -1 : 1); });
   }
 
-  P.app = { DICT: DICT, packStored: packStored, packQueue: packQueue, t: t, setLang: setLang, humanBytes: humanBytes, bookFormat: bookFormat, fold: fold, findAll: findAll, utf8Offset: utf8Offset, prepareUpload: prepareUpload, kindOf: kindOf, stemOf: stemOf, bookTitle: bookTitle, textChunks: textChunks, chapterList: chapterList };
+  P.app = { DICT: DICT, packStored: packStored, packQueue: packQueue, t: t, setLang: setLang, humanBytes: humanBytes, bookFormat: bookFormat, fold: fold, findAll: findAll, utf8Offset: utf8Offset, prepareUpload: prepareUpload, kindOf: kindOf, stemOf: stemOf, bookTitle: bookTitle, textChunks: textChunks, chapterList: chapterList, pageBytes: pageBytes, bookmarkRanges: bookmarkRanges };
   if (!G.document || !G.document.getElementById('view')) return;
 
   // ---- DOM -----------------------------------------------------------------
@@ -831,7 +860,22 @@
     return out;
   }
 
-  function readerView(bookPathKey) {
+  // The device appends " - p. N" to bookmark labels; the page is shown separately here.
+  function bookmarkSnippet(label) { return label.replace(/\s+-\s+p\.\s*\d+$/, ''); }
+  function loadBookmarks() {
+    if (S.bookmarks) return Promise.resolve(S.bookmarks);
+    return fetchOnce('bookmarks', function () {
+      return api('/api/bookmarks').then(function (data) { S.bookmarks = data; return data; });
+    });
+  }
+  function bookmarksOf(path) {
+    return loadBookmarks().then(function (data) {
+      var entry = data.books.filter(function (b) { return b.path === path; })[0];
+      return entry ? entry.bookmarks : [];
+    }, function () { return []; });
+  }
+
+  function readerView(bookPathKey, focus) {
     var books = S.library.books, book = bookPathKey ? bookByPath(bookPathKey) : null;
     var pick = select([['', t('read.choose')]].concat(books.map(function (b) { return [b.id, bookTitle(b.path)]; })), book ? book.id : '');
     pick.addEventListener('change', function () {
@@ -854,6 +898,7 @@
     var prev = h('button', { type: 'button', className: 'ghost small', text: '‹', title: t('read.prev'), 'aria-label': t('read.prev'), disabled: true });
     var next = h('button', { type: 'button', className: 'ghost small', text: '›', title: t('read.next'), 'aria-label': t('read.next'), disabled: true });
     var chapters = h('select', { hidden: true, 'aria-label': t('read.chapters') });
+    var bmPick = h('select', { hidden: true, 'aria-label': t('read.bookmarks') });
     var progress = h('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': t('read.progress') });
     var pct = h('span', { className: 'meta pct', text: '0%' });
     var pane = h('div', { className: 'book-text' + (md ? ' md' : ''), tabindex: '0' });
@@ -864,7 +909,7 @@
     var page = h('input', { type: 'number', min: 1, value: book.page, 'aria-label': t('read.page') });
     var download = h('button', { type: 'button', className: 'ghost small', text: t('read.download'), disabled: true });
 
-    var text = null, starts = [], chunkEls = [], found = [], current = -1, pin = -1, marks = [];
+    var text = null, starts = [], chunkEls = [], found = [], current = -1, pin = -1, marks = [], bms = [];
     function chunkIndex(pos) {
       var lo = 0, hi = starts.length - 1;
       while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (starts[mid] <= pos) lo = mid; else hi = mid - 1; }
@@ -878,27 +923,40 @@
       for (var k = lo; k < found.length && found[k].start < z; k++) out.push(k);
       return out;
     }
+    function bmAt(pos) {
+      for (var b = 0; b < bms.length; b++) if (bms[b].start <= pos && pos < bms[b].end) return bms[b];
+      return null;
+    }
+    // Cuts the chunk wherever a match, bookmark or the pin starts or ends, so
+    // each piece has one look.
     function renderChunk(i) {
       var raw = text.raw, a = starts[i], z = i + 1 < starts.length ? starts[i + 1] : raw.length;
-      var el = chunkEls[i], at = a, list = hitsIn(i), pinHere = pin >= a && pin < z;
+      var el = chunkEls[i], list = hitsIn(i), cuts = [a, z];
+      function cut(p) { if (p > a && p < z) cuts.push(p); }
+      list.forEach(function (k) { cut(found[k].start); cut(found[k].end); });
+      bms.forEach(function (b) { cut(b.start); cut(b.end); });
+      cut(pin);
+      cuts.sort(function (x, y) { return x - y; });
       el.textContent = '';
-      function plain(to) {
-        if (pinHere && pin >= at && pin <= to) {
-          if (pin > at) el.appendChild(doc.createTextNode(raw.slice(at, pin)));
-          el.appendChild(h('span', { className: 'pin', 'aria-hidden': 'true' }));
-          pinHere = false; at = pin;
+      var hi = 0, box = null, boxBm = null;
+      for (var c = 0; c + 1 < cuts.length; c++) {
+        var p = cuts[c], q = cuts[c + 1];
+        if (q === p) continue;
+        var bm = bmAt(p);
+        if (bm !== boxBm) {
+          boxBm = bm;
+          box = bm ? el.appendChild(h('span', { className: 'bm', title: t('bm.page', bm.page) })) : null;
+          if (bm && bm.start === p) box.appendChild(h('span', { className: 'bm-flag', 'aria-hidden': 'true' }));
         }
-        if (to > at) el.appendChild(doc.createTextNode(raw.slice(at, to)));
-        at = to;
+        var parent = box || el;
+        if (p === pin) parent.appendChild(h('span', { className: 'pin', 'aria-hidden': 'true' }));
+        while (hi < list.length && found[list[hi]].end <= p) hi++;
+        var k = hi < list.length && found[list[hi]].start <= p ? list[hi] : -1;
+        if (k < 0) { parent.appendChild(doc.createTextNode(raw.slice(p, q))); continue; }
+        var m = h('mark', { text: raw.slice(p, q), className: k === current ? 'current' : '' });
+        if (p === found[k].start) marks[k] = m;
+        parent.appendChild(m);
       }
-      list.forEach(function (k) {
-        var hs = Math.max(found[k].start, a), he = Math.min(found[k].end, z);
-        plain(hs);
-        var m = h('mark', { text: raw.slice(hs, he), className: k === current ? 'current' : '' });
-        if (hs === found[k].start) marks[k] = m;
-        el.appendChild(m); at = he;
-      });
-      plain(z);
     }
     function renderAll() { marks = []; for (var i = 0; i < starts.length; i++) renderChunk(i); }
     function scrollToEl(el) {
@@ -952,6 +1010,11 @@
     });
     prev.addEventListener('click', function () { showHit(current - 1); });
     next.addEventListener('click', function () { showHit(current + 1); });
+    bmPick.addEventListener('change', function () {
+      if (bmPick.value === '') return;
+      setPin(+bmPick.value, true);
+      bmPick.value = '';
+    });
     chapters.addEventListener('change', function () {
       if (chapters.value === '') return;
       setPin(+chapters.value, true);
@@ -1027,12 +1090,23 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     });
 
-    loadText(book).then(function (c) {
+    function showBookmarks(list) {
+      bms = bookmarkRanges(text.bytes, text.raw, list, pageBytes(list.concat([book])));
+      if (!bms.length) return;
+      add(bmPick, [h('option', { value: '', text: t('read.bookmarks') + ' (' + bms.length + ')' })].concat(bms.map(function (b) {
+        return h('option', { value: String(b.start), text: t('bm.page', b.page) + (b.label ? ' · ' + bookmarkSnippet(b.label).slice(0, 50) : '') });
+      })));
+      bmPick.value = '';
+      bmPick.hidden = false;
+    }
+    Promise.all([loadText(book), bookmarksOf(book.path)]).then(function (r) {
+      var c = r[0];
       text = c;
       status.textContent = t('read.loaded', humanBytes(c.bytes.length));
       starts = textChunks(c.raw, 4000);
       chunkEls = starts.map(function (_, i) { return h('div', { className: 'chunk', 'data-chunk': String(i) }); });
       add(pane, chunkEls);
+      showBookmarks(r[1]);
       renderAll();
       download.disabled = false;
       var ch = chapterList(c.raw);
@@ -1043,16 +1117,20 @@
         chapters.value = '';
         chapters.hidden = false;
       }
-      var dev = showDevice();
-      if (dev >= 0) setPin(dev, true);
+      var dev = showDevice(), target = focus == null ? null : bms.filter(function (b) { return b.offset === focus; })[0];
+      if (target) setPin(target.start, true);
+      else if (dev >= 0) setPin(dev, true);
     }, function (e) { status.textContent = errorText(e); });
+    // A bookmark link opens the reader once; drop the offset so a later visit
+    // keeps the reader as it was and the same link can be followed again.
+    if (focus != null && G.history && G.history.replaceState) G.history.replaceState(null, '', '#reader/' + book.id);
 
     var head = h('div', { className: 'reader-head' },
       h('div', { className: 'reader-title' }, pick, h('span', { className: 'badge', text: bookFormat(book.path) }), status),
       download);
     var tools = h('div', { className: 'reader-tools' },
       h('div', { className: 'reader-find' }, query, prev, next, counter),
-      h('div', { className: 'reader-jump' }, chapters, h('div', { className: 'reader-progress' }, progress, pct)));
+      h('div', { className: 'reader-jump' }, chapters, bmPick, h('div', { className: 'reader-progress' }, progress, pct)));
     var foot = h('div', { className: 'reader-foot' },
       h('div', { className: 'reader-pin' }, pinText, h('div', { className: 'row' }, here, toDevice)),
       h('div', { className: 'row' }, currentMeta, page, goPage));
@@ -1067,16 +1145,9 @@
       var item = bookByPath(book.path) || book;
       target.appendChild(card(book.name, h('a', { className: 'btn ghost small', href: '/exportbm?book=' + book.id, text: t('bm.export') }),
         h('ul', { className: 'list' }, book.bookmarks.map(function (m) {
-          var peek = h('div', { className: 'excerpt', hidden: true });
           return h('li', null, h('div', { className: 'row' },
-            h('div', { className: 'grow' }, h('span', { className: 'badge', text: t('bm.page', m.page) }), ' ', m.label || ''),
-            h('button', { type: 'button', className: 'ghost small', text: t('bm.show'), on: { click: function () {
-              if (!peek.hidden) { peek.hidden = true; return; }
-              loadText(item).then(function (c) {
-                peek.textContent = new TextDecoder().decode(c.bytes.subarray(m.offset, m.offset + 900)).replace(/^\uFFFD+/, '');
-                peek.hidden = false;
-              }, function (e) { toast(errorText(e), true); });
-            } } }),
+            h('div', { className: 'grow' }, h('span', { className: 'badge', text: t('bm.page', m.page) }), ' ', bookmarkSnippet(m.label || '')),
+            h('a', { className: 'btn ghost small', href: '#reader/' + item.id + '/' + m.offset, text: t('bm.open') }),
             h('button', { type: 'button', className: 'danger small', text: t('delete'), on: { click: function () {
               if (!confirm(t('confirm.delete', m.label || t('bm.page', m.page)))) return;
               act(api('/api/bookmarks/delete', { path: book.path, ref: m.ref }), t('book.deleted')).then(function () {
@@ -1087,10 +1158,10 @@
                   return x;
                 });
                 S.bookmarks.books = S.bookmarks.books.filter(function (b) { return b.bookmarks.length > 0; });
-                markDirty('bookmarks');
+                markDirty('bookmarks', 'reader');
                 route();
               }, function () {});
-            } } })), peek);
+            } } })));
         }))));
     });
   }
@@ -1101,9 +1172,7 @@
       return;
     }
     if (!panel.rendered) renderPanelSync(panel, [h('p', { className: 'muted', text: t('loading') })], null);
-    fetchOnce('bookmarks', function () {
-      return api('/api/bookmarks').then(function (data) { S.bookmarks = data; return data; });
-    }).then(function (data) {
+    loadBookmarks().then(function (data) {
       if (gen !== routeGen) return;
       renderBookmarks(panel.el, data);
       panel.rendered = true; panel.dirty = false;
@@ -1251,10 +1320,12 @@
       var img = ctx.createImageData(D.W, D.H); img.data.set(D.toRgba(ed.bits)); ctx.putImageData(img, 0, 0);
     }
     function reset() { ed.zoom = 100; ed.panX = 0; ed.panY = 0; sync(); render(); }
-    file.addEventListener('change', function () {
-      var f = file.files[0];
+    var dropHint = h('button', { type: 'button', className: 'eink-drop', text: t('ss.drop'), on: { click: function () { file.click(); } } });
+    function loadFile(f) {
       if (!f) return;
+      if (!/^image\//.test(f.type || '') && !/\.(bin|png|jpe?g|gif|webp|bmp|svg)$/i.test(f.name)) { toast(t('e.type'), true); return; }
       fileName.textContent = f.name;
+      dropHint.hidden = true;
       if (/\.bin$/i.test(f.name)) {
         f.arrayBuffer().then(function (buf) {
           var bits = D.unpack(new Uint8Array(buf)), c = h('canvas', { width: D.W, height: D.H }), cc = c.getContext('2d'), im = cc.createImageData(D.W, D.H);
@@ -1267,7 +1338,8 @@
       im.onload = function () { ed.pic = im; ed.rotate = 0; reset(); URL.revokeObjectURL(url); };
       im.onerror = function () { toast(t('e.type'), true); };
       im.src = url;
-    });
+    }
+    file.addEventListener('change', function () { loadFile(file.files[0]); file.value = ''; });
     var drag = null, pointers = {};
     preview.addEventListener('pointerdown', function (e) {
       pointers[e.pointerId] = { x: e.clientX, y: e.clientY }; preview.setPointerCapture(e.pointerId);
@@ -1304,19 +1376,20 @@
         .then(function () { send.disabled = false; });
     } } });
     render();
-    return {
-      updateDest: updateDest,
-      el: card(t('ss.editor'), null,
+    var el = card(t('ss.editor'), null,
         h('div', { className: 'ss-layout' },
-          h('div', null, h('label', { text: t('ss.source') }), picker, h('div', { className: 'eink-bezel' }, preview), h('div', { className: 'hint', text: t('ss.hint') }),
+          h('div', null, h('label', { text: t('ss.source') }), picker, h('div', { className: 'eink-bezel' }, preview, dropHint), h('div', { className: 'hint', text: t('ss.hint') }),
             h('div', { className: 'row', style: 'margin-top:8px' }, fit,
               h('button', { type: 'button', className: 'ghost small', text: t('ss.rotate'), on: { click: function () { ed.rotate = (ed.rotate + 90) % 360; render(); } } }),
               h('button', { type: 'button', className: 'ghost small', text: t('ss.reset'), on: { click: reset } }))),
           h('div', { className: 'ss-controls' },
             h('fieldset', null, h('legend', { text: t('ss.tone') }), field(t('ss.method'), method), serpentine, ctrlTh, ctrlBr, ctrlCo, invert),
             h('details', { className: 'ss-position' }, h('summary', { text: t('ss.position') }), ctrlZoom, ctrlPanX, ctrlPanY))),
-        h('div', { className: 'ss-send' }, h('div', { className: 'grow' }, field(t('ss.dest'), dest)), send))
-    };
+        h('div', { className: 'ss-send' }, h('div', { className: 'grow' }, field(t('ss.dest'), dest)), send));
+    el.addEventListener('dragover', function (e) { e.preventDefault(); el.classList.add('over'); });
+    el.addEventListener('dragleave', function (e) { if (!el.contains(e.relatedTarget)) el.classList.remove('over'); });
+    el.addEventListener('drop', function (e) { e.preventDefault(); el.classList.remove('over'); loadFile(e.dataTransfer.files[0]); });
+    return { updateDest: updateDest, el: el };
   }
 
   function modeCard(ss, onUpdated) {
@@ -1585,8 +1658,9 @@
     });
     VIEW_NAMES.forEach(function (n) { PANELS[n].el.hidden = n !== name; });
 
-    var panel = PANELS[name], key = null;
+    var panel = PANELS[name], key = null, focus = null;
     if (name === 'reader') {
+      if (parts[2] !== undefined && /^\d+$/.test(parts[2])) { focus = +parts[2]; panel.dirty = true; }
       var book = null;
       if (parts[1] !== undefined && parts[1] !== '') {
         book = bookById(parts[1]);
@@ -1601,7 +1675,7 @@
     if (panel.rendered && !panel.dirty && panel.key === key) return;
     try {
       if (name === 'library') renderPanelSync(panel, libraryView(), null);
-      else if (name === 'reader') renderPanelSync(panel, readerView(key), key);
+      else if (name === 'reader') renderPanelSync(panel, readerView(key, focus), key);
       else if (name === 'bookmarks') bookmarksView(panel, gen);
       else if (name === 'screensavers') screensaversView(panel, gen);
       else if (name === 'settings') settingsView(panel, gen);
