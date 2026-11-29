@@ -9,8 +9,10 @@
 // screen always takes its hotspot path; the "hotspot" is the host, and the
 // address it shows is where the fake WebServer listens (--http-port).
 static bool s_active = false;
+static WifiStaStatus s_staStatus;
 bool wifiStaBegin() { return false; }
 WifiStaResult wifiStaPoll(WifiSession&) { return WifiStaResult::Failed; }
+const WifiStaStatus& wifiStaStatus() { return s_staStatus; }
 void wifiStaAbort() { s_active = false; }
 WifiSession wifiBeginAccessPoint() {
   WifiSession s;

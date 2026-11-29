@@ -20,21 +20,23 @@ public:
   void touchActivity();
 
 private:
-  // Two phases:
-  //   ConnectingSta — STA association in flight; onIdleTick polls, onButton
-  //                   treats any tap as "fall back to AP".
+  // Three phases:
+  //   ConnectingSta — STA association in flight; onIdleTick polls and updates
+  //                   on status revisions, non-system buttons fall back to AP.
+  //   StartingAp    — brief transition while SoftAP starts.
   //   Ready         — session is live (STA or AP); onIdleTick services the
-  //                   HTTP server, onButton exits to the library.
-  enum class Phase { ConnectingSta, Ready };
+  //                   HTTP server, ACTION_HOME exits to the library.
+  enum class Phase { ConnectingSta, StartingAp, Ready };
 
   Phase phase_ = Phase::Ready;
-  uint32_t startedMs_ = 0;    // for the auto-exit timer (set on entry to Ready)
-  uint32_t staStartedMs_ = 0; // when wifiStaBegin() was called (for the 5s timeout)
-  WifiSession net_;           // cached session info shown by draw()
+  uint32_t startedMs_ = 0;     // for the auto-exit timer (set on entry to Ready)
+  WifiStaStatus staStatus_;    // live/last STA progress for connecting & AP transition views
+  uint32_t lastStaRev_ = 0;    // last drawn WifiStaStatus::revision
+  WifiSession net_;            // cached session info shown by draw()
 
   void beginSession();
-  void enterReady();   // server.begin + draw — used after STA success or AP setup
-  void fallbackToAp(); // abort STA in flight, bring up AP, enter Ready
+  void enterReady();                    // server.begin + draw — used after STA or AP setup
+  void fallbackToAp(bool userRequested);// abort STA in flight, bring up AP, enter Ready
   void stopSessionToLibrary();
 };
 

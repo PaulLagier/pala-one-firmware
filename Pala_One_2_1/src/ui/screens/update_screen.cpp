@@ -16,8 +16,8 @@
 #include "src/ui/screens/library_screen.h"
 #include "src/ui/sleep.h"
 #include "src/ui/widgets.h"
+#include "src/ui/wifi_connect_view.h"
 
-static constexpr uint32_t    kStaTimeoutMs  = 15000;
 static constexpr const char* kKeyOtaChannel = "cfg_ota_channel";
 
 // Static progress callback — called from OTA::download() during the blocking
@@ -67,42 +67,59 @@ void UpdateScreen::exitToLibrary() {
 // ----------------------------------------------------------------------------
 //  Lifecycle
 // ----------------------------------------------------------------------------
-void UpdateScreen::onEnter() {
-  loadChannel();
-  focusItem_         = 0;
-  remoteVersion_     = "";
-  progress_          = 0;
-  lastDrawnProgress_ = 0;
-  wifiStarted_       = false;
+void UpdateScreen::startWifiConnect() {
+  wifiStarted_ = false;
+  staStatus_   = WifiStaStatus();
+  lastStaRev_  = 0;
 
   if (!WifiCreds::has()) {
     phase_ = Phase::NoCreds;
   } else if (wifiStaBegin()) {
     wifiStarted_ = true;
     WifiProvisioning::notifyUploadSession(true);
-    phase_      = Phase::Connecting;
-    staStartMs_ = millis();
+    phase_       = Phase::Connecting;
+    staStatus_   = wifiStaStatus();
+    lastStaRev_  = staStatus_.revision;
   } else {
-    phase_ = Phase::ConnFailed;
+    staStatus_ = wifiStaStatus();
+    phase_     = Phase::ConnFailed;
   }
   draw();
+}
+
+void UpdateScreen::onEnter() {
+  loadChannel();
+  focusItem_         = 0;
+  remoteVersion_     = "";
+  progress_          = 0;
+  lastDrawnProgress_ = 0;
+
+  startWifiConnect();
 }
 
 void UpdateScreen::onIdleTick() {
   if (phase_ != Phase::Connecting) return;
 
-  WifiStaResult r = wifiStaPoll(net_);
+  const WifiStaResult r = wifiStaPoll(net_);
+  const WifiStaStatus &st = wifiStaStatus();
   if (r == WifiStaResult::Connected) {
+    staStatus_ = st;
     phase_ = Phase::Idle;
     draw();
     return;
   }
-  if (r == WifiStaResult::Failed ||
-      (uint32_t)(millis() - staStartMs_) > kStaTimeoutMs) {
+  if (r == WifiStaResult::Failed) {
+    staStatus_ = st;
     wifiEnd();
     WifiProvisioning::notifyUploadSession(false);
     wifiStarted_ = false;
     phase_ = Phase::ConnFailed;
+    draw();
+    return;
+  }
+  if (st.revision != lastStaRev_) {
+    lastStaRev_ = st.revision;
+    staStatus_ = st;
     draw();
   }
 }
@@ -111,6 +128,15 @@ void UpdateScreen::onIdleTick() {
 //  Drawing
 // ----------------------------------------------------------------------------
 void UpdateScreen::draw() {
+  if (phase_ == Phase::Connecting) {
+    drawWifiConnectingView(D_UPDATE_HEADER, staStatus_, false, D_WIFI_UPDATE_FOOTER);
+    return;
+  }
+  if (phase_ == Phase::ConnFailed) {
+    drawWifiFailedView(D_UPDATE_HEADER, staStatus_);
+    return;
+  }
+
   prepareMenuFrame();
   Font::useBody();
   int y = drawSectionHeader(D_UPDATE_HEADER);
@@ -123,18 +149,6 @@ void UpdateScreen::draw() {
     y += 14;
     u8g2.setCursor(MARGIN_X, y);
     u8g2.print(D_UPDATE_NO_CREDS_L2);
-    display.update();
-    return;
-  }
-  if (phase_ == Phase::Connecting) {
-    u8g2.setCursor(MARGIN_X, y);
-    u8g2.print(D_UPDATE_CONNECTING);
-    display.update();
-    return;
-  }
-  if (phase_ == Phase::ConnFailed) {
-    u8g2.setCursor(MARGIN_X, y);
-    u8g2.print(D_UPDATE_CONN_FAILED);
     display.update();
     return;
   }
@@ -291,6 +305,13 @@ void UpdateScreen::onButton(const ButtonEvent& e) {
   if (Gestures::isAction(e, ACTION_DARK_MODE)) {
     ScreenSettings::toggleDarkMode();
     draw();
+    return;
+  }
+
+  if (phase_ == Phase::ConnFailed) {
+    if (Gestures::isAction(e, ACTION_MENU)) {
+      startWifiConnect();
+    }
     return;
   }
 

@@ -49,6 +49,7 @@ set(TEST_SRC
   ${CMAKE_CURRENT_SOURCE_DIR}/test_display_border.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_streak_log.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_wifi_creds.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_wifi_status_util.cpp
 )
 
 add_executable(host_tests ${SUT_SRC} ${TEST_SRC})

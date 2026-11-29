@@ -9,6 +9,7 @@
 #include "src/hal/wifi_provisioning.h"
 #include "src/pure/qr_code.h"
 #include "src/pure/text_util.h"
+#include "src/pure/wifi_status_util.h"
 #include "src/state.h" // server
 #include "src/storage/library.h"
 #include "src/storage/wifi_creds.h"
@@ -17,20 +18,17 @@
 #include "src/ui/screen_settings.h"
 #include "src/ui/screens/library_screen.h"
 #include "src/ui/widgets.h"
+#include "src/ui/wifi_connect_view.h"
 #include "src/web/screensavers.h" // resetScreensaverUpload()
 #include "src/web/upload.h"       // resetBookUpload()
 
-// How long to wait for STA scan + association before falling back to AP. Long
-// enough for an async multi-profile scan + 2.4 GHz join; tapping the button
-// still switches to the hotspot immediately.
-static constexpr uint32_t kStaTimeoutMs = 8000;
 static constexpr int kLeftColMaxW = 142;
 
 static int measureUploadFont(const char *s) { return u8g2.getUTF8Width(s); }
 
-static void drawLeftLine(int &y, const char *text, int advanceY) {
+static void drawLeftLine(int &y, const char *text, int advanceY, int maxW = kLeftColMaxW) {
   Font::useToast();
-  String fitted = truncateWithEllipsis(String(text ? text : ""), kLeftColMaxW, measureUploadFont);
+  String fitted = truncateWithEllipsis(String(text ? text : ""), maxW, measureUploadFont);
   u8g2.setCursor(MARGIN_X, y);
   u8g2.print(fitted.c_str());
   y += advanceY;
@@ -70,31 +68,16 @@ static void drawQrCode(int areaX, int areaY, int areaW, int areaH, const char *p
 }
 
 // ---- Drawing --------------------------------------------------------------
-static void drawConnecting(const String &ssid) {
-  prepareMenuFrame();
-  int y = drawSectionHeader(D_UPLOAD_HEADER);
-
-  Font::useBold();
-  u8g2.setCursor(MARGIN_X, y);
-  u8g2.print(D_UPLOAD_CONNECTING);
-  y += 14;
-
-  Font::useBody();
-  u8g2.setCursor(MARGIN_X, y);
-  u8g2.print(ssid.c_str());
-  y += 18;
-
-  Font::useBody();
-  u8g2.setCursor(MARGIN_X, y);
-  u8g2.print(D_UPLOAD_HOTSPOT_HINT_L1);
-  y += 14;
-  u8g2.setCursor(MARGIN_X, y);
-  u8g2.print(D_UPLOAD_HOTSPOT_HINT_L2);
-
-  display.update();
-}
-
 void UploadScreen::draw() {
+  if (phase_ == Phase::ConnectingSta) {
+    drawWifiConnectingView(D_UPLOAD_HEADER, staStatus_, false, D_WIFI_UPLOAD_FOOTER);
+    return;
+  }
+  if (phase_ == Phase::StartingAp) {
+    drawWifiConnectingView(D_UPLOAD_HEADER, staStatus_, true, nullptr);
+    return;
+  }
+
   prepareMenuFrame();
 
   int y = drawSectionHeader(D_UPLOAD_HEADER);
@@ -105,7 +88,13 @@ void UploadScreen::draw() {
 
   char qrPayload[140] = {0};
   if (net_.mode == WifiMode::Station) {
-    drawLeftLine(y, D_UPLOAD_CONNECTED, 11);
+    const int connectedBaseline = y;
+    const int labelMaxW = net_.staRssiKnown ? (kLeftColMaxW - 19) : kLeftColMaxW;
+    drawLeftLine(y, D_UPLOAD_CONNECTED, 11, labelMaxW);
+    if (net_.staRssiKnown) {
+      drawWifiSignalBars(MARGIN_X + kLeftColMaxW - 15, connectedBaseline,
+                         wifiRssiToBars(net_.staRssi, true));
+    }
     drawLeftLine(y, net_.staSsid.c_str(), 15);
     drawLeftLine(y, D_UPLOAD_OPEN, 11);
     drawLeftLine(y, net_.primaryUrl.c_str(), 11);
@@ -161,16 +150,14 @@ void UploadScreen::beginSession() {
 
   if (wifiStaBegin()) {
     phase_ = Phase::ConnectingSta;
-    staStartedMs_ = millis();
-    String label = WifiCreds::ssid();
-    const int n = WifiCreds::count();
-    if (n > 1) {
-      label += " (+" + String(n - 1) + ")";
-    }
-    drawConnecting(label);
+    staStatus_ = wifiStaStatus();
+    lastStaRev_ = staStatus_.revision;
+    draw();
   } else {
-    // No stored creds — straight to AP, no point showing a splash for a
-    // path we know will time out.
+    // No stored creds — show brief "Starting hotspot..." step before SoftAP is ready.
+    staStatus_ = WifiStaStatus();
+    phase_ = Phase::StartingAp;
+    draw();
     net_ = wifiBeginAccessPoint();
     enterReady();
   }
@@ -183,7 +170,12 @@ void UploadScreen::enterReady() {
   draw();
 }
 
-void UploadScreen::fallbackToAp() {
+void UploadScreen::fallbackToAp(bool userRequested) {
+  if (userRequested) {
+    staStatus_ = wifiStaStatus();
+  }
+  phase_ = Phase::StartingAp;
+  draw();
   wifiStaAbort();
   net_ = wifiBeginAccessPoint();
   enterReady();
@@ -206,15 +198,8 @@ void UploadScreen::stopSessionToLibrary() {
 
 // ---- Per-iteration input + tick -------------------------------------------
 void UploadScreen::onButton(const ButtonEvent &e) {
-  if (!e.any())
+  if (!e.any() || phase_ == Phase::StartingAp)
     return;
-
-
-  // Any tap during the connecting splash means "use the hotspot instead".
-  if (phase_ == Phase::ConnectingSta) {
-    fallbackToAp();
-    return;
-  }
 
   const ButtonAction act = Gestures::actionFor(e.kind);
   if (act == ACTION_HOME) {
@@ -224,27 +209,43 @@ void UploadScreen::onButton(const ButtonEvent &e) {
   if (act == ACTION_ROTATE) {
     ScreenSettings::toggleScreenRotation();
     draw();
+    return;
   }
   if (act == ACTION_DARK_MODE) {
     ScreenSettings::toggleDarkMode();
     draw();
+    return;
+  }
+
+  // Non-system tap during the connecting screen means "use the hotspot instead".
+  if (phase_ == Phase::ConnectingSta) {
+    fallbackToAp(true);
+    return;
   }
 }
 
 void UploadScreen::onIdleTick() {
   // The main loop ticks once after onButton and before applying nextScreen.
   // Do not start a radio after an exit/cancel requested in that same tick.
-  if (nextScreen)
+  if (nextScreen || phase_ == Phase::StartingAp)
     return;
   if (phase_ == Phase::ConnectingSta) {
-    WifiStaResult r = wifiStaPoll(net_);
+    const WifiStaResult r = wifiStaPoll(net_);
+    const WifiStaStatus &st = wifiStaStatus();
     if (r == WifiStaResult::Connected) {
+      staStatus_ = st;
       enterReady();
       return;
     }
-    if (r == WifiStaResult::Failed || (uint32_t)(millis() - staStartedMs_) > kStaTimeoutMs) {
-      fallbackToAp();
+    if (r == WifiStaResult::Failed) {
+      staStatus_ = st;
+      fallbackToAp(false);
       return;
+    }
+    if (st.revision != lastStaRev_) {
+      lastStaRev_ = st.revision;
+      staStatus_ = st;
+      draw();
     }
     return; // still associating — server isn't up yet
   }

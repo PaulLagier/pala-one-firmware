@@ -2,18 +2,20 @@
 #define PALA_HAL_WIFI_H
 
 #include <Arduino.h>
+#include "src/pure/wifi_status_util.h"
 
-// Upload-session network primitives. All non-blocking — the upload screen
-// drives the STA-vs-AP decision itself with a small state machine so the
+// Upload-session network primitives. All non-blocking — the upload and update
+// screens drive the session UI using wifiStaPoll() and wifiStaStatus() so the
 // main loop stays alive throughout (button events, Improv polling, screen
-// redraws keep working through a slow STA association).
+// redraws keep working through scan and slow STA association).
 //
 // Typical sequence:
 //
 //   if (wifiStaBegin()) {
-//     // poll wifiStaPoll() each loop iteration; on Connected, take the
-//     // session. On Failed (or after the caller's own timeout) call
-//     // wifiStaAbort() and fall back to wifiBeginAccessPoint().
+//     // poll wifiStaPoll() each loop iteration; wifiStaStatus() reports live
+//     // scan/candidate progress via a monotonic `revision`. On Connected, take
+//     // the session. Per-phase timeouts are handled internally; on Failed,
+//     // call wifiStaAbort() and fall back to wifiBeginAccessPoint() or show error.
 //   } else {
 //     // no stored creds — straight to AP.
 //     session = wifiBeginAccessPoint();
@@ -34,12 +36,31 @@ struct WifiSession {
   const char* apSsid = "";    // populated in AccessPoint mode only
   const char* apPass = "";    // populated in AccessPoint mode only
   String      staSsid;        // populated in Station mode only
+  int32_t     staRssi = 0;    // populated in Station mode only
+  bool        staRssiKnown = false;
+};
+
+struct WifiStaStatus {
+  WifiStaStage   stage            = WifiStaStage::Idle;
+  uint32_t       revision         = 0;
+  int            profileCount     = 0;
+  int            scanMatched      = 0;
+  bool           scanDone         = false;
+  bool           hiddenFallback   = false;
+  int            candIdx          = 0;
+  int            candCount        = 0;
+  String         currentSsid;
+  int32_t        currentRssi      = -999;
+  bool           currentRssiKnown = false;
+  String         lastFailedSsid;
+  WifiFailReason lastFailReason   = WifiFailReason::None;
+  WifiFailReason failReason       = WifiFailReason::None;
 };
 
 enum class WifiStaResult {
-  Connecting,   // still associating — keep polling
+  Connecting,   // still scanning or associating — keep polling
   Connected,    // associated; `out` is filled, stop polling
-  Failed,       // hard error from the stack (no SSID, bad password, etc.)
+  Failed,       // all candidates failed or timed out
 };
 
 // Kick off an STA association attempt against the stored credentials.
@@ -48,10 +69,14 @@ enum class WifiStaResult {
 bool          wifiStaBegin();
 
 // Poll the in-flight STA attempt. On Connected, `out` is filled with the
-// session and the caller takes ownership. On Failed, the caller should
-// call wifiStaAbort() and fall back to AP. The caller decides when to
-// give up on Connecting (typical: 5s timeout).
+// session and the caller takes ownership. Per-phase timeouts (scan and each
+// candidate attempt) are handled internally; on Failed, all candidates have been
+// tried and the caller should abort/end or show failure details from
+// wifiStaStatus().
 WifiStaResult wifiStaPoll(WifiSession& out);
+
+// Live snapshot of the current or most recent STA connection attempt.
+const WifiStaStatus& wifiStaStatus();
 
 // Tear down an in-flight STA attempt. Cheaper than wifiEnd() because no
 // full session was ever brought up; leaves the CPU clock alone since the

@@ -9,8 +9,11 @@
 #include "src/storage/wifi_creds.h"
 
 static constexpr const char *kMdnsHost = "pala-one";
-static constexpr uint32_t kCandidateMinSettleMs = 250;
-static constexpr uint32_t kCandidateSwitchMs = 4000;
+static constexpr uint32_t kScanTimeoutMs = 5000;
+static constexpr uint32_t kCandidateMinSettleMs = 400;
+static constexpr uint32_t kHiddenFallbackTimeoutMs = 3500;
+static constexpr uint32_t kMultiCandidateTimeoutMs = 5000;
+static constexpr uint32_t kSingleCandidateTimeoutMs = 9000;
 
 namespace {
 
@@ -25,9 +28,13 @@ StaPhase s_phase = StaPhase::Idle;
 WifiProfile s_profiles[kMaxWifiNetworks];
 int s_profileCount = 0;
 WifiProfile s_candidates[kMaxWifiNetworks];
+int32_t s_candRssi[kMaxWifiNetworks] = {};
+bool s_candRssiKnown[kMaxWifiNetworks] = {};
 int s_candCount = 0;
 int s_candIdx = 0;
 uint32_t s_attemptStartMs = 0;
+uint32_t s_scanStartMs = 0;
+WifiStaStatus s_status;
 
 // Cached STA SSID so wifiStaPoll() can fill the WifiSession without going
 // back to NVS. Cleared by wifiStaAbort() / wifiEnd().
@@ -36,6 +43,23 @@ String s_staSsid;
 // True between any successful begin and the matching teardown. Drives the
 // header status icon policy; cleared on abort or end.
 bool s_wifiActive = false;
+
+WifiFailReason statusToFailReason(wl_status_t st, bool timedOut, bool hiddenFallback) {
+  switch (st) {
+  case WL_NO_SSID_AVAIL:
+    return WifiFailReason::NotFound;
+  case WL_CONNECT_FAILED:
+    return WifiFailReason::AuthFailed;
+  case WL_CONNECTION_LOST:
+    return WifiFailReason::ConnectionLost;
+  default:
+    break;
+  }
+  if (timedOut) {
+    return hiddenFallback ? WifiFailReason::NotFound : WifiFailReason::TimedOut;
+  }
+  return WifiFailReason::TimedOut;
+}
 
 bool startMdns() {
   MDNS.end();
@@ -54,6 +78,15 @@ void startCandidate(int idx) {
   s_staSsid = p.ssid;
   s_attemptStartMs = millis();
   s_phase = StaPhase::Associating;
+
+  s_status.stage = WifiStaStage::Associating;
+  s_status.candIdx = idx;
+  s_status.candCount = s_candCount;
+  s_status.currentSsid = p.ssid;
+  s_status.currentRssi = s_candRssi[idx];
+  s_status.currentRssiKnown = s_candRssiKnown[idx];
+  ++s_status.revision;
+
   const char *pass = p.pass.length() > 0 ? p.pass.c_str() : nullptr;
   WiFi.begin(p.ssid.c_str(), pass);
 }
@@ -91,14 +124,22 @@ void buildCandidatesFromScan(int scanCount) {
     ranked[j + 1] = key;
   }
 
+  s_status.scanDone = (scanCount >= 0);
+  s_status.scanMatched = rankedCount;
+  s_status.hiddenFallback = (rankedCount == 0);
+
   if (rankedCount > 0) {
     s_candCount = rankedCount;
     for (int i = 0; i < rankedCount; ++i) {
       s_candidates[i] = s_profiles[ranked[i].profileIdx];
+      s_candRssi[i] = ranked[i].rssi;
+      s_candRssiKnown[i] = true;
     }
   } else {
     // Hidden network or failed scan — fall back to most recently used profile.
     s_candidates[0] = s_profiles[0];
+    s_candRssi[0] = -999;
+    s_candRssiKnown[0] = false;
     s_candCount = 1;
   }
 }
@@ -110,6 +151,7 @@ void resetStaState() {
   s_candCount = 0;
   s_candIdx = 0;
   s_attemptStartMs = 0;
+  s_scanStartMs = 0;
   s_staSsid = "";
 }
 
@@ -117,6 +159,8 @@ void resetStaState() {
 
 // cppcheck-suppress unusedFunction
 bool wifiActive() { return s_wifiActive; }
+
+const WifiStaStatus &wifiStaStatus() { return s_status; }
 
 bool wifiStaBegin() {
   s_profileCount = WifiCreds::loadAll(s_profiles);
@@ -134,8 +178,15 @@ bool wifiStaBegin() {
   s_candCount = 0;
   s_candIdx = 0;
 
+  const uint32_t nextRev = s_status.revision + 1;
+  s_status = WifiStaStatus();
+  s_status.revision = nextRev;
+  s_status.profileCount = s_profileCount;
+
   if (s_profileCount == 1) {
     s_candidates[0] = s_profiles[0];
+    s_candRssi[0] = -999;
+    s_candRssiKnown[0] = false;
     s_candCount = 1;
     startCandidate(0);
     return true;
@@ -143,17 +194,22 @@ bool wifiStaBegin() {
 
   WiFi.scanDelete();
   WiFi.scanNetworks(/*async=*/true, /*show_hidden=*/false);
+  s_scanStartMs = millis();
   s_phase = StaPhase::Scanning;
+  s_status.stage = WifiStaStage::Scanning;
   return true;
 }
 
 WifiStaResult wifiStaPoll(WifiSession &out) {
   if (s_phase == StaPhase::Scanning) {
     const int n = WiFi.scanComplete();
-    if (n == WIFI_SCAN_RUNNING) {
+    const bool scanTimedOut =
+        (n == WIFI_SCAN_RUNNING) &&
+        (static_cast<uint32_t>(millis() - s_scanStartMs) >= kScanTimeoutMs);
+    if (n == WIFI_SCAN_RUNNING && !scanTimedOut) {
       return WifiStaResult::Connecting;
     }
-    buildCandidatesFromScan(n);
+    buildCandidatesFromScan(scanTimedOut ? -1 : n);
     WiFi.scanDelete();
     startCandidate(0);
     return WifiStaResult::Connecting;
@@ -172,6 +228,8 @@ WifiStaResult wifiStaPoll(WifiSession &out) {
 
     out.mode = WifiMode::Station;
     out.staSsid = s_staSsid;
+    out.staRssi = WiFi.RSSI();
+    out.staRssiKnown = true;
     if (mdnsOk) {
       out.primaryUrl = String("http://") + kMdnsHost + ".local";
       out.fallbackUrl = String("http://") + ip.toString();
@@ -179,22 +237,38 @@ WifiStaResult wifiStaPoll(WifiSession &out) {
       out.primaryUrl = String("http://") + ip.toString();
       out.fallbackUrl = "";
     }
+    s_status.stage = WifiStaStage::Connected;
+    s_status.currentRssi = out.staRssi;
+    s_status.currentRssiKnown = true;
+    ++s_status.revision;
     s_phase = StaPhase::Idle;
     return WifiStaResult::Connected;
   }
 
-  const uint32_t elapsed = (uint32_t)(millis() - s_attemptStartMs);
+  const uint32_t elapsed = static_cast<uint32_t>(millis() - s_attemptStartMs);
+  const uint32_t candLimitMs = s_status.hiddenFallback
+                                   ? kHiddenFallbackTimeoutMs
+                                   : (s_candCount > 1 ? kMultiCandidateTimeoutMs
+                                                      : kSingleCandidateTimeoutMs);
   const bool hardFailure = (elapsed >= kCandidateMinSettleMs) &&
                            (st == WL_NO_SSID_AVAIL || st == WL_CONNECT_FAILED ||
                             st == WL_CONNECTION_LOST);
-  const bool candTimedOut = (s_candIdx + 1 < s_candCount) && (elapsed >= kCandidateSwitchMs);
+  const bool candTimedOut = (elapsed >= candLimitMs);
 
   if (hardFailure || candTimedOut) {
+    const WifiFailReason reason =
+        statusToFailReason(st, candTimedOut, s_status.hiddenFallback);
+    s_status.lastFailedSsid = s_staSsid;
+    s_status.lastFailReason = reason;
     if (s_candIdx + 1 < s_candCount) {
       WiFi.disconnect(false, false);
       startCandidate(s_candIdx + 1);
       return WifiStaResult::Connecting;
     }
+    s_status.stage = WifiStaStage::Failed;
+    s_status.failReason = reason;
+    ++s_status.revision;
+    s_phase = StaPhase::Idle;
     return WifiStaResult::Failed;
   }
 
