@@ -19,6 +19,20 @@ bool isMarkdownBookPath(const String& s);
 // book, `ext` is not ".txt" or ".md", or the result exceeds BookInfo::path[MAX_FILE_NAME].
 String bookPathWithExt(const String& path, const char* ext);
 
+// Bytes kept in book file names. Excludes '"' and '\\' because names are sent
+// inside a quoted Content-Disposition filename.
+bool isAllowedBookNameByte(uint8_t c);
+
+// Sanitize a user-entered book title into a file stem: same byte set as
+// sanitizeUploadedFilename, trailing book extensions stripped so a title
+// cannot change the book's format. Returns "" if nothing usable remains.
+String sanitizeBookTitle(const String& title);
+
+// Same directory and extension as `path`, with `stem` as the file stem.
+// Empty if `path` is not a catalogued book, `stem` is empty, or the result
+// exceeds BookInfo::path[MAX_FILE_NAME].
+String bookPathWithTitle(const String& path, const String& stem);
+
 // Last "/" component. "/a/b/c" -> "c", "c" -> "c".
 String lastPathComponent(const String& path);
 

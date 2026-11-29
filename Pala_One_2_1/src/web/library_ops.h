@@ -15,8 +15,12 @@ struct WebOp {
 
 WebOp createLibraryFolder(const String &rawFolder);
 WebOp deleteLibraryFolder(const String &rawFolder);
+// Moves the whole folder (books and subfolders); progress and bookmarks follow.
+WebOp renameLibraryFolder(const String &rawFrom, const String &rawTo);
 WebOp deleteLibraryBook(int id);
 WebOp moveLibraryBook(int id, const String &rawFolder);
+// Renames the file stem; folder and extension stay, as do progress and bookmarks.
+WebOp renameLibraryBook(int id, const String &title);
 // `format` is "md" or "txt"; packed books keep compression (.pbt <-> .md.pbt).
 WebOp setLibraryBookFormat(int id, const String &format);
 // `page` is 1-based, as shown to users.

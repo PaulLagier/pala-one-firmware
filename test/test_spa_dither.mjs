@@ -29,6 +29,33 @@ for (const b of fsBits) {
 }
 assert(ones > 1000 && ones < fsBits.length - 1000);
 
+// Every method renders mid-grey as a roughly even mix, with and without
+// serpentine scanning.
+for (const method of dither.METHODS) {
+  for (const serpentine of [false, true]) {
+    if (method === 'threshold') continue;
+    const out = dither.dither(mid, method, 128, false, serpentine);
+    const white = out.reduce((a, b) => a + b, 0) / out.length;
+    assert(white > 0.4 && white < 0.6, `${method} serpentine=${serpentine}: ${white}`);
+  }
+}
+// Pure black and white stay solid for every method.
+for (const method of dither.METHODS) {
+  assert(dither.dither(new Float32Array(dither.W * dither.H).fill(0), method, 128).every(b => b === 0), method + ' black');
+  assert(dither.dither(new Float32Array(dither.W * dither.H).fill(255), method, 128).every(b => b === 1), method + ' white');
+}
+// Ordered dithering tiles its matrix: a 25% grey gives exactly 4 of 16 white per 4x4 cell.
+const quarter = dither.dither(new Float32Array(dither.W * dither.H).fill(64), 'bayer4', 128);
+let cell = 0;
+for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) cell += quarter[y * dither.W + x];
+assert.equal(cell, 4);
+// The threshold slider biases ordered patterns too.
+const darker = dither.dither(mid, 'bayer8', 200).reduce((a, b) => a + b, 0);
+const lighter = dither.dither(mid, 'bayer8', 60).reduce((a, b) => a + b, 0);
+assert(darker < lighter);
+// Unknown methods fall back to a plain threshold.
+assert.deepEqual(dither.dither(mid, 'nope', 128), dither.dither(mid, 'threshold', 128));
+
 const invBits = dither.dither(mid, 'threshold', 128, true);
 assert.equal(invBits[0], 1);
 

@@ -23,21 +23,58 @@
     return out;
   }
 
-  // 1 = white. `method` is 'threshold' or 'floyd'.
-  function dither(levels, method, threshold, invert) {
+  // Error-diffusion kernels: [dx, dy, weight] taps and their divisor.
+  var DIFFUSE = {
+    floyd: { div: 16, taps: [[1, 0, 7], [-1, 1, 3], [0, 1, 5], [1, 1, 1]] },
+    atkinson: { div: 8, taps: [[1, 0, 1], [2, 0, 1], [-1, 1, 1], [0, 1, 1], [1, 1, 1], [0, 2, 1]] },
+    jarvis: { div: 48, taps: [[1, 0, 7], [2, 0, 5], [-2, 1, 3], [-1, 1, 5], [0, 1, 7], [1, 1, 5], [2, 1, 3],
+      [-2, 2, 1], [-1, 2, 3], [0, 2, 5], [1, 2, 3], [2, 2, 1]] },
+    stucki: { div: 42, taps: [[1, 0, 8], [2, 0, 4], [-2, 1, 2], [-1, 1, 4], [0, 1, 8], [1, 1, 4], [2, 1, 2],
+      [-2, 2, 1], [-1, 2, 2], [0, 2, 4], [1, 2, 2], [2, 2, 1]] },
+    burkes: { div: 32, taps: [[1, 0, 8], [2, 0, 4], [-2, 1, 2], [-1, 1, 4], [0, 1, 8], [1, 1, 4], [2, 1, 2]] },
+    sierra: { div: 32, taps: [[1, 0, 5], [2, 0, 3], [-2, 1, 2], [-1, 1, 4], [0, 1, 5], [1, 1, 4], [2, 1, 2],
+      [-1, 2, 2], [0, 2, 3], [1, 2, 2]] },
+    sierraLite: { div: 4, taps: [[1, 0, 2], [-1, 1, 1], [0, 1, 1]] }
+  };
+  function bayer(n) {
+    if (n === 1) return [[0]];
+    var half = bayer(n / 2), out = [];
+    for (var y = 0; y < n; y++) {
+      out.push([]);
+      for (var x = 0; x < n; x++) {
+        var v = 4 * half[y % (n / 2)][x % (n / 2)];
+        out[y].push(v + [[0, 2], [3, 1]][y < n / 2 ? 0 : 1][x < n / 2 ? 0 : 1]);
+      }
+    }
+    return out;
+  }
+  var ORDERED = {
+    bayer2: bayer(2), bayer4: bayer(4), bayer8: bayer(8),
+    halftone: [[12, 5, 6, 13], [4, 0, 1, 7], [11, 3, 2, 8], [15, 10, 9, 14]]
+  };
+  var METHODS = ['floyd', 'atkinson', 'jarvis', 'stucki', 'burkes', 'sierra', 'sierraLite', 'bayer2', 'bayer4', 'bayer8', 'halftone', 'threshold'];
+
+  // 1 = white. `method` is one of METHODS; unknown names fall back to a plain
+  // threshold. Ordered patterns are centred on `threshold`, so it still acts
+  // as a brightness bias. `serpentine` alternates the scan direction of
+  // error diffusion, which breaks up its diagonal "worm" artefacts.
+  function dither(levels, method, threshold, invert, serpentine) {
     var t = threshold == null ? 128 : threshold, bits = new Uint8Array(W * H);
-    var work = method === 'floyd' ? Float32Array.from(levels) : levels;
+    var kernel = DIFFUSE[method], matrix = ORDERED[method];
+    var work = kernel ? Float32Array.from(levels) : levels;
+    var n = matrix ? matrix.length : 0, cells = n * n;
     for (var y = 0; y < H; y++) {
-      for (var x = 0; x < W; x++) {
-        var p = y * W + x, old = work[p], white = old >= t;
+      var reverse = kernel && serpentine && (y & 1);
+      for (var i = 0; i < W; i++) {
+        var x = reverse ? W - 1 - i : i, p = y * W + x, old = work[p];
+        var cut = matrix ? t + ((matrix[y % n][x % n] + 0.5) / cells - 0.5) * 255 : t;
+        var white = old >= cut;
         bits[p] = white !== !!invert ? 1 : 0;
-        if (method !== 'floyd') continue;
-        var err = old - (white ? 255 : 0);
-        if (x + 1 < W) work[p + 1] += err * 7 / 16;
-        if (y + 1 < H) {
-          if (x > 0) work[p + W - 1] += err * 3 / 16;
-          work[p + W] += err * 5 / 16;
-          if (x + 1 < W) work[p + W + 1] += err / 16;
+        if (!kernel) continue;
+        var err = (old - (white ? 255 : 0)) / kernel.div;
+        for (var k = 0; k < kernel.taps.length; k++) {
+          var tap = kernel.taps[k], tx = x + (reverse ? -tap[0] : tap[0]), ty = y + tap[1];
+          if (tx >= 0 && tx < W && ty < H) work[ty * W + tx] += err * tap[2];
         }
       }
     }
@@ -87,5 +124,5 @@
     };
   }
 
-  P.dither = { W: W, H: H, ROW: ROW, BYTES: BYTES, grey: grey, dither: dither, pack: pack, unpack: unpack, toRgba: toRgba, place: place };
+  P.dither = { W: W, H: H, ROW: ROW, BYTES: BYTES, METHODS: METHODS, grey: grey, dither: dither, pack: pack, unpack: unpack, toRgba: toRgba, place: place };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

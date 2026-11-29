@@ -28,6 +28,50 @@ String bookPathWithExt(const String& path, const char* ext) {
   return out;
 }
 
+bool isAllowedBookNameByte(uint8_t c) {
+  if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c >= 128)
+    return true;
+  switch (c) {
+    case '_': case '-': case ' ': case '.':
+    case ',': case ';': case '\'': case '!': case '(': case ')': case '&':
+      return true;
+    default:
+      return false;
+  }
+}
+
+String sanitizeBookTitle(const String& title) {
+  String clean;
+  clean.reserve(title.length());
+  for (size_t i = 0; i < title.length(); i++) {
+    uint8_t c = (uint8_t)title[i];
+    if (isAllowedBookNameByte(c)) {
+      clean += (char)c;
+    } else {
+      clean += '_';
+    }
+  }
+  while (clean.indexOf("..") >= 0) clean.replace("..", ".");
+  for (;;) {
+    clean.trim();
+    while (clean.startsWith(".")) clean.remove(0, 1);
+    while (clean.endsWith(".")) clean.remove(clean.length() - 1);
+    String stripped = stripTxtExt(clean);
+    if (stripped == clean) break;
+    clean = stripped;
+  }
+  return clean;
+}
+
+String bookPathWithTitle(const String& path, const String& stem) {
+  if (!isBookFilename(path) || stem.length() == 0) return String();
+  String ext = path.substring(stripTxtExt(path).length());
+  int slash = path.lastIndexOf('/');
+  String out = path.substring(0, slash + 1) + stem + ext;
+  if (out.length() >= MAX_FILE_NAME) return String();
+  return out;
+}
+
 String lastPathComponent(const String& path) {
   int slash = path.lastIndexOf('/');
   return (slash >= 0) ? path.substring(slash + 1) : path;
@@ -110,11 +154,7 @@ String sanitizeUploadedFilename(String fname) {
   clean.reserve(fname.length());
   for (size_t i = 0; i < fname.length(); i++) {
     uint8_t c = (uint8_t)fname[i];
-    if ((c >= 'a' && c <= 'z') ||
-        (c >= 'A' && c <= 'Z') ||
-        (c >= '0' && c <= '9') ||
-        c == '_' || c == '-' || c == ' ' || c == '.' ||
-        c >= 128) {
+    if (isAllowedBookNameByte(c)) {
       clean += (char)c;
     } else {
       clean += '_';

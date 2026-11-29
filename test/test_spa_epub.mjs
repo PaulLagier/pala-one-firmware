@@ -71,3 +71,23 @@ const emptyEpub = epub({chapters: [{id: 'c1', href: 'c1.xhtml', html: xhtml('<sc
 await assert.rejects(parser.parse(emptyEpub, {parse: parseMarkup}), e => e.code === 'empty');
 
 console.log('test_spa_epub: passed');
+
+const {app} = loadSpa('spa.js');
+const upload = await app.prepareUpload('my_download (1).epub', sampleBytes, {pack: false, epubFormat: 'md', parse: parseMarkup});
+assert.equal(upload.name, 'my_download (1).md', 'EPUB uploads keep the file name, not the EPUB title');
+assert.equal(upload.title, 'Storm Night', 'EPUB title is still reported for the queue');
+assert.equal(app.bookTitle('/books/a/My_Book.md.pbt'), 'My Book');
+
+// Reader: chunks start right after a line break and cover the whole text.
+const longText = Array.from({length: 400}, (_, i) => 'Line ' + i + ' of the book.').join('\n');
+const starts = app.textChunks(longText, 1000);
+assert.equal(starts[0], 0);
+for (const s of starts.slice(1)) assert.equal(longText[s - 1], '\n');
+assert(starts.length > 5 && starts.every((s, i) => i === 0 || s > starts[i - 1]));
+assert.deepEqual(app.textChunks('short', 1000), [0]);
+
+const mdChapters = app.chapterList('# One\ntext\n## *Two*\nmore\n#### too deep\n');
+assert.deepEqual(mdChapters.map(c => c.title), ['One', 'Two']);
+assert.equal(mdChapters[1].start, '# One\ntext\n'.length);
+const txtChapters = app.chapterList('Intro\nCHAPTER I\nIt was.\n  Chapter 2. The Storm\nend\nchapters are not headings here');
+assert.deepEqual(txtChapters.map(c => c.title), ['CHAPTER I', 'Chapter 2. The Storm']);

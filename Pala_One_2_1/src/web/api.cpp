@@ -209,6 +209,13 @@ void handleDeleteFolder() {
   sendOp(deleteLibraryFolder(String(body["folder"] | "")));
 }
 
+void handleRenameFolder() {
+  JsonDocument body;
+  if (!readJsonBody(body))
+    return;
+  sendOp(renameLibraryFolder(String(body["folder"] | ""), String(body["to"] | "")));
+}
+
 void handleMoveBook() {
   JsonDocument body;
   if (!readJsonBody(body))
@@ -221,6 +228,13 @@ void handleDeleteBook() {
   if (!readJsonBody(body))
     return;
   sendOp(deleteLibraryBook(bookFromBody(body)));
+}
+
+void handleRenameBook() {
+  JsonDocument body;
+  if (!readJsonBody(body))
+    return;
+  sendOp(renameLibraryBook(bookFromBody(body), String(body["title"] | "")));
 }
 
 void handleBookFormat() {
@@ -319,8 +333,10 @@ void registerApiRoutes() {
   server.on("/api/library", HTTP_GET, handleLibrary);
   server.on("/api/folders", HTTP_POST, handleCreateFolder);
   server.on("/api/folders/delete", HTTP_POST, handleDeleteFolder);
+  server.on("/api/folders/rename", HTTP_POST, handleRenameFolder);
   server.on("/api/books/move", HTTP_POST, handleMoveBook);
   server.on("/api/books/delete", HTTP_POST, handleDeleteBook);
+  server.on("/api/books/rename", HTTP_POST, handleRenameBook);
   server.on("/api/books/format", HTTP_POST, handleBookFormat);
   server.on("/api/books/jump", HTTP_POST, handleBookJump);
   server.on("/api/bookmarks", HTTP_GET, handleBookmarks);

@@ -156,7 +156,7 @@
   function fileName(stem, ext, limit) {
     limit = (limit || 89) - 1;
     var clean = String(stem || '').normalize('NFC').replace(/[\u0000-\u001f\u007f]/g, '')
-      .replace(/[^A-Za-z0-9_\- .\u0080-\uffff]/g, '_');
+      .replace(/[^A-Za-z0-9_\- .,;'!()&\u0080-\uffff]/g, '_');
     for (;;) {
       var next = clean.replace(/\.(txt|md|markdown|epub|pbt)$/i, '');
       if (next === clean) break;

@@ -137,7 +137,8 @@ TEST_CASE("sanitizeUploadedFilename") {
   CHECK(sanitizeUploadedFilename("path/to/notes.md") == "notes.md");
   CHECK(sanitizeUploadedFilename("..hidden.txt") == "hidden.txt");
   CHECK(sanitizeUploadedFilename("with..parent.txt") == "withparent.txt");
-  CHECK(sanitizeUploadedFilename("weird!@#chars.txt") == "weird___chars.txt");
+  CHECK(sanitizeUploadedFilename("weird!@#chars.txt") == "weird!__chars.txt");
+  CHECK(sanitizeUploadedFilename("Moby Dick; or, The Whale.txt") == "Moby Dick; or, The Whale.txt");
   // Numeric, punctuation in middle stays as filename
   CHECK(sanitizeUploadedFilename("a1-b2.txt") == "a1-b2.txt");
   CHECK(sanitizeUploadedFilename("a1-b2.md") == "a1-b2.md");
@@ -171,4 +172,36 @@ TEST_CASE("Packed book filenames preserve extension and fit catalog paths") {
   auto cleanMd = sanitizeUploadedFilename(longName + ".md.pbt");
   CHECK(cleanMd.endsWith(".md.pbt"));
   CHECK(cleanMd.length() < MAX_UPLOAD_FILE_NAME);
+}
+
+TEST_CASE("sanitizeBookTitle keeps readable titles and strips book extensions") {
+  CHECK(sanitizeBookTitle("Pride and Prejudice") == "Pride and Prejudice");
+  CHECK(sanitizeBookTitle("  Mr. Darcy  ") == "Mr. Darcy");
+  CHECK(sanitizeBookTitle("Café Müller") == "Café Müller");
+  CHECK(sanitizeBookTitle("a/b:c") == "a_b_c");
+  CHECK(sanitizeBookTitle("Moby Dick; or, The Whale") == "Moby Dick; or, The Whale");
+  CHECK(sanitizeBookTitle("Rock 'n' Roll (Live) & More!") == "Rock 'n' Roll (Live) & More!");
+  CHECK(sanitizeBookTitle("say \"hi\" \\ bye") == "say _hi_ _ bye");
+  CHECK(sanitizeBookTitle("notes.md") == "notes");
+  CHECK(sanitizeBookTitle("notes.md.pbt") == "notes");
+  CHECK(sanitizeBookTitle("notes.txt.md ") == "notes");
+  CHECK(sanitizeBookTitle("..hidden..") == "hidden");
+  CHECK(sanitizeBookTitle("a...b") == "a.b");
+  CHECK(sanitizeBookTitle("   ") == "");
+  CHECK(sanitizeBookTitle(".md") == "md");
+  CHECK(sanitizeBookTitle("") == "");
+}
+
+TEST_CASE("bookPathWithTitle keeps folder and extension") {
+  CHECK(bookPathWithTitle("/books/a/old.txt", "New") == "/books/a/New.txt");
+  CHECK(bookPathWithTitle("/books/old.md", "New Title") == "/books/New Title.md");
+  CHECK(bookPathWithTitle("/books/old.pbt", "New") == "/books/New.pbt");
+  CHECK(bookPathWithTitle("/books/x/y/old.md.pbt", "New") == "/books/x/y/New.md.pbt");
+  CHECK(bookPathWithTitle("/books/old.pdf", "New") == "");
+  CHECK(bookPathWithTitle("/books/old.txt", "") == "");
+
+  String stem;
+  while (("/books/" + stem + ".md.pbt").length() < MAX_FILE_NAME - 1) stem += "x";
+  CHECK(bookPathWithTitle("/books/old.md.pbt", stem).length() == MAX_FILE_NAME - 1);
+  CHECK(bookPathWithTitle("/books/old.md.pbt", stem + "x") == "");
 }

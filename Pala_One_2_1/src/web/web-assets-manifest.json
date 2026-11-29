@@ -3,20 +3,20 @@
     {
       "name": "SpaCss",
       "file": "spa.css",
-      "url": "/assets/spa.2b75e07140ab.css",
-      "rawBytes": 14856,
-      "gzipBytes": 3850,
-      "rawSHA256": "2b75e07140ab15e9d316453da1760a911174079f8484ca22dae786de1fa217db",
-      "gzipSHA256": "b0b7a5e159a191aeef2a49d8961069b0d645e2417ea1f8fe0402fa74bf7a3afa"
+      "url": "/assets/spa.58b4fad10603.css",
+      "rawBytes": 18210,
+      "gzipBytes": 4261,
+      "rawSHA256": "58b4fad106037159804d37f5ef551affed30ab6de56ce19185e92d957cb6bde0",
+      "gzipSHA256": "eb9f4f68675368edce8be7f10a5eb283fa78760721bf1330e8670b47141eca34"
     },
     {
       "name": "SpaJs",
       "file": "spa.js",
-      "url": "/assets/spa.e9e2cb131de3.js",
-      "rawBytes": 131612,
-      "gzipBytes": 36921,
-      "rawSHA256": "e9e2cb131de30b9e227a9951616010b34ef82cb103da7f2137066c7f39eab879",
-      "gzipSHA256": "d293eb69e6ec9915fcae5371c6972f0309b24cef3b96f75bcd61d58043cd85ab",
+      "url": "/assets/spa.d2e167bf5a6a.js",
+      "rawBytes": 150293,
+      "gzipBytes": 42431,
+      "rawSHA256": "d2e167bf5a6a802fcc16c80bdf5bc84d3c6341f78a5a26aacfb0e87fae91c7e2",
+      "gzipSHA256": "60804743a549ccbb277950411153c95f3bc0fe4f7a705141bafa38d5193898b6",
       "files": [
         "spa-pbt.js",
         "spa-epub.js",
@@ -27,14 +27,14 @@
     {
       "name": "SpaHtml",
       "file": "spa.html",
-      "url": "/assets/spa.1e1a037b249e.html",
-      "rawBytes": 1760,
-      "gzipBytes": 832,
-      "rawSHA256": "1e1a037b249eef43b208b710dc4624a58acf5230fa1981d5e02be16d8b9725a0",
-      "gzipSHA256": "27cccfefde319f74c0dffbfe33a6b9f95ab7018af49e1c91f034c247e851d906",
+      "url": "/assets/spa.92598a2fdb54.html",
+      "rawBytes": 1706,
+      "gzipBytes": 811,
+      "rawSHA256": "92598a2fdb54bd26c471bfef210109ff8098fe594b97e943d426d8bf1c1e64ca",
+      "gzipSHA256": "7f3dacdc471ee4c0e2d5776e3e3b562654e66aa71da1cde3f13dcf614b3288f3",
       "template": true
     }
   ],
-  "rawBytes": 148228,
-  "gzipBytes": 41603
+  "rawBytes": 170209,
+  "gzipBytes": 47503
 }

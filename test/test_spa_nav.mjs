@@ -441,7 +441,7 @@ const callsPreLang = H.calls.length;
 H.deBtn.click();
 await settle();
 assert.equal(H.calls.length, callsPreLang, 'language switch makes 0 network calls');
-assert(H.subEl.textContent.includes('frei von'), 'header subtitle translated to German');
+assert.equal(collectBy(H.doc.getElementById('nav'), el => el.tagName === 'A')[0].textContent, 'Bibliothek', 'nav translated to German');
 H.enBtn.click();
 await settle();
 

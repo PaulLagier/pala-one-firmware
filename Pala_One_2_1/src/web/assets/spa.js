@@ -7,7 +7,7 @@
 
   var DICT = {
     en: {
-      'nav.library': 'Library', 'nav.reader': 'Read & find', 'nav.bookmarks': 'Bookmarks', 'nav.screensavers': 'Screensavers', 'nav.settings': 'Settings',
+      'nav.library': 'Library', 'nav.reader': 'Read', 'nav.bookmarks': 'Bookmarks', 'nav.screensavers': 'Screensavers', 'nav.settings': 'Settings',
       'theme.dark': 'Dark', 'theme.light': 'Light', 'loading': 'Loading…', 'save': 'Save', 'saved': 'Saved', 'cancel': 'Cancel', 'delete': 'Delete', 'download': 'Download',
       'confirm.delete': 'Delete “%1”?', 'err.network': 'The device did not answer. Is it still on the Upload screen?', 'err.generic': 'Something went wrong',
       'storage': 'Storage', 'storage.free': '%1 free of %2', 'books': 'Books', 'folders': 'Folders', 'free': 'Free', 'firmware': 'Firmware',
@@ -26,13 +26,23 @@
       'book.asMd': 'Render as Markdown', 'book.pack': 'Pack', 'book.packAll': 'Pack existing (%1)', 'book.packing': 'Packing %1 of %2: %3',
       'book.packed': '%1 books packed, %2 freed', 'book.packHint': 'Uncompressed books are packed in this browser; progress, bookmarks and folders stay.',
       'book.asTxt': 'Render as plain text', 'book.moved': 'Moved', 'book.deleted': 'Deleted',
+      'book.open': 'Open', 'book.noneHere': 'No books here.', 'folder.rename': 'Rename folder', 'folder.delete': 'Delete folder', 'folder.renamed': 'Folder renamed', 'folder.newName': 'New name',
+      'add.packed': 'Packed', 'add.plain': 'Uncompressed', 'add.mdShort': 'Markdown', 'add.txtShort': 'Plain text', 'ss.chooseImage': 'Choose image…', 'ss.noFile': 'No image chosen',
+      'ss.tone': 'Tone', 'ss.position': 'Position',
+      'book.title': 'Title', 'book.rename': 'Rename', 'book.renamed': 'Renamed', 'book.titleHint': 'Renames the file. Progress and bookmarks stay.',
       'read.choose': 'Choose a book', 'read.loaded': '%1 loaded', 'read.find': 'Find in book', 'read.go': 'Find', 'read.hits': '%1 matches', 'read.more': 'first %1 shown',
-      'read.none': 'No matches', 'read.jump': 'Open the device here', 'read.jumped': 'The device will open at byte %1', 'read.page': 'Go to page', 'read.pageSet': 'The device will open at page %1',
+      'read.none': 'No matches', 'read.jump': 'Open the device here', 'read.jumped': 'Saved. The device continues here.', 'read.page': 'Go to page', 'read.pageSet': 'The device will open at page %1',
       'read.current': 'Current page on device: %1',
+      'read.deviceAt': 'Device is at %1', 'read.prev': 'Previous match', 'read.next': 'Next match', 'read.count': '%1 / %2', 'read.chapters': 'Jump to chapter…', 'read.progress': 'Position in book',
+      'read.toDevice': 'Show device position', 'read.here': 'Continue on device from here', 'read.pinHint': 'Click anywhere in the text to choose where the device continues.',
+      'read.download': 'Download text', 'read.pick': 'Pick a book to read, search and jump around in it.', 'read.loading': 'Loading the book…',
       'bm.none': 'No bookmarks yet. Set them on the device while reading.', 'bm.export': 'Export all', 'bm.show': 'Show page', 'bm.page': 'Page %1',
       'ss.editor': 'Make a screensaver', 'ss.source': 'Image or .bin', 'ss.fit': 'Fit', 'ss.fill': 'Fill', 'ss.rotate': 'Rotate', 'ss.reset': 'Reset', 'ss.zoom': 'Zoom',
       'ss.panX': 'Move ←→', 'ss.panY': 'Move ↑↓', 'ss.brightness': 'Brightness', 'ss.contrast': 'Contrast', 'ss.threshold': 'Threshold', 'ss.method': 'Dithering',
-      'ss.floyd': 'Floyd–Steinberg', 'ss.thresholdOnly': 'Threshold only', 'ss.invert': 'Invert', 'ss.dest': 'Save to', 'ss.auto': 'Next free slot', 'ss.single': 'Single image',
+      'ss.floyd': 'Floyd–Steinberg', 'ss.thresholdOnly': 'Threshold only', 'ss.invert': 'Invert',
+      'ss.diffusion': 'Error diffusion', 'ss.pattern': 'Pattern', 'ss.none': 'None', 'ss.atkinson': 'Atkinson (crisp, high contrast)',
+      'ss.jarvis': 'Jarvis–Judice–Ninke (smooth)', 'ss.stucki': 'Stucki (sharp)', 'ss.burkes': 'Burkes', 'ss.sierra': 'Sierra', 'ss.sierraLite': 'Sierra Lite',
+      'ss.bayer': 'Bayer %1 (ordered)', 'ss.halftone': 'Halftone dots', 'ss.serpentine': 'Serpentine scan (fewer streaks)', 'ss.dest': 'Save to', 'ss.auto': 'Next free slot', 'ss.single': 'Single image',
       'ss.slot': 'Slot %1', 'ss.upload': 'Send to device', 'ss.sent': 'Screensaver saved', 'ss.noImage': 'Choose an image first', 'ss.mode': 'Rotation', 'ss.modeSingle': 'Single image',
       'ss.modeCycle': 'Cycle through slots', 'ss.modeShuffle': 'Shuffle slots', 'ss.slots': 'Slots', 'ss.empty': 'empty', 'ss.use': 'Use as single', 'ss.noSingle': 'No single image yet.',
       'ss.hint': 'Drag to move, scroll or pinch to zoom. 250 × 122 pixels, black and white.', 'ss.full': 'All slots are full',
@@ -56,7 +66,7 @@
       'st.uptime': 'Uptime', 'st.heap': 'Free memory', 'st.network': 'Network', 'st.sta': 'Wi-Fi %1', 'st.ap': 'Own hotspot', 'st.off': 'Offline', 'st.build': 'Build'
     },
     de: {
-      'nav.library': 'Bibliothek', 'nav.reader': 'Lesen & suchen', 'nav.bookmarks': 'Lesezeichen', 'nav.screensavers': 'Bildschirmschoner', 'nav.settings': 'Einstellungen',
+      'nav.library': 'Bibliothek', 'nav.reader': 'Lesen', 'nav.bookmarks': 'Lesezeichen', 'nav.screensavers': 'Bildschirmschoner', 'nav.settings': 'Einstellungen',
       'theme.dark': 'Dunkel', 'theme.light': 'Hell', 'loading': 'Lädt…', 'save': 'Speichern', 'saved': 'Gespeichert', 'cancel': 'Abbrechen', 'delete': 'Löschen', 'download': 'Herunterladen',
       'confirm.delete': '„%1“ löschen?', 'err.network': 'Das Gerät antwortet nicht. Ist noch der Upload-Bildschirm offen?', 'err.generic': 'Etwas ist schiefgelaufen',
       'storage': 'Speicher', 'storage.free': '%1 frei von %2', 'books': 'Bücher', 'folders': 'Ordner', 'free': 'Frei', 'firmware': 'Firmware',
@@ -75,13 +85,23 @@
       'book.asMd': 'Als Markdown darstellen', 'book.pack': 'Packen', 'book.packAll': 'Vorhandene packen (%1)', 'book.packing': 'Packe %1 von %2: %3',
       'book.packed': '%1 Bücher gepackt, %2 frei geworden', 'book.packHint': 'Unkomprimierte Bücher werden in diesem Browser gepackt; Fortschritt, Lesezeichen und Ordner bleiben.',
       'book.asTxt': 'Als reinen Text darstellen', 'book.moved': 'Verschoben', 'book.deleted': 'Gelöscht',
+      'book.open': 'Öffnen', 'book.noneHere': 'Hier sind keine Bücher.', 'folder.rename': 'Ordner umbenennen', 'folder.delete': 'Ordner löschen', 'folder.renamed': 'Ordner umbenannt', 'folder.newName': 'Neuer Name',
+      'add.packed': 'Gepackt', 'add.plain': 'Unkomprimiert', 'add.mdShort': 'Markdown', 'add.txtShort': 'Reiner Text', 'ss.chooseImage': 'Bild wählen…', 'ss.noFile': 'Kein Bild gewählt',
+      'ss.tone': 'Tonwerte', 'ss.position': 'Position',
+      'book.title': 'Titel', 'book.rename': 'Umbenennen', 'book.renamed': 'Umbenannt', 'book.titleHint': 'Benennt die Datei um. Fortschritt und Lesezeichen bleiben.',
       'read.choose': 'Buch wählen', 'read.loaded': '%1 geladen', 'read.find': 'Im Buch suchen', 'read.go': 'Suchen', 'read.hits': '%1 Treffer', 'read.more': 'die ersten %1 angezeigt',
-      'read.none': 'Keine Treffer', 'read.jump': 'Gerät hier öffnen', 'read.jumped': 'Das Gerät öffnet bei Byte %1', 'read.page': 'Zu Seite', 'read.pageSet': 'Das Gerät öffnet auf Seite %1',
+      'read.none': 'Keine Treffer', 'read.jump': 'Gerät hier öffnen', 'read.jumped': 'Gespeichert. Das Gerät liest hier weiter.', 'read.page': 'Zu Seite', 'read.pageSet': 'Das Gerät öffnet auf Seite %1',
       'read.current': 'Aktuelle Seite auf dem Gerät: %1',
+      'read.deviceAt': 'Gerät ist bei %1', 'read.prev': 'Vorheriger Treffer', 'read.next': 'Nächster Treffer', 'read.count': '%1 / %2', 'read.chapters': 'Zu Kapitel springen…', 'read.progress': 'Position im Buch',
+      'read.toDevice': 'Geräteposition zeigen', 'read.here': 'Auf dem Gerät hier weiterlesen', 'read.pinHint': 'Irgendwo in den Text klicken, um festzulegen, wo das Gerät weitermacht.',
+      'read.download': 'Text herunterladen', 'read.pick': 'Buch wählen, um darin zu lesen, zu suchen und zu springen.', 'read.loading': 'Buch wird geladen…',
       'bm.none': 'Noch keine Lesezeichen. Sie werden beim Lesen auf dem Gerät gesetzt.', 'bm.export': 'Alle exportieren', 'bm.show': 'Seite zeigen', 'bm.page': 'Seite %1',
       'ss.editor': 'Bildschirmschoner erstellen', 'ss.source': 'Bild oder .bin', 'ss.fit': 'Einpassen', 'ss.fill': 'Füllen', 'ss.rotate': 'Drehen', 'ss.reset': 'Zurücksetzen', 'ss.zoom': 'Zoom',
       'ss.panX': 'Verschieben ←→', 'ss.panY': 'Verschieben ↑↓', 'ss.brightness': 'Helligkeit', 'ss.contrast': 'Kontrast', 'ss.threshold': 'Schwelle', 'ss.method': 'Rasterung',
-      'ss.floyd': 'Floyd–Steinberg', 'ss.thresholdOnly': 'Nur Schwelle', 'ss.invert': 'Invertieren', 'ss.dest': 'Speichern in', 'ss.auto': 'Nächster freier Platz', 'ss.single': 'Einzelbild',
+      'ss.floyd': 'Floyd–Steinberg', 'ss.thresholdOnly': 'Nur Schwelle', 'ss.invert': 'Invertieren',
+      'ss.diffusion': 'Fehlerdiffusion', 'ss.pattern': 'Muster', 'ss.none': 'Keine', 'ss.atkinson': 'Atkinson (klar, kontrastreich)',
+      'ss.jarvis': 'Jarvis–Judice–Ninke (weich)', 'ss.stucki': 'Stucki (scharf)', 'ss.burkes': 'Burkes', 'ss.sierra': 'Sierra', 'ss.sierraLite': 'Sierra Lite',
+      'ss.bayer': 'Bayer %1 (geordnet)', 'ss.halftone': 'Halbton-Punkte', 'ss.serpentine': 'Schlangenlinien-Abtastung (weniger Streifen)', 'ss.dest': 'Speichern in', 'ss.auto': 'Nächster freier Platz', 'ss.single': 'Einzelbild',
       'ss.slot': 'Platz %1', 'ss.upload': 'An Gerät senden', 'ss.sent': 'Bildschirmschoner gespeichert', 'ss.noImage': 'Zuerst ein Bild wählen', 'ss.mode': 'Wechsel', 'ss.modeSingle': 'Einzelbild',
       'ss.modeCycle': 'Plätze der Reihe nach', 'ss.modeShuffle': 'Plätze zufällig', 'ss.slots': 'Plätze', 'ss.empty': 'leer', 'ss.use': 'Als Einzelbild', 'ss.noSingle': 'Noch kein Einzelbild.',
       'ss.hint': 'Ziehen zum Verschieben, scrollen oder zoomen per Geste. 250 × 122 Pixel, schwarz-weiß.', 'ss.full': 'Alle Plätze sind belegt',
@@ -160,6 +180,8 @@
   function utf8Offset(raw, index) { return new TextEncoder().encode(raw.slice(0, index)).length; }
 
   function stemOf(name) { return String(name).replace(/^.*[\\/]/, '').replace(/(\.md)?\.pbt$|\.(txt|text|md|markdown|epub)$/i, ''); }
+  function bookTitle(path) { return stemOf(path).replace(/_/g, ' '); }
+  function bookExt(name) { var m = /(\.md\.pbt|\.pbt|\.md|\.txt)$/i.exec(name); return m ? m[1] : ''; }
   function kindOf(name) {
     var n = String(name).toLowerCase();
     if (/\.pbt$/.test(n)) return 'pbt';
@@ -192,7 +214,6 @@
       ? P.epub.parse(bytes, { format: options.epubFormat === 'txt' ? 'txt' : 'md', frontMatter: options.frontMatter, parse: options.parse }).then(function (book) {
           info.title = book.title; info.author = book.author; info.chapters = book.chapters;
           info.markdown = options.epubFormat !== 'txt';
-          if (book.title) stem = book.author ? book.title + ' - ' + book.author : book.title;
           return book.text;
         })
       : Promise.resolve().then(function () { info.markdown = kind === 'md'; return decodeText(bytes); });
@@ -237,7 +258,7 @@
       .sort(function (a, b) { return a.size - b.size || (a.path < b.path ? -1 : 1); });
   }
 
-  P.app = { DICT: DICT, packStored: packStored, packQueue: packQueue, t: t, setLang: setLang, humanBytes: humanBytes, bookFormat: bookFormat, fold: fold, findAll: findAll, utf8Offset: utf8Offset, prepareUpload: prepareUpload, kindOf: kindOf, stemOf: stemOf };
+  P.app = { DICT: DICT, packStored: packStored, packQueue: packQueue, t: t, setLang: setLang, humanBytes: humanBytes, bookFormat: bookFormat, fold: fold, findAll: findAll, utf8Offset: utf8Offset, prepareUpload: prepareUpload, kindOf: kindOf, stemOf: stemOf, bookTitle: bookTitle, textChunks: textChunks, chapterList: chapterList };
   if (!G.document || !G.document.getElementById('view')) return;
 
   // ---- DOM -----------------------------------------------------------------
@@ -335,8 +356,7 @@
   }
   function updateSub() {
     if (!S.status) return;
-    doc.getElementById('sub').textContent = t('firmware') + ' ' + S.status.firmware + ' · ' +
-      t('storage.free', humanBytes(S.status.storage.free), humanBytes(S.status.storage.total));
+    doc.getElementById('sub').textContent = t('firmware') + ' ' + S.status.firmware;
   }
   function setLibraryData(lib) {
     lib.books.forEach(function (b) { b._fold = fold(b.name + ' ' + b.folder).n; });
@@ -387,7 +407,7 @@
   }
 
   // ---- Library -------------------------------------------------------------
-  var queue = [], activeFolder = '*', showUploadOpts = false, showNewFolder = false;
+  var queue = [], activeFolder = '*', showUploadOpts = false, folderForm = null;
   function canConvert() { return typeof CompressionStream === 'function' && typeof DecompressionStream === 'function'; }
   function canToggleFormat(path, limit) {
     var fmt = bookFormat(path);
@@ -442,7 +462,7 @@
     var list = h('ul', { className: 'list queue' }), go = h('button', { type: 'button', className: 'small' }), clear = h('button', { type: 'button', className: 'ghost small', text: t('add.clear') });
     var queueWrap = h('div', { className: 'queue-wrap', hidden: true }, list, h('div', { className: 'row end', style: 'margin-top:8px' }, clear, go));
     function updateBadge() {
-      optsBadge.textContent = (pack.input.checked ? 'PBT1' : 'RAW') + ' / ' + epubSel.value.toUpperCase();
+      optsBadge.textContent = t(pack.input.checked ? 'add.packed' : 'add.plain') + ' · ' + t(epubSel.value === 'txt' ? 'add.txtShort' : 'add.mdShort');
     }
     pack.input.addEventListener('change', function () { store.set('pack', pack.input.checked); updateBadge(); });
     epubSel.addEventListener('change', function () { store.set('epubTxt', epubSel.value === 'txt'); updateBadge(); });
@@ -461,8 +481,11 @@
     refreshStrip();
 
     function draw() {
+      var focused = queue.filter(function (j) { return j._elName && j._elName === doc.activeElement; })[0];
+      var caret = focused ? focused._elName.selectionStart : 0;
       list.textContent = '';
       queue.forEach(function (job) { list.appendChild(jobRow(job, draw)); });
+      if (focused && focused._elName) { focused._elName.focus(); focused._elName.setSelectionRange(caret, caret); }
       queueWrap.hidden = queue.length === 0;
       var ready = queue.filter(function (j) { return j.state === 'ready'; }).length;
       go.textContent = t('add.upload', ready); go.disabled = !ready || queue.some(function (j) { return j.state === 'uploading'; });
@@ -476,9 +499,7 @@
           return prepareUpload(file.name, new Uint8Array(buf), { pack: pack.input.checked, epubFormat: epubSel.value, frontMatter: !skipFront.input.checked, nameLimit: S.status.limits.uploadName });
         }).then(function (info) {
           job.info = info;
-          var taken = S.library.books.some(function (b) { return b.path === '/books/' + info.name; });
-          job.state = taken ? 'error' : 'ready';
-          if (taken) job.error = t('q.exists');
+          checkTaken(job);
         }, function (e) { job.state = 'error'; job.error = errorText(e); }).then(draw);
       });
       draw();
@@ -525,6 +546,13 @@
     return strip;
   }
 
+  function checkTaken(job) {
+    var name = job.info.name;
+    job.taken = S.library.books.some(function (b) { return b.path === '/books/' + name; }) ||
+      queue.some(function (j) { return j !== job && j.info && j.info.name === name && j.state !== 'error'; });
+    job.state = job.taken ? 'error' : 'ready';
+    job.error = job.taken ? t('q.exists') : null;
+  }
   function jobRow(job, redraw) {
     var info = job.info, meta = [], state, barFill = null;
     if (info) {
@@ -547,8 +575,21 @@
     }
     var remove = job.state === 'uploading' ? null : h('button', { type: 'button', className: 'ghost small', text: t('q.remove'),
       on: { click: function () { queue.splice(queue.indexOf(job), 1); redraw(); } } });
+    var editable = info && (job.state === 'ready' || job.taken);
+    var nameEl = h('b', { text: info ? bookTitle(info.name) : job.file.name });
+    job._elName = null;
+    if (editable) {
+      var ext = bookExt(info.name);
+      nameEl = h('input', { type: 'text', className: 'title-input', value: bookTitle(info.name), 'aria-label': t('book.title'),
+        on: { change: function (e) {
+          info.name = P.pbt.fileName(e.target.value, ext, S.status.limits.uploadName);
+          checkTaken(job);
+          redraw();
+        } } });
+      job._elName = nameEl;
+    }
     return h('li', null, h('div', { className: 'row' },
-      h('div', { className: 'grow' }, h('b', { text: info ? info.name : job.file.name }), ' ',
+      h('div', { className: 'grow' }, nameEl, ' ',
         info ? h('span', { className: 'badge' + (info.packed ? ' solid' : ''), text: bookFormat(info.name) }) : null,
         h('div', { className: 'meta', text: meta.join(' · ') }), state,
         barFill ? h('div', { className: 'bar' }, barFill) : null),
@@ -558,44 +599,59 @@
   function foldersBar() {
     var folders = S.library.folders;
     var bar = h('div', { className: 'folder-bar' });
-    function chip(label, value, canDelete, fObj) {
-      var btn = h('button', { type: 'button', className: 'chip', 'aria-pressed': String(activeFolder === value), text: label,
-        on: { click: function () { activeFolder = value; renderFolderAndBooks(); } } });
-      if (!canDelete) return h('span', { className: 'chip-group' }, btn);
-      var del = h('button', { type: 'button', className: 'chip-del', title: t('delete'), text: '×',
-        on: { click: function () {
-          if (!confirm(t('confirm.delete', fObj.name))) return;
-          act(api('/api/folders/delete', { folder: fObj.path }), t('book.deleted')).then(function () {
-            if (activeFolder === fObj.path) activeFolder = '*';
-            invalidateLibraryData();
-            return refresh().then(syncLibraryCards, syncLibraryCards);
-          }, function () {});
-        } } });
-      return h('span', { className: 'chip-group' }, btn, del);
+    var current = folders.filter(function (f) { return f.path === activeFolder; })[0] || null;
+    if (!current && folderForm === 'rename') folderForm = null;
+    function reload() {
+      invalidateLibraryData();
+      return refresh().then(syncLibraryCards, syncLibraryCards);
     }
-    bar.appendChild(chip(t('folder.all'), '*', false));
+    function chip(label, value) {
+      return h('button', { type: 'button', className: 'chip', 'aria-pressed': String(activeFolder === value), text: label,
+        on: { click: function () { activeFolder = value; folderForm = null; renderFolderAndBooks(); } } });
+    }
+    var chips = h('div', { className: 'chips' }, chip(t('folder.all'), '*'));
     if (folders.length) {
-      bar.appendChild(chip(t('folder.root'), '', false));
-      folders.forEach(function (f) { bar.appendChild(chip(f.name, f.path, true, f)); });
+      chips.appendChild(chip(t('folder.root'), ''));
+      folders.forEach(function (f) { chips.appendChild(chip(f.name, f.path)); });
     }
+    bar.appendChild(chips);
 
-    var form = h('div', { className: 'folder-form', hidden: !showNewFolder });
-    var name = h('input', { type: 'text', maxLength: S.status.limits.folderPath, placeholder: t('folder.new'), className: 'grow' });
-    var create = h('button', { type: 'button', className: 'small', text: t('folder.create'), on: { click: function () {
-      if (!name.value.trim()) return;
-      act(api('/api/folders', { folder: name.value }), t('saved')).then(function () {
-        showNewFolder = false;
-        invalidateLibraryData();
-        return refresh().then(syncLibraryCards, syncLibraryCards);
-      }, function () {});
-    } } });
-    add(form, [name, create, h('span', { className: 'hint', text: t('folder.hint') })]);
-    bar.appendChild(h('button', { type: 'button', className: 'ghost small', text: '+ ' + t('folder.new'), 'aria-expanded': String(showNewFolder),
-      on: { click: function (e) {
-        showNewFolder = !showNewFolder;
-        form.hidden = !showNewFolder;
-        e.currentTarget.setAttribute('aria-expanded', String(showNewFolder));
+    var acts = h('div', { className: 'folder-acts' });
+    function toggle(mode) { folderForm = folderForm === mode ? null : mode; renderFolderAndBooks(); }
+    if (current) {
+      acts.appendChild(h('button', { type: 'button', className: 'ghost small', text: t('folder.rename'), 'aria-expanded': String(folderForm === 'rename'),
+        on: { click: function () { toggle('rename'); } } }));
+      acts.appendChild(h('button', { type: 'button', className: 'danger small', text: t('folder.delete'), on: { click: function () {
+        if (!confirm(t('confirm.delete', current.name))) return;
+        act(api('/api/folders/delete', { folder: current.path }), t('book.deleted')).then(function () {
+          activeFolder = '*';
+          return reload();
+        }, function () {});
       } } }));
+    }
+    acts.appendChild(h('button', { type: 'button', className: 'ghost small', text: '+ ' + t('folder.new'), 'aria-expanded': String(folderForm === 'new'),
+      on: { click: function () { toggle('new'); } } }));
+    bar.appendChild(acts);
+
+    if (!folderForm) return h('div', null, bar);
+    var renaming = folderForm === 'rename';
+    var name = h('input', { type: 'text', maxLength: S.status.limits.folderPath, value: renaming ? current.path : '',
+      placeholder: renaming ? t('folder.newName') : t('folder.new'), 'aria-label': renaming ? t('folder.newName') : t('folder.new') });
+    function submit() {
+      var v = name.value.trim();
+      if (!v || (renaming && v === current.path)) return;
+      var req = renaming ? api('/api/folders/rename', { folder: current.path, to: v }) : api('/api/folders', { folder: v });
+      act(req, renaming ? t('folder.renamed') : t('saved')).then(function (r) {
+        if (renaming && r && r.path) activeFolder = r.path;
+        folderForm = null;
+        return reload();
+      }, function () {});
+    }
+    name.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+    var form = h('div', { className: 'folder-form' }, name,
+      h('button', { type: 'button', text: renaming ? t('book.rename') : t('folder.create'), on: { click: submit } }),
+      h('button', { type: 'button', className: 'ghost', text: t('cancel'), on: { click: function () { folderForm = null; renderFolderAndBooks(); } } }),
+      h('span', { className: 'hint', text: t('folder.hint') }));
     return h('div', null, bar, form);
   }
 
@@ -611,7 +667,7 @@
       });
       countBadge.textContent = matched.length + (matched.length !== books.length ? ' / ' + books.length : '') + ' ' + t('books').toLowerCase();
       if (!matched.length) {
-        list.appendChild(h('li', { style: 'padding:14px' }, h('p', { className: 'muted', text: t('book.none') })));
+        list.appendChild(h('li', { className: 'books-empty' }, h('p', { className: 'muted', text: t(books.length ? 'book.noneHere' : 'book.none') })));
         return;
       }
       matched.forEach(function (b) { list.appendChild(bookRow(b, list)); });
@@ -619,8 +675,9 @@
     filter.addEventListener('input', draw);
     draw();
     var todo = canConvert() ? packQueue(books) : [], status = h('div', { className: 'hint' });
-    var packAll = todo.length ? h('button', { type: 'button', className: 'ghost small', text: t('book.packAll', todo.length), on: { click: function () {
+    var packAll = todo.length ? h('button', { type: 'button', className: 'ghost small', title: t('book.packHint'), text: t('book.packAll', todo.length), on: { click: function () {
       packAll.disabled = true;
+      packNote.hidden = false;
       var done = 0, freed = 0, chain = Promise.resolve();
       todo.forEach(function (b, i) {
         chain = chain.then(function () {
@@ -643,13 +700,14 @@
     } } }) : null;
 
     var head = books.length ? h('div', { className: 'books-head' },
-      h('span', { text: t('book.col.book') }), h('span', { text: t('book.col.folder') }), h('span', { text: t('book.col.format') }),
+      h('span', { text: t('book.col.book') }), h('span', { className: 'col-folder', text: t('book.col.folder') }), h('span', { text: t('book.col.format') }),
       h('span', { text: t('book.col.size') }), h('span', { text: t('book.col.page') }), h('span')) : null;
     var toolbar = h('div', { className: 'books-toolbar' },
       h('div', { className: 'row' }, h('h2', { text: t('books') }), countBadge, packAll),
       books.length > 6 ? h('div', { className: 'search-wrap' }, filter) : null);
-    var packNote = packAll ? h('div', { style: 'padding:0 14px 8px;border-bottom:1px solid var(--hair)' }, status, h('div', { className: 'hint', text: t('book.packHint') })) : null;
-    return h('section', { className: 'box books-box' }, toolbar, packNote, head, list);
+    var packNote = packAll ? h('div', { className: 'pack-note', hidden: true }, status) : null;
+    var showFolders = S.library.folders.length > 0 && activeFolder === '*';
+    return h('section', { className: 'box books-box' + (showFolders ? '' : ' no-folder') }, toolbar, packNote, head, list);
   }
 
   function packBook(book, onProgress) {
@@ -687,9 +745,20 @@
       run('/api/books/move', { path: b.path, folder: move.value }, t('book.moved'), true);
     });
     var packed = /pbt/.test(format), badgeCls = 'badge' + (packed ? ' solid' : '');
+    var title = bookTitle(b.path);
+    var titleInput = h('input', { type: 'text', value: title, 'aria-label': t('book.title') });
+    function rename() {
+      var next = titleInput.value.trim();
+      if (!next || next === title) return;
+      run('/api/books/rename', { path: b.path, title: next }, t('book.renamed'), true);
+    }
+    titleInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') rename(); });
     var more = h('details', { className: 'ek-more' },
       h('summary', { text: t('book.more'), 'aria-label': t('book.more') }),
       h('div', { className: 'more-menu' },
+        h('div', null, h('label', { text: t('book.title') }),
+          h('div', { className: 'input-row' }, titleInput, h('button', { type: 'button', className: 'ghost', text: t('book.rename'), on: { click: rename } })),
+          h('div', { className: 'hint', text: t('book.titleHint') })),
         h('a', { className: 'btn ghost small', href: '/download-book?path=' + encodeURIComponent(b.path), download: '', text: t('download') }),
         canToggleFormat(b.path, S.status.limits.fileName) ? h('button', { type: 'button', className: 'ghost small', text: md ? t('book.asTxt') : t('book.asMd'),
           on: { click: function () { run('/api/books/format', { path: b.path, format: md ? 'txt' : 'md' }, t('saved'), true); } } }) : null,
@@ -710,14 +779,14 @@
       } } }) : null;
 
     return h('li', { className: 'book-row' },
-      h('div', { className: 'book-title' }, h('b', { text: b.name }), h('span', { className: badgeCls + ' book-fmt-mobile', text: format }),
+      h('div', { className: 'book-title' }, h('b', { text: title }), h('span', { className: badgeCls + ' book-fmt-mobile', text: format }),
         h('div', { className: 'book-sub-mobile', text: (b.folder || t('folder.root')) + ' · ' + humanBytes(b.size) + ' · ' + t('book.page', b.page) })),
-      h('span', { className: 'book-cell', text: b.folder || t('folder.root') }),
+      h('span', { className: 'book-cell col-folder', text: b.folder || t('folder.root') }),
       h('span', { className: 'book-cell' }, h('span', { className: badgeCls, text: format })),
       h('span', { className: 'book-cell', text: humanBytes(b.size) }),
       h('span', { className: 'book-cell', text: 'p.' + b.page }),
       h('div', { className: 'book-acts' },
-        h('a', { className: 'btn small', href: '#reader/' + b.id, text: t('book.read') }),
+        h('a', { className: 'btn small', href: '#reader/' + b.id, text: t('book.open') }),
         packBtn, more));
   }
 
@@ -741,68 +810,253 @@
     });
   }
 
+  // Splits text into chunks that end at a line break, so a long book becomes a
+  // few hundred elements instead of one giant text node.
+  function textChunks(raw, size) {
+    var starts = [0];
+    for (var at = size; at < raw.length; at += size) {
+      var nl = raw.indexOf('\n', at);
+      if (nl < 0) break;
+      at = nl + 1;
+      starts.push(at);
+    }
+    return starts;
+  }
+  // Markdown headings (also common in converted .txt books) and lines that
+  // start with a chapter word.
+  function chapterList(raw) {
+    var re = /^(?:#{1,3}[ \t]+(.+)|[ \t]*((?:chapter|kapitel|book|buch|part|teil|prologue|prolog|epilogue|epilog)\b[^\n]{0,60}))$/gim;
+    var out = [], m;
+    while ((m = re.exec(raw)) && out.length < 500) out.push({ start: m.index, title: (m[1] || m[2]).replace(/[*_]/g, '').trim() });
+    return out;
+  }
+
   function readerView(bookPathKey) {
     var books = S.library.books, book = bookPathKey ? bookByPath(bookPathKey) : null;
-    var pick = select([['', t('read.choose')]].concat(books.map(function (b) { return [b.id, b.name]; })), book ? book.id : '');
+    var pick = select([['', t('read.choose')]].concat(books.map(function (b) { return [b.id, bookTitle(b.path)]; })), book ? book.id : '');
     pick.addEventListener('change', function () {
       var chosen = pick.value === '' ? null : bookById(pick.value);
       lastReaderPath = chosen ? chosen.path : '';
       location.hash = pick.value === '' ? 'reader' : 'reader/' + pick.value;
     });
-    if (!book) return [card(t('nav.reader'), null, pick)];
-    var currentMeta = h('p', { className: 'meta', text: t('read.current', book.page) });
-    var status = h('p', { className: 'meta', text: t('loading') }), query = h('input', { type: 'search', placeholder: t('read.find') });
-    var hits = h('div', { className: 'hits' }), excerpt = h('div', { className: 'excerpt', hidden: true });
-    var jump = h('button', { type: 'button', disabled: true, text: t('read.jump') }), page = h('input', { type: 'number', min: 1, value: book.page, style: 'max-width:92px' });
-    var found = [], current = -1;
-    function showHit(i) {
-      current = i;
-      [].forEach.call(hits.children, function (b, n) { if (n === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-      loadText(book).then(function (c) {
-        if (current !== i) return;
-        var hit = found[i], raw = c.raw, from = Math.max(0, hit.start - 500), to = Math.min(raw.length, hit.end + 700);
-        excerpt.hidden = false; excerpt.textContent = '';
-        add(excerpt, [from ? '…' : '', raw.slice(from, hit.start), h('mark', { text: raw.slice(hit.start, hit.end) }), raw.slice(hit.end, to), to < raw.length ? '…' : '']);
-        jump.disabled = false;
-      }, function (e) { toast(errorText(e), true); });
+    if (!book) {
+      return [card(t('nav.reader'), null, h('p', { className: 'muted', text: t('read.pick') }),
+        h('ul', { className: 'pick-list' }, books.map(function (b) {
+          return h('li', null, h('a', { href: '#reader/' + b.id }, h('b', { text: bookTitle(b.path) }),
+            h('span', { className: 'meta', text: (b.folder ? b.folder + ' · ' : '') + t('book.page', b.page) })));
+        })))];
     }
+
+    var md = /^md/.test(bookFormat(book.path));
+    var status = h('p', { className: 'meta', text: t('read.loading') });
+    var query = h('input', { type: 'search', placeholder: t('read.find'), 'aria-label': t('read.find') });
+    var counter = h('span', { className: 'meta counter' });
+    var prev = h('button', { type: 'button', className: 'ghost small', text: '‹', title: t('read.prev'), 'aria-label': t('read.prev'), disabled: true });
+    var next = h('button', { type: 'button', className: 'ghost small', text: '›', title: t('read.next'), 'aria-label': t('read.next'), disabled: true });
+    var chapters = h('select', { hidden: true, 'aria-label': t('read.chapters') });
+    var progress = h('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': t('read.progress') });
+    var pct = h('span', { className: 'meta pct', text: '0%' });
+    var pane = h('div', { className: 'book-text' + (md ? ' md' : ''), tabindex: '0' });
+    var pinText = h('span', { className: 'meta pin-text', text: t('read.pinHint') });
+    var here = h('button', { type: 'button', className: 'small', text: t('read.here'), disabled: true });
+    var toDevice = h('button', { type: 'button', className: 'ghost small', text: t('read.toDevice'), hidden: true });
+    var currentMeta = h('span', { className: 'meta', text: t('read.current', book.page) });
+    var page = h('input', { type: 'number', min: 1, value: book.page, 'aria-label': t('read.page') });
+    var download = h('button', { type: 'button', className: 'ghost small', text: t('read.download'), disabled: true });
+
+    var text = null, starts = [], chunkEls = [], found = [], current = -1, pin = -1, marks = [];
+    function chunkIndex(pos) {
+      var lo = 0, hi = starts.length - 1;
+      while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (starts[mid] <= pos) lo = mid; else hi = mid - 1; }
+      return lo;
+    }
+    function hitsIn(i) {
+      var a = starts[i], z = i + 1 < starts.length ? starts[i + 1] : text.raw.length, out = [];
+      // Hits are sorted; binary search for the first that ends after `a`.
+      var lo = 0, hi = found.length;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (found[mid].end <= a) lo = mid + 1; else hi = mid; }
+      for (var k = lo; k < found.length && found[k].start < z; k++) out.push(k);
+      return out;
+    }
+    function renderChunk(i) {
+      var raw = text.raw, a = starts[i], z = i + 1 < starts.length ? starts[i + 1] : raw.length;
+      var el = chunkEls[i], at = a, list = hitsIn(i), pinHere = pin >= a && pin < z;
+      el.textContent = '';
+      function plain(to) {
+        if (pinHere && pin >= at && pin <= to) {
+          if (pin > at) el.appendChild(doc.createTextNode(raw.slice(at, pin)));
+          el.appendChild(h('span', { className: 'pin', 'aria-hidden': 'true' }));
+          pinHere = false; at = pin;
+        }
+        if (to > at) el.appendChild(doc.createTextNode(raw.slice(at, to)));
+        at = to;
+      }
+      list.forEach(function (k) {
+        var hs = Math.max(found[k].start, a), he = Math.min(found[k].end, z);
+        plain(hs);
+        var m = h('mark', { text: raw.slice(hs, he), className: k === current ? 'current' : '' });
+        if (hs === found[k].start) marks[k] = m;
+        el.appendChild(m); at = he;
+      });
+      plain(z);
+    }
+    function renderAll() { marks = []; for (var i = 0; i < starts.length; i++) renderChunk(i); }
+    function scrollToEl(el) {
+      if (!el || typeof el.offsetTop !== 'number' || typeof pane.scrollTop !== 'number') return;
+      pane.scrollTop = Math.max(0, el.offsetTop - pane.clientHeight / 3);
+    }
+    function setPin(pos, scroll) {
+      var old = pin;
+      pin = pos;
+      if (old >= 0) renderChunk(chunkIndex(old));
+      var ci = chunkIndex(pos);
+      renderChunk(ci);
+      var snippet = text.raw.slice(pos, pos + 60).replace(/\s+/g, ' ').trim();
+      pinText.textContent = '“' + snippet + (snippet.length >= 50 ? '…' : '') + '”';
+      here.disabled = false;
+      if (scroll) {
+        var p = chunkEls[ci].getElementsByClassName ? chunkEls[ci].getElementsByClassName('pin')[0] : null;
+        scrollToEl(p);
+      }
+    }
+    function showHit(k) {
+      if (!found.length) return;
+      k = (k + found.length) % found.length;
+      if (marks[current]) marks[current].className = '';
+      current = k;
+      counter.textContent = t('read.count', k + 1, found.length);
+      setPin(found[k].start, false);
+      if (marks[k]) { marks[k].className = 'current'; scrollToEl(marks[k]); }
+    }
+    var searchTimer = null, lastQuery = '';
     function search() {
-      loadText(book).then(function (c) {
-        var r = findAll(c.raw, query.value, c.folded, 300);
-        c.folded = r.cache; found = r.hits; hits.textContent = ''; excerpt.hidden = true; jump.disabled = true;
-        if (r.empty) return;
-        status.textContent = r.total ? t('read.hits', r.total) + (r.total > found.length ? ' · ' + t('read.more', found.length) : '') : t('read.none');
-        found.forEach(function (hit, i) {
-          var raw = c.raw, a = Math.max(0, hit.start - 60), z = Math.min(raw.length, hit.end + 80);
-          hits.appendChild(h('button', { type: 'button', on: { click: function () { showHit(i); } } },
-            (a ? '…' : '') + raw.slice(a, hit.start).replace(/\s+/g, ' '), h('mark', { text: raw.slice(hit.start, hit.end) }), raw.slice(hit.end, z).replace(/\s+/g, ' ') + '…'));
-        });
-        if (found.length) showHit(0);
-      }, function (e) { status.textContent = errorText(e); });
+      if (!text || query.value === lastQuery) return;
+      lastQuery = query.value;
+      var r = findAll(text.raw, query.value, text.folded, 5000);
+      text.folded = r.cache; found = r.hits; current = -1;
+      renderAll();
+      prev.disabled = next.disabled = !found.length;
+      if (r.empty) { counter.textContent = ''; return; }
+      if (!r.total) { counter.textContent = t('read.none'); return; }
+      counter.textContent = t('read.count', 0, r.total) + (r.total > found.length ? ' · ' + t('read.more', found.length) : '');
+      var after = pin < 0 ? 0 : pin, first = 0;
+      while (first < found.length && found[first].start < after) first++;
+      showHit(first < found.length ? first : 0);
     }
-    query.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(); } });
-    jump.addEventListener('click', function () {
-      if (current < 0) return;
-      loadText(book).then(function (c) {
-        var offset = utf8Offset(c.raw, found[current].start);
-        return act(api('/api/books/jump', { path: book.path, offset: offset }), t('read.jumped', offset)).then(function () {
-          book.offset = offset;
-          markDirty('library');
-        });
-      }).catch(function () {});
+    query.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(search, 250); });
+    query.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (query.value !== lastQuery) { clearTimeout(searchTimer); search(); }
+      else showHit(current + (e.shiftKey ? -1 : 1));
     });
-    var goPage = h('button', { type: 'button', className: 'ghost', text: t('read.page'), on: { click: function () {
+    prev.addEventListener('click', function () { showHit(current - 1); });
+    next.addEventListener('click', function () { showHit(current + 1); });
+    chapters.addEventListener('change', function () {
+      if (chapters.value === '') return;
+      setPin(+chapters.value, true);
+      chapters.value = '';
+    });
+    progress.addEventListener('input', function () {
+      pane.scrollTop = (pane.scrollHeight - pane.clientHeight) * progress.value / 1000;
+    });
+    pane.addEventListener('scroll', function () {
+      var span = pane.scrollHeight - pane.clientHeight, f = span > 0 ? pane.scrollTop / span : 0;
+      progress.value = Math.round(f * 1000);
+      pct.textContent = Math.round(f * 100) + '%';
+    });
+    function indexAt(node, offset) {
+      if (!node || node.nodeType !== 3) return -1;
+      var chunk = node.parentNode;
+      while (chunk && chunk !== pane && !(chunk.hasAttribute && chunk.hasAttribute('data-chunk'))) chunk = chunk.parentNode;
+      if (!chunk || chunk === pane) return -1;
+      var pos = starts[+chunk.getAttribute('data-chunk')], walker = doc.createTreeWalker(chunk, 4), n;
+      while ((n = walker.nextNode())) { if (n === node) return pos + offset; pos += n.nodeValue.length; }
+      return -1;
+    }
+    pane.addEventListener('click', function (e) {
+      if (!text) return;
+      var sel = G.getSelection && G.getSelection(), node = null, offset = 0;
+      if (sel && sel.rangeCount && !sel.isCollapsed) { var r = sel.getRangeAt(0); node = r.startContainer; offset = r.startOffset; }
+      else if (doc.caretPositionFromPoint) { var cp = doc.caretPositionFromPoint(e.clientX, e.clientY); if (cp) { node = cp.offsetNode; offset = cp.offset; } }
+      else if (doc.caretRangeFromPoint) { var cr = doc.caretRangeFromPoint(e.clientX, e.clientY); if (cr) { node = cr.startContainer; offset = cr.startOffset; } }
+      var pos = indexAt(node, offset);
+      if (pos < 0) return;
+      for (var back = 0; back < 40 && pos > 0 && /\S/.test(text.raw[pos - 1]); back++) pos--;
+      setPin(pos, false);
+    });
+    function deviceIndex() {
+      if (!text || book.offset == null || book.offset >= 4294967295 || book.offset > text.bytes.length) return -1;
+      return new TextDecoder().decode(text.bytes.subarray(0, book.offset)).length;
+    }
+    function showDevice() {
+      var i = deviceIndex();
+      currentMeta.textContent = i >= 0 ? t('read.deviceAt', Math.round(i * 100 / Math.max(1, text.raw.length)) + '%') : t('read.current', book.page);
+      toDevice.hidden = i < 0;
+      return i;
+    }
+    toDevice.addEventListener('click', function () { var i = deviceIndex(); if (i >= 0) setPin(i, true); });
+    here.addEventListener('click', function () {
+      if (pin < 0) return;
+      var offset = utf8Offset(text.raw, pin);
+      act(api('/api/books/jump', { path: book.path, offset: offset }), t('read.jumped')).then(function () {
+        book.offset = offset;
+        showDevice();
+        markDirty('library');
+      }, function () {});
+    });
+    var goPage = h('button', { type: 'button', className: 'ghost small', text: t('read.page'), on: { click: function () {
       var n = parseInt(page.value, 10);
       if (n > 0) act(api('/api/books/jump', { path: book.path, page: n }), t('read.pageSet', n)).then(function () {
         book.page = n;
-        currentMeta.textContent = t('read.current', n);
+        book.offset = null;
+        showDevice();
         markDirty('library');
-      }, function () {});
+        // The device resolves the page to a byte offset; fetch it to place the marker.
+        return api('/api/library').then(function (lib) {
+          var fresh = lib.books.filter(function (b) { return b.path === book.path; })[0];
+          if (fresh) { book.offset = fresh.offset; if (text) showDevice(); }
+        });
+      }).catch(function () {});
     } } });
-    loadText(book).then(function (c) { status.textContent = t('read.loaded', humanBytes(c.bytes.length)); }, function (e) { status.textContent = errorText(e); });
-    return [card(t('nav.reader'), h('span', { className: 'badge', text: bookFormat(book.path) }), pick, currentMeta,
-      h('div', { className: 'row', style: 'margin-top:8px' }, h('div', { className: 'grow' }, query), h('button', { type: 'button', text: t('read.go'), on: { click: search } })),
-      status, h('div', { className: 'reader-split' }, hits, excerpt), h('div', { className: 'reader-foot' }, jump, h('div', { className: 'row' }, page, goPage)))];
+    download.addEventListener('click', function () {
+      if (!text) return;
+      var url = URL.createObjectURL(new Blob([text.bytes], { type: md ? 'text/markdown' : 'text/plain' }));
+      var a = h('a', { href: url, download: bookTitle(book.path) + (md ? '.md' : '.txt') });
+      doc.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    loadText(book).then(function (c) {
+      text = c;
+      status.textContent = t('read.loaded', humanBytes(c.bytes.length));
+      starts = textChunks(c.raw, 4000);
+      chunkEls = starts.map(function (_, i) { return h('div', { className: 'chunk', 'data-chunk': String(i) }); });
+      add(pane, chunkEls);
+      renderAll();
+      download.disabled = false;
+      var ch = chapterList(c.raw);
+      if (ch.length > 1) {
+        add(chapters, [h('option', { value: '', text: t('read.chapters') })].concat(ch.map(function (x) {
+          return h('option', { value: String(x.start), text: x.title.slice(0, 70) });
+        })));
+        chapters.value = '';
+        chapters.hidden = false;
+      }
+      var dev = showDevice();
+      if (dev >= 0) setPin(dev, true);
+    }, function (e) { status.textContent = errorText(e); });
+
+    var head = h('div', { className: 'reader-head' },
+      h('div', { className: 'reader-title' }, pick, h('span', { className: 'badge', text: bookFormat(book.path) }), status),
+      download);
+    var tools = h('div', { className: 'reader-tools' },
+      h('div', { className: 'reader-find' }, query, prev, next, counter),
+      h('div', { className: 'reader-jump' }, chapters, h('div', { className: 'reader-progress' }, progress, pct)));
+    var foot = h('div', { className: 'reader-foot' },
+      h('div', { className: 'reader-pin' }, pinText, h('div', { className: 'row' }, here, toDevice)),
+      h('div', { className: 'row' }, currentMeta, page, goPage));
+    return [h('section', { className: 'box reader-box' }, head, tools, pane, foot)];
   }
 
   // ---- Bookmarks -----------------------------------------------------------
@@ -861,7 +1115,8 @@
   }
 
   // ---- Screensavers --------------------------------------------------------
-  var D = P.dither, ed = { pic: null, rotate: 0, zoom: 100, panX: 0, panY: 0, mode: 'fit', brightness: 0, contrast: 0, threshold: 128, method: 'floyd', invert: false, bits: null };
+  var D = P.dither, ed = { pic: null, rotate: 0, zoom: 100, panX: 0, panY: 0, mode: 'fit', brightness: 0, contrast: 0, threshold: 128, method: store.get('ditherMethod', 'floyd'), serpentine: store.get('ditherSerpentine', true), invert: false, bits: null };
+  if (D && D.METHODS.indexOf(ed.method) < 0) ed.method = 'floyd';
   var thumbQueue = [], thumbActive = 0, thumbRunId = 0;
   function resetThumbs() {
     thumbRunId++;
@@ -932,6 +1187,8 @@
     var preview = h('canvas', { className: 'eink', width: D.W, height: D.H }), ctx = preview.getContext('2d');
     var work = h('canvas', { width: D.W, height: D.H }), wctx = work.getContext('2d', { willReadFrequently: true });
     var file = h('input', { type: 'file', accept: 'image/*,.bin' });
+    var fileName = h('span', { className: 'meta file-name', text: t('ss.noFile') });
+    var picker = h('div', { className: 'file-pick' }, h('label', { className: 'btn ghost small' }, file, t('ss.chooseImage')), fileName);
     var sliders = {}, readouts = {};
     function slider(labelText, key, min, max, suffix) {
       var input = h('input', { type: 'range', min: min, max: max, value: ed[key] });
@@ -947,9 +1204,20 @@
     var ctrlBr = slider(t('ss.brightness'), 'brightness', -100, 100, '');
     var ctrlCo = slider(t('ss.contrast'), 'contrast', -100, 100, '');
     var ctrlTh = slider(t('ss.threshold'), 'threshold', 1, 254, '');
-    var method = select([['floyd', t('ss.floyd')], ['threshold', t('ss.thresholdOnly')]], ed.method);
+    function group(label, opts) {
+      return h('optgroup', { label: label }, opts.map(function (o) { return h('option', { value: o[0], selected: o[0] === ed.method, text: o[1] }); }));
+    }
+    var method = h('select', null,
+      group(t('ss.diffusion'), [['floyd', t('ss.floyd')], ['atkinson', t('ss.atkinson')], ['jarvis', t('ss.jarvis')], ['stucki', t('ss.stucki')],
+        ['burkes', t('ss.burkes')], ['sierra', t('ss.sierra')], ['sierraLite', t('ss.sierraLite')]]),
+      group(t('ss.pattern'), [['bayer2', t('ss.bayer', '2×2')], ['bayer4', t('ss.bayer', '4×4')], ['bayer8', t('ss.bayer', '8×8')], ['halftone', t('ss.halftone')]]),
+      group(t('ss.none'), [['threshold', t('ss.thresholdOnly')]]));
+    var serpentine = check(t('ss.serpentine'), ed.serpentine);
+    function syncSerpentine() { serpentine.hidden = !/^(floyd|atkinson|jarvis|stucki|burkes|sierra|sierraLite)$/.test(ed.method); }
+    syncSerpentine();
+    serpentine.input.addEventListener('change', function () { ed.serpentine = serpentine.input.checked; store.set('ditherSerpentine', ed.serpentine); render(); });
     var fit = select([['fit', t('ss.fit')], ['fill', t('ss.fill')]], ed.mode), invert = check(t('ss.invert'), ed.invert);
-    method.addEventListener('change', function () { ed.method = method.value; render(); });
+    method.addEventListener('change', function () { ed.method = method.value; store.set('ditherMethod', ed.method); syncSerpentine(); render(); });
     fit.addEventListener('change', function () { ed.mode = fit.value; render(); });
     invert.input.addEventListener('change', function () { ed.invert = invert.input.checked; render(); });
     function buildDestOpts(nextSs) {
@@ -979,18 +1247,19 @@
         wctx.imageSmoothingQuality = 'high'; wctx.drawImage(ed.pic, -p.w / 2, -p.h / 2, p.w, p.h); wctx.restore();
       }
       var levels = D.grey(wctx.getImageData(0, 0, D.W, D.H).data, ed);
-      ed.bits = D.dither(levels, ed.method, ed.threshold, ed.invert);
+      ed.bits = D.dither(levels, ed.method, ed.threshold, ed.invert, ed.serpentine);
       var img = ctx.createImageData(D.W, D.H); img.data.set(D.toRgba(ed.bits)); ctx.putImageData(img, 0, 0);
     }
     function reset() { ed.zoom = 100; ed.panX = 0; ed.panY = 0; sync(); render(); }
     file.addEventListener('change', function () {
       var f = file.files[0];
       if (!f) return;
+      fileName.textContent = f.name;
       if (/\.bin$/i.test(f.name)) {
         f.arrayBuffer().then(function (buf) {
           var bits = D.unpack(new Uint8Array(buf)), c = h('canvas', { width: D.W, height: D.H }), cc = c.getContext('2d'), im = cc.createImageData(D.W, D.H);
           im.data.set(D.toRgba(bits, [0, 0, 0], [255, 255, 255])); cc.putImageData(im, 0, 0);
-          ed.pic = c; ed.rotate = 0; ed.method = 'threshold'; method.value = 'threshold'; reset();
+          ed.pic = c; ed.rotate = 0; ed.method = 'threshold'; method.value = 'threshold'; syncSerpentine(); reset();
         }).catch(function (e) { toast(errorText(e), true); });
         return;
       }
@@ -1039,11 +1308,13 @@
       updateDest: updateDest,
       el: card(t('ss.editor'), null,
         h('div', { className: 'ss-layout' },
-          h('div', null, field(t('ss.source'), file), h('div', { className: 'eink-bezel' }, preview), h('div', { className: 'hint', text: t('ss.hint') }),
+          h('div', null, h('label', { text: t('ss.source') }), picker, h('div', { className: 'eink-bezel' }, preview), h('div', { className: 'hint', text: t('ss.hint') }),
             h('div', { className: 'row', style: 'margin-top:8px' }, fit,
               h('button', { type: 'button', className: 'ghost small', text: t('ss.rotate'), on: { click: function () { ed.rotate = (ed.rotate + 90) % 360; render(); } } }),
               h('button', { type: 'button', className: 'ghost small', text: t('ss.reset'), on: { click: reset } }))),
-          h('div', null, field(t('ss.method'), method), ctrlTh, ctrlBr, ctrlCo, invert, ctrlZoom, ctrlPanX, ctrlPanY)),
+          h('div', { className: 'ss-controls' },
+            h('fieldset', null, h('legend', { text: t('ss.tone') }), field(t('ss.method'), method), serpentine, ctrlTh, ctrlBr, ctrlCo, invert),
+            h('details', { className: 'ss-position' }, h('summary', { text: t('ss.position') }), ctrlZoom, ctrlPanX, ctrlPanY))),
         h('div', { className: 'ss-send' }, h('div', { className: 'grow' }, field(t('ss.dest'), dest)), send))
     };
   }
@@ -1356,7 +1627,6 @@
   refresh().then(function () {
     setLang(store.get('lang', null) || S.status.language);
     translateChrome();
-    doc.getElementById('foot').textContent = 'Pala One ' + S.status.firmware;
     route();
   }, function (e) {
     view.textContent = '';

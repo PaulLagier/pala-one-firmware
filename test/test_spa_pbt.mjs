@@ -57,6 +57,8 @@ assert.equal(prepared, '"Hi there" - test\n\nend');
 assert.equal(pbt.fileName('Novel.epub', '.md.pbt'), 'Novel.md.pbt');
 assert.equal(pbt.fileName('Story.md.pbt', '.md.pbt'), 'Story.md.pbt');
 assert.equal(pbt.fileName('Draft..txt', '.pbt'), 'Draft.pbt');
+assert.equal(pbt.fileName('Moby Dick; or, The Whale', '.pbt'), 'Moby Dick; or, The Whale.pbt');
+assert.equal(pbt.fileName('a"b\\c?', '.pbt'), 'a_b_c.pbt');
 const longName = pbt.fileName('Ü'.repeat(80), '.md.pbt');
 assert(longName.endsWith('.md.pbt'));
 assert(pbt.utf8Length(longName) <= 88);

@@ -59,6 +59,55 @@ WebOp deleteLibraryFolder(const String &rawFolder) {
   return done(folder);
 }
 
+WebOp renameLibraryFolder(const String &rawFrom, const String &rawTo) {
+  String from = sanitizeFolderInput(rawFrom);
+  String to = sanitizeFolderInput(rawTo);
+  if (from.length() == 0 || to.length() == 0 || to.length() > MAX_FOLDER_PATH)
+    return fail(400, D_WEB_ERR_BAD_FOLDER);
+  if (to == from)
+    return done(to);
+  if (to.startsWith(from + "/"))
+    return fail(400, D_WEB_ERR_BAD_FOLDER);
+  const String fromPath = "/books/" + from;
+  const String toPath = "/books/" + to;
+  if (!FS.exists(fromPath))
+    return fail(404, D_WEB_ERR_FOLDER_NOT_FOUND);
+  if (FS.exists(toPath))
+    return fail(409, D_WEB_ERR_DEST_EXISTS);
+
+  for (int i = 0; i < g_library.folderCount; ++i) {
+    const String rel(g_library.folders[i]);
+    if (rel.startsWith(from + "/") && to.length() + rel.length() - from.length() > MAX_FOLDER_PATH)
+      return fail(400, D_WEB_ERR_BAD_FOLDER);
+  }
+  int moved[MAX_BOOKS];
+  int movedCount = 0;
+  for (int i = 0; i < g_library.bookCount; ++i) {
+    const String path(g_library.books[i].path);
+    if (!path.startsWith(fromPath + "/"))
+      continue;
+    const String newPath = toPath + path.substring(fromPath.length());
+    if (newPath.length() >= MAX_FILE_NAME) {
+      char msg[192];
+      snprintf(msg, sizeof(msg), D_WEB_ERR_FILE_NAME_TOO_LONG, MAX_FILE_NAME - 1, newPath.c_str());
+      return fail(400, msg);
+    }
+    moved[movedCount++] = i;
+  }
+
+  const String parent = folderParent(to);
+  if (parent.length() && !ensureDirRecursive("/books/" + parent))
+    return fail(500, D_WEB_ERR_FOLDER_CREATE_FAILED);
+  if (!FS.rename(fromPath, toPath))
+    return fail(500, D_WEB_ERR_MOVE_FAILED);
+  for (int k = 0; k < movedCount; ++k) {
+    const String oldPath(g_library.books[moved[k]].path);
+    migrateBookMetadata(oldPath, toPath + oldPath.substring(fromPath.length()));
+  }
+  loadBooks();
+  return done(to);
+}
+
 WebOp deleteLibraryBook(int id) {
   if (!validBookId(id))
     return fail(400, D_WEB_ERR_BAD_ID);
@@ -92,6 +141,31 @@ WebOp moveLibraryBook(int id, const String &rawFolder) {
   if (!FS.rename(oldPath, newPath))
     return fail(500, D_WEB_ERR_MOVE_FAILED);
   migrateBookMetadata(oldPath, newPath); // NVS keys + page-cache file
+  loadBooks();
+  return done(newPath);
+}
+
+WebOp renameLibraryBook(int id, const String &rawTitle) {
+  if (!validBookId(id))
+    return fail(400, D_WEB_ERR_BAD_ID);
+  String oldPath = String(g_library.books[id].path);
+  String stem = sanitizeBookTitle(rawTitle);
+  if (stem.length() == 0)
+    return fail(400, D_WEB_ERR_BAD_BOOK);
+  String newPath = bookPathWithTitle(oldPath, stem);
+  if (newPath.length() == 0) {
+    char msg[192];
+    snprintf(msg, sizeof(msg), D_WEB_ERR_FILE_NAME_TOO_LONG, MAX_FILE_NAME - 1,
+             stem.c_str());
+    return fail(400, msg);
+  }
+  if (newPath == oldPath)
+    return done(newPath);
+  if (FS.exists(newPath))
+    return fail(409, D_WEB_ERR_DEST_EXISTS);
+  if (!FS.rename(oldPath, newPath))
+    return fail(500, D_WEB_ERR_MOVE_FAILED);
+  migrateBookMetadata(oldPath, newPath);
   loadBooks();
   return done(newPath);
 }
