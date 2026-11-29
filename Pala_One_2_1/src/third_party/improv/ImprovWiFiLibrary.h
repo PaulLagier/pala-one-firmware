@@ -82,7 +82,6 @@ public:
     }
   }
   // Optional vendor RPC; absent/rejected handlers report INVALID_RPC.
-  void onSetReadingMenu(bool (*callback)(bool)) { readingMenuCallback = callback; }
   void onSetLanguage(bool (*callback)(const char *)) { languageCallback = callback; }
 
   /**
@@ -200,7 +199,6 @@ private:
   static constexpr uint32_t kConnectionTimeoutMs = 30000;
   std::string pendingSsid, pendingPassword;
   bool localSetupOnly = false;
-  bool (*readingMenuCallback)(bool) = nullptr;
   bool (*languageCallback)(const char *) = nullptr;
   OnImprovError *onImproErrorCallback = nullptr;
   OnImprovConnected *onImprovConnectedCallback = nullptr;

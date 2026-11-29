@@ -37,24 +37,7 @@ async function configureSetting(port,packet,acknowledged,message,timeoutMs){let 
  }
 }
 
-export function readingMenuPacket(enabled){
- if(typeof enabled!=='boolean')throw new Error('Expected a boolean menu selection');
- const bytes=[73,77,80,82,79,86,1,3,3,0x82,1,enabled?49:48];
- return new Uint8Array([...bytes,bytes.reduce((n,v)=>(n+v)&255,0)]);
-}
-export function readingMenuAcknowledged(bytes,enabled){
- for(let i=0;i+14<=bytes.length;i++){
-  if(![73,77,80,82,79,86,1,4,4,0x82,2,1,enabled?49:48].every((v,j)=>bytes[i+j]===v))continue;
-  let sum=0;for(let j=i;j<i+13;j++)sum=(sum+bytes[j])&255;
-  if(sum===bytes[i+13])return true;
- }
- return false;
-}
 export async function configureLanguage(port,code,timeoutMs=15000){
  return configureSetting(port,languagePacket(code),bytes=>languageAcknowledged(bytes,code),
-  'Firmware installed; language was not confirmed. Retry or select it in the Pala app.',timeoutMs);
-}
-export async function configureReadingMenu(port,enabled,timeoutMs=15000){
- return configureSetting(port,readingMenuPacket(enabled),bytes=>readingMenuAcknowledged(bytes,enabled),
-  'Firmware installed; menu selection was not confirmed. Retry or select it in the Pala app.',timeoutMs);
+  'Firmware installed; language was not confirmed. Retry or select it in reader web settings.',timeoutMs);
 }

@@ -49,8 +49,7 @@ bool ImprovWiFi::onCommandCallback(ImprovTypes::ImprovCommand cmd) {
   // Recovery has no mounted book storage. Permit only metadata and NVS-only
   // settings, before any network status/scan/connect operation can run.
   if (localSetupOnly && cmd.command != ImprovTypes::GET_DEVICE_INFO &&
-      cmd.command != ImprovTypes::PALA_SET_LANGUAGE &&
-      cmd.command != ImprovTypes::PALA_SET_READING_MENU) {
+      cmd.command != ImprovTypes::PALA_SET_LANGUAGE) {
     setError(ImprovTypes::ERROR_INVALID_RPC);
     return false;
   }
@@ -129,18 +128,6 @@ bool ImprovWiFi::onCommandCallback(ImprovTypes::ImprovCommand cmd) {
                                       improvWiFiParams.deviceName};
     std::vector<uint8_t> data = build_rpc_response(ImprovTypes::GET_DEVICE_INFO, infos, false);
     sendResponse(data);
-    break;
-  }
-
-  case ImprovTypes::Command::PALA_SET_READING_MENU: {
-    if (!readingMenuCallback || !readingMenuCallback(cmd.readingMenu)) {
-      setError(ImprovTypes::ERROR_INVALID_RPC);
-      return false;
-    }
-    setError(ImprovTypes::ERROR_NONE);
-    auto response = build_rpc_response(ImprovTypes::PALA_SET_READING_MENU,
-                                       {cmd.readingMenu ? "1" : "0"}, false);
-    sendResponse(response);
     break;
   }
 
@@ -383,14 +370,6 @@ ImprovTypes::ImprovCommand ImprovWiFi::parseImprovData(const uint8_t *data, size
       improv_command.command = ImprovTypes::Command::BAD_CHECKSUM;
       return improv_command;
     }
-  }
-
-  if (command == ImprovTypes::Command::PALA_SET_READING_MENU) {
-    if (data_length != 1 || (data[2] != '0' && data[2] != '1'))
-      return improv_command;
-    improv_command.command = command;
-    improv_command.readingMenu = data[2] == '1';
-    return improv_command;
   }
 
   if (command == ImprovTypes::Command::PALA_SET_LANGUAGE) {

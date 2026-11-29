@@ -45,7 +45,6 @@ enum Command : uint8_t {
   GET_WIFI_NETWORKS = 0x04,
   // Pala vendor extension: two lowercase ISO language bytes.
   PALA_SET_LANGUAGE = 0x81,
-  PALA_SET_READING_MENU = 0x82,
   BAD_CHECKSUM = 0xFF,
 };
 
@@ -64,7 +63,6 @@ struct ImprovCommand {
   std::string ssid;
   std::string password;
   std::string language;
-  bool readingMenu = false;
 };
 
 enum ChipFamily : uint8_t { CF_ESP32, CF_ESP32_C3, CF_ESP32_S2, CF_ESP32_S3, CF_ESP8266 };

@@ -28,18 +28,9 @@ The easiest way to flash a board is via the web installer. Plug your Heltec Wire
 - **Stable** ([`/stable/`](https://paullagier.github.io/pala-one-firmware/stable/)) — [latest tagged release](https://github.com/PaulLagier/pala-one-firmware/releases/latest). Use this unless you have a reason not to.
 - **Development** ([`/dev/`](https://paullagier.github.io/pala-one-firmware/dev/)) — development channel; may contain unreleased changes. It can match Stable when the branches are synchronized.
 
-Each channel page lists both display revisions (V1.1 / V1.2) and EN/ES/FR initial-default images. Every image contains all eleven runtime languages. Pick your board, install, close the dialog and apply your preferred language with **Apply language over USB**; its initial selection follows the browser language. The Pala app and reader web settings can also change the language. Leave the installer’s erase option disabled to retain stored content with the unchanged partition layout. Back up content before migrating another layout or rolling back.
+Each channel page lists both display revisions (V1.1 / V1.2) and EN/ES/FR initial-default images. Every image contains all eleven runtime languages. Pick your board, install, close the dialog and apply your preferred language with **Apply language over USB**; its initial selection follows the browser language. Reader web settings can also change the language. Leave the installer’s erase option disabled to retain stored content with the unchanged partition layout. Back up content before migrating another layout or rolling back.
 
 Alternatively, use the [Pala online flasher](https://flasher.paullagier.com/) with your Pala One access code. Select **Pala One** and the board revision printed on your PCB. The GitHub installer above remains available without an access code.
-
-## Reading-focused view
-
-Enable **Reading-focused menus** in the reader web settings or through the Pala
-app's `readingMenu` setting. Books and folders, bookmarks, connection and Device
-remain visible. Device groups statistics, updates and firmware information.
-Short presses move focus; double presses or holds open the selected item.
-Turning the view off restores the complete custom menu order and installed apps.
-Reader gesture mappings remain independent of menu navigation.
 
 The shared firmware captures intentional input during wake, avoids an extra
 V1.2 warm-start clear and prepares the next page while idle. Large books use a
@@ -54,7 +45,7 @@ Browser book uploads reject an existing destination with HTTP 409, including col
 If storage cannot be mounted, boot stops at a recovery screen instead of
 formatting automatically. **Try again** retries the mount without erasing;
 **Help** explains the alternatives. A blank, never-initialized device also uses
-this screen for its first storage initialization. USB language and menu choices
+this screen for its first storage initialization. USB language choices
 can already be saved while this screen is shown.
 
 To initialize storage, select **Erase storage**, switch from the default
@@ -147,7 +138,7 @@ Once the device has Wi-Fi credentials stored (see [Wi-Fi Setup](#wi-fi-setup)), 
 
 ### How to update
 
-1. Open **Device → Firmware Update** when using reading-focused menus, or **Firmware Update** in the complete library menu.
+1. Open **Firmware Update** in the library menu.
 2. The device connects to your home network automatically.
 3. Select a channel with **1×** press:
    - `[x] Stable` — latest tagged release. 
@@ -173,7 +164,7 @@ Once the device has Wi-Fi credentials stored (see [Wi-Fi Setup](#wi-fi-setup)), 
 
 Every firmware image includes German, English, French, Spanish, Polish,
 Italian, Czech, Russian, Ukrainian, Dutch and Portuguese. Change the reader
-language in the Pala app, its web settings, or the installer's USB language
+language in web settings or the installer's USB language
 setup. The selection persists across sleep and firmware updates; it does not
 change book content or reading preferences.
 

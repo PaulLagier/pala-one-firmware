@@ -262,62 +262,14 @@ TEST_CASE("malformed or unsupported vendor languages cannot change the selection
   CHECK_EQ(WiFi.beginCalls, 0u);
 }
 
-static unsigned menuCalls = 0;
-static bool menuValue = false;
-static bool menuWrites = true;
-static bool acceptMenu(bool value) {
-  ++menuCalls;
-  if (!menuWrites)
-    return false;
-  menuValue = value;
-  return true;
-}
-TEST_CASE("vendor menu RPC accepts exact booleans and rejects malformed payloads") {
-  Wire wire;
-  ImprovWiFi parser(&wire);
-  setup(parser);
-  WiFi = {};
-  menuCalls = 0;
-  menuValue = false;
-  menuWrites = true;
-  parser.onSetReadingMenu(acceptMenu);
-  for (const uint8_t value : {'1', '0'}) {
-    wire.output.clear();
-    send(parser, wire, {0x82, 1, value});
-    CHECK_EQ(menuValue, value == '1');
-    CHECK(validFrames(wire.output));
-    CHECK(std::find(wire.output.begin(), wire.output.end(), uint8_t(0x82)) != wire.output.end());
-  }
-  CHECK_EQ(menuCalls, 2u);
-  for (const Bytes payload :
-       {Bytes{0x82, 0}, Bytes{0x82, 1, 1}, Bytes{0x82, 1, '2'}, Bytes{0x82, 2, '1', '0'}}) {
-    send(parser, wire, payload);
-    CHECK_EQ(menuCalls, 2u);
-    CHECK(!menuValue);
-    wire.output.clear();
-    send(parser, wire, {3, 0});
-    CHECK(validReply(wire.output));
-  }
-  menuWrites = false;
-  send(parser, wire, {0x82, 1, '1'});
-  CHECK(!menuValue);
-  parser.onSetReadingMenu(nullptr);
-  send(parser, wire, {0x82, 1, '1'});
-  CHECK_EQ(menuCalls, 3u);
-  CHECK_EQ(WiFi.beginCalls, 0u);
-}
-
 TEST_CASE("uninitialized storage setup accepts local settings without touching the radio") {
   Wire wire;
   ImprovWiFi parser(&wire);
   setup(parser);
   WiFi = {};
-  languageCalls = menuCalls = 0;
-  menuWrites = true;
+  languageCalls = 0;
   selectedLanguage.clear();
-  menuValue = false;
   parser.onSetLanguage(acceptLanguage);
-  parser.onSetReadingMenu(acceptMenu);
   parser.setLocalSetupOnly(true);
   send(parser, wire, {3, 0});
   CHECK(validReply(wire.output));
@@ -325,11 +277,6 @@ TEST_CASE("uninitialized storage setup accepts local settings without touching t
   send(parser, wire, {0x81, 2, 'd', 'e'});
   CHECK_EQ(selectedLanguage, "de");
   CHECK_EQ(languageCalls, 1u);
-  CHECK(validFrames(wire.output));
-  wire.output.clear();
-  send(parser, wire, {0x82, 1, '1'});
-  CHECK(menuValue);
-  CHECK_EQ(menuCalls, 1u);
   CHECK(validFrames(wire.output));
   for (const Bytes request : {Bytes{2, 0}, Bytes{4, 0}, Bytes{1, 4, 1, 'a', 1, 'b'}}) {
     wire.output.clear();
