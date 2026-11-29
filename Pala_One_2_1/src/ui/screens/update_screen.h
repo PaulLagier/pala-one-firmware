@@ -37,7 +37,8 @@ private:
   };
 
   Phase       phase_         = Phase::Connecting;
-  uint32_t    staStartMs_    = 0;
+  WifiStaStatus staStatus_;
+  uint32_t    lastStaRev_    = 0;
   WifiSession net_;
   bool        stableChan_    = true;
   bool        wifiStarted_   = false;  // true only between wifiStaBegin() and wifiEnd()
@@ -46,6 +47,7 @@ private:
   int         progress_          = 0;
   int         lastDrawnProgress_ = 0;
 
+  void startWifiConnect();
   void loadChannel();
   void saveChannel();
   void exitToLibrary();

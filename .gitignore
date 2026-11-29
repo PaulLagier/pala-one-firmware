@@ -9,11 +9,16 @@
 .vscode/launch.json
 .vscode/ipch/
 
-# Arduino IDE caches
+# Arduino IDE / CMake build artifacts
 build/
+build-*/
 *.elf
 *.bin
 .theia/
+
+# Python
+__pycache__/
+*.py[cod]
 
 # Host-test build artifacts (any test/build* variant — covers per-language
 # host builds like test/build-es/ etc.)
@@ -31,5 +36,7 @@ Thumbs.db
 # Generated sketch translations and numbered sync copies
 Pala_One_2_1/*.ino.cpp
 Pala_One_2_1/*.ino [0-9]*.cpp
-# Device simulator data (sim/README.md)
+# Device simulator data and outputs (sim/README.md)
 sim/data/
+sim/frames/
+upload-screen.png

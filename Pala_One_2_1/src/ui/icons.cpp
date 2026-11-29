@@ -71,6 +71,7 @@ static void drawNoSleepGlyph(int x, int y) {
 // Which icons want to be on screen right now, as a bitmask. Kept separate
 // from the drawing so `trayStateChanged` costs nothing to evaluate.
 static const int kMaskSleep = 1 << 0;
+static int s_lastMask = 0;
 
 static int activeMask() {
   int mask = 0;
@@ -92,6 +93,7 @@ int drawStatusTray(int rightEdge) {
   Item items[kMaxIcons] = {};
   int n = 0;
   const int mask = activeMask();
+  s_lastMask = mask;
   if (mask & kMaskSleep) items[n++] = { drawNoSleepGlyph, kNoSleepW };
 
   int x = rightEdge;
@@ -109,7 +111,6 @@ int drawStatusTray(int rightEdge) {
 }
 
 bool trayStateChanged() {
-  static int s_lastMask = 0;
   const int mask = activeMask();
   if (mask == s_lastMask) return false;
   s_lastMask = mask;
