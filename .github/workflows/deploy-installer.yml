@@ -99,8 +99,8 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Publishing channel=$CHANNEL version=$VERSION"
 
-      # Six leaf envs: (V1.1, V1.2) x (English, Spanish-LA, French). One language
-      # per binary by design — see README "Language".
+      # Four leaf envs: (V1.1, V1.2) x (English, Deutsch). Every image includes
+      # EN + DE runtime catalogs — see README "Language".
       #
       # Stable channel always builds clean (no git-hash UI). Dev keeps
       # DEBUG_BUILD=1 from config.h so the hash stays visible.
@@ -109,30 +109,20 @@ jobs:
           PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
         run: pio run -e wireless-paper-v1_2-en
 
-      - name: Build firmware (V1.2 ES)
+      - name: Build firmware (V1.2 DE)
         env:
           PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
-        run: pio run -e wireless-paper-v1_2-es
-
-      - name: Build firmware (V1.2 FR)
-        env:
-          PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
-        run: pio run -e wireless-paper-v1_2-fr
+        run: pio run -e wireless-paper-v1_2-de
 
       - name: Build firmware (V1.1 EN)
         env:
           PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
         run: pio run -e wireless-paper-v1_1-en
 
-      - name: Build firmware (V1.1 ES)
+      - name: Build firmware (V1.1 DE)
         env:
           PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
-        run: pio run -e wireless-paper-v1_1-es
-
-      - name: Build firmware (V1.1 FR)
-        env:
-          PLATFORMIO_BUILD_FLAGS: ${{ steps.meta.outputs.channel == 'stable' && '-DDEBUG_BUILD=0' || '' }}
-        run: pio run -e wireless-paper-v1_1-fr
+        run: pio run -e wireless-paper-v1_1-de
 
       - name: Assemble site
         run: |
@@ -171,7 +161,7 @@ jobs:
           path: site/${{ steps.meta.outputs.channel }}/firmware-*.bin
           retention-days: 30
 
-      # Tag pushes also get a GitHub Release with six self-contained zips
+      # Tag pushes also get a GitHub Release with four self-contained zips
       # — one per (board x language) variant. Each zip has everything
       # esptool needs to flash a board from scratch (bootloader +
       # partitions + boot_app0 + firmware), so users can roll back to an
@@ -184,7 +174,7 @@ jobs:
       #   2. Someone pushes a bare tag from the CLI — no release exists
       #      yet, so we create one with auto-generated notes.
       #
-      # Either way we want the six zips attached. --clobber lets a
+      # Either way we want the four zips attached. --clobber lets a
       # workflow re-run overwrite previously uploaded assets cleanly.
       - name: Create or update GitHub Release
         if: startsWith(github.ref, 'refs/tags/')

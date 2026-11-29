@@ -1,11 +1,9 @@
 # Runtime languages
 
-The canonical catalogs in `src/lang/catalogs` cover German, English, French,
-Spanish, Polish, Italian, Czech, Russian, Ukrainian, Dutch and Portuguese.
-Each contains the same 521 keys for the full public interface, apps/settings,
+The canonical catalogs in `src/lang/catalogs` cover German and English.
+Each contains the same keys for the full public interface, settings,
 web pages and recovery. No missing translation is replaced with
-English. French incorporates the original contribution from PR #164 and
-retains that commit history. Runtime/recovery additions are recorded
+English. Runtime/recovery additions are recorded
 in the same catalogs.
 
 `scripts/generate_locales.py --catalogs Pala_One_2_1/src/lang/catalogs --out
@@ -17,10 +15,10 @@ Text placeholders such as the localized `<saved>` marker are literal values,
 not HTML tags. Generation is deterministic and rejects invalid catalogs before
 replacing output files.
 
-EN, ES and FR build flags select the initial dictionary. The default is defined
+EN and DE build flags select the initial dictionary. The default is defined
 once for all translation units in `default_language.h`. Firmware uses runtime
 getters; existing host adapter tests can retain literal headers, while dedicated
-runtime tests compile the real core for all three defaults.
+runtime tests compile the real core for both defaults.
 
 The manifest separates native-interface pools from browser-only pools. Native
 pools are prepared before switching; browser pools are validated in reusable
@@ -36,7 +34,7 @@ from Mark Adler's puff (zlib 1.3.1 contribution; original license and modificati
 notice retained). The wrapper checks zlib framing, exact input/output sizes and
 Adler-32. Book decompression remains on the existing SDK miniz path.
 
-The language core is tested against every canonical string for all eleven
+The language core is tested against every canonical string for both
 languages, allocation/decode/persistence failures, browser-pointer lifetimes
 and malformed compressed data under ASan/UBSan. Native/JS placeholders and
 catalog-generation rejection gates have independent Python tests.

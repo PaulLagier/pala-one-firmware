@@ -179,7 +179,7 @@ the firmware tables. New translations use the catalogs, not another firmware
 environment. See [Runtime languages](docs/RUNTIME-LANGUAGES.md) for generation,
 UTF-8 font coverage, memory behavior and protocol details.
 
-Body, bold, toast and app-large fonts cover the native Latin/Cyrillic interface.
+Body, bold and toast fonts cover the native English/German interface and Markdown/text reading.
 Small fixed fonts remain for ASCII status/build information. Compact reader
 line metrics grow only for glyphs present on the current page; geometry changes
 invalidate the old page-offset cache while retaining canonical byte positions.
@@ -208,39 +208,6 @@ Locking is a remappable button action. Configure gesture bindings in the web UI 
 
 With custom controls enabled, unlock using a gesture assigned to **Lock device**. Unrelated gestures do not unlock the reader. Legacy controls, and automatic locking with no assigned lock gesture, retain the long/very-long/click-hold fallback. Saved bindings are loaded before storage recovery, and wake input preserves click-hold sequences. While locked, the sleep screen shows a small padlock badge in the top-right corner by default; its visibility can be changed in browser settings.
 
-## Apps
-
-Pala One supports user-installable apps — self-contained position-independent C binaries that run on top of the firmware and have access to the display, button, RTC, and a per-app key-value store. Apps are uploaded over Wi-Fi through the same web UI used for books, and they appear under the **Apps** entry of the library menu. No firmware rebuild is needed to install one.
-
-See [examples/GETTING_STARTED.md](examples/GETTING_STARTED.md) for the full app-author guide — binary format, the `PalaAPI` (v3), required compiler flags, and upload steps.
-
-### Building an app
-
-You need:
-- The `xtensa-esp32s3-elf-gcc` cross-compiler, which ships with the Arduino ESP32 board package. On Linux it is found under `~/.arduino15/packages/esp32/tools/esp-x32/<version>/bin/`; the `Makefile` locates it automatically.
-- `python3` (for the post-build step that patches the entry point offset into the binary).
-
-An app is a single C file that includes `pala_app.h` and `pala_api.h` from the firmware source and exports a `void app_main(const PalaAPI* api)` entry point. The header struct at the start of the binary carries the display name and API version check.
-
-See `examples/click_counter/` for a complete working example with a `Makefile`.
-
-```bash
-cd examples/click_counter
-make
-# produces click_counter.bin
-```
-
-### Uploading an app
-
-1. Select **Upload** from the library menu on the device.
-2. Connect to the `PALA-XXXXXX` WiFi network (password: `palaread`).
-3. Open `http://192.168.4.1` in a browser.
-4. Use the **Upload app (.bin)** card to upload your `.bin` file.
-5. Triple-click to exit upload mode — the app will appear in the Apps menu immediately.
-
-
----
-
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for formatting, compatibility and validation guidelines.
@@ -262,18 +229,16 @@ The same sources build under either toolchain.
 2. From the repo root:
    ```
    pio run -e wireless-paper-v1_2-en -t upload    # V1.2 panel, English
-   pio run -e wireless-paper-v1_2-es -t upload    # V1.2 panel, Spanish-LA
-   pio run -e wireless-paper-v1_2-fr -t upload    # V1.2 panel, French
+   pio run -e wireless-paper-v1_2-de -t upload    # V1.2 panel, German
    pio run -e wireless-paper-v1_1-en -t upload    # V1.1 panel, English
-   pio run -e wireless-paper-v1_1-es -t upload    # V1.1 panel, Spanish-LA
-   pio run -e wireless-paper-v1_1-fr -t upload    # V1.1 panel, French
+   pio run -e wireless-paper-v1_1-de -t upload    # V1.1 panel, German
    ```
 3. Serial monitor:
    ```
    pio device monitor
    ```
 
-All six environments share libraries and the partition table via `platformio.ini`. The PIO build also runs `scripts/build_info.py` to inject:
+All four environments share libraries and the partition table via `platformio.ini`. The PIO build also runs `scripts/build_info.py` to inject:
 
 - `FW_VERSION` from `git describe --tags --always --dirty` (e.g. `v3.1.8`, `v3.1.8-3-gabc1234`, `…-dirty`)
 - `BUILD_GIT_HASH` from the current short SHA
@@ -314,14 +279,12 @@ Source HTML/manifests live in `install/` on the normal branches. The `gh-pages` 
 
 To iterate on the installer page (HTML, Improv Serial provisioning flow, manifest tweaks) without CI:
 
-1. Build all six leaf envs at least once so the firmware bins exist:
+1. Build all four leaf envs at least once so the firmware bins exist:
    ```
    pio run -e wireless-paper-v1_1-en
-   pio run -e wireless-paper-v1_1-es
-   pio run -e wireless-paper-v1_1-fr
+   pio run -e wireless-paper-v1_1-de
    pio run -e wireless-paper-v1_2-en
-   pio run -e wireless-paper-v1_2-es
-   pio run -e wireless-paper-v1_2-fr
+   pio run -e wireless-paper-v1_2-de
    ```
 2. Assemble the bundle. Two layouts are supported:
    ```
@@ -341,8 +304,6 @@ Optional flags: `--version <string>` to label the manifest, `--out <dir>` to wri
 ```
 Pala_One_2_1/
 ├── Pala_One_2_1.ino     # Sketch entry: board selection + setup()/loop()
-├── pala_api.h           # Public app API (firmware ↔ app ABI)
-├── pala_app.h           # PalaAppHeader + version constants
 ├── partitions.csv       # ESP32 partition table
 └── src/                 # Firmware modules
     ├── config.h         # Compile-time constants
@@ -356,7 +317,6 @@ Pala_One_2_1/
 docs/                    # Architecture notes + refactor journal
 scripts/                 # PlatformIO pre-build helpers
 test/                    # Host-side CMake unit tests for pure/ + storage/
-examples/                # Sample apps (click_counter, palagotchi)
 install/                 # ESP Web Tools installer page (deployed to GitHub Pages by CI)
 archive/                 # Past firmware revisions, kept for reference
 ```
@@ -376,74 +336,20 @@ Pure modules and KV-backed storage have host-side unit tests under [`test/`](tes
 See [test/README.md](test/README.md) for prerequisites (CMake + a C++17 compiler) and per-platform setup / run instructions for Windows, Linux, and macOS.
 
 
-## App API
-
-Apps communicate with the firmware through the `PalaAPI` function pointer table passed to `app_main`. The current API version is **v3** (`PALA_API_VERSION 3` in `pala_app.h`).
-
-#### Display
-
-| Function | Description |
-|---|---|
-| `clearScreen()` | Clear the display buffer and prepare a new frame |
-| `drawHeader(title)` | Draw the standard section header bar |
-| `drawTextAt(x, y, text, bold)` | Draw text at a pixel position |
-| `drawCenteredLarge(text)` | Draw text centred on screen in a large font |
-| `refreshDisplay()` | Push the frame buffer to the e-ink panel |
-
-#### Input
-
-| Function | Description |
-|---|---|
-| `waitForEvent()` | Block until a button gesture; returns `PALA_CLICK` / `PALA_DOUBLE` / `PALA_TRIPLE` / `PALA_LONG` |
-| `pollEvent()` | Non-blocking variant; returns 0 if no event is ready |
-| `buttonPressed()` | Returns 1 if the button is currently held, 0 otherwise |
-| `pendingPresses()` | Count of individual short press-release events since last call; bypasses multi-click grouping |
-
-#### Timing
-
-| Function | Description |
-|---|---|
-| `millisNow()` | Current uptime in milliseconds |
-| `delayMs(ms)` | Yield for `ms` milliseconds |
-| `rtcSeconds()` | Monotonic seconds counter that survives deep sleep; use for cross-session timing |
-
-#### Storage
-
-| Function | Description |
-|---|---|
-| `storageRead(key, buf, maxlen)` | Read from `/apps/{key}.dat`; returns bytes read, -1 on error |
-| `storageWrite(key, buf, len)` | Write to `/apps/{key}.dat`; returns bytes written, -1 on error |
-
-#### Utilities
-
-| Function | Description |
-|---|---|
-| `snprintf_wrap(buf, len, fmt, ...)` | Standard `snprintf` |
-
-Return from `app_main` to exit back to the Apps menu. Apps decide their own exit gesture — the firmware does not impose one.
-
-**Constraints:**
-- Apps must be compiled `-fPIC -mlongcalls` (position-independent).
-- Apps must not use static mutable variables — the loader does not patch `.data` relocations.
-- Maximum binary size: 48 KB.
-- The `api_version` field in `PalaAppHeader` must match `PALA_API_VERSION` exactly — the firmware rejects mismatched binaries.
-
 ## Features
 
-- TXT and packed PBT book support
+- TXT, Markdown (`.md`), and packed `.pbt` / `.md.pbt` book support
 - Adjustable font size and line spacing
 - Bionic reading mode
 - Reading progress saving
 - Bookmarks (on-device and over the web UI)
 - In-book text search (web UI)
-- Todo list
 - Device lock (see [Device lock](#device-lock))
 - Remappable button gestures
 - Custom screensavers with rotation slots, image rotation, BIN import and BMP/BIN downloads
 - Adjustable idle sleep timeout
 - Wi-Fi provisioning (Improv) + captive-portal web UI
 - OTA firmware updates over Wi-Fi (see [OTA firmware updates](#ota-firmware-updates))
-- User-installable apps (see [Apps](#apps))
 - Deep sleep mode
 - USB-C charging
 - Lightweight portable design

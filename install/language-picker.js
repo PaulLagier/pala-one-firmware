@@ -20,7 +20,7 @@ button.addEventListener('click', async () => {
   } catch (error) {
     status.textContent = error.name === 'NotFoundError'
       ? 'No device selected.'
-      : 'Language not confirmed. Close the installer dialog and try again, or use the app or reader web settings.';
+      : 'Language not confirmed. Close the installer dialog and try again, or use the reader web settings.';
   } finally {
     button.disabled = false;
     picker.disabled = false;

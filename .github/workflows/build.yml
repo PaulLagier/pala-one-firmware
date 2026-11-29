@@ -1,7 +1,7 @@
 name: Build firmware
 
-# Check all six board/default-language images before merging. Every image
-# contains all runtime catalogs, but linker layout varies by initial default.
+# Check all four board/default-language images before merging. Every image
+# contains EN + DE runtime catalogs, but linker layout varies by initial default.
 # Check the final padded binary as well as PlatformIO's ELF size estimate.
 
 on:
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [wireless-paper-v1_1-en, wireless-paper-v1_1-es, wireless-paper-v1_1-fr, wireless-paper-v1_2-en, wireless-paper-v1_2-es, wireless-paper-v1_2-fr]
+        env: [wireless-paper-v1_1-en, wireless-paper-v1_1-de, wireless-paper-v1_2-en, wireless-paper-v1_2-de]
     steps:
       - uses: actions/checkout@v7
         with:

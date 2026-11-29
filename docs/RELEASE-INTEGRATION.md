@@ -8,10 +8,10 @@ normal merge history.
 
 ## Compatibility
 
-- All eleven runtime languages, installed apps, custom menu order and public
-  reader gesture mappings remain available. Reading-focused menus are reversible.
+- English and German runtime languages, custom menu order and public
+  reader gesture mappings remain available.
 - Existing ClickTimings persistence keys and the verified plain/PBT stream remain
-  authoritative. App callback queues and upload/authentication hardening are kept.
+  authoritative. Upload/authentication hardening is kept.
 - The partition layout and OTA slot sizes are unchanged. Canonical text offsets
   remain the source of truth for progress and bookmarks.
 - Window cache magic is `0x50434F4C`, with strict bounds and CRC32. Matching private
@@ -30,7 +30,7 @@ A bounded 4 KiB text buffer stages converged page layout and prepares the next
 page while idle. An oversized staged page falls back to complete direct rendering.
 The stable public BookReadStream is reused. The 10000-entry page table is a rolling
 RAM window rather than a book-length limit. Foreground indexing can be cancelled;
-background app/web lookups do not consume input or draw progress screens.
+background web lookups do not consume input or draw progress screens.
 
 ## Release checks
 
@@ -38,7 +38,7 @@ The native suite covers actual wake setup branches for both boards, gesture
 classification during display delays, real fonts and page pixels, plain/PBT
 parity, more than 100000 pages, reverse window crossings, canonical progress,
 cache corruption and short writes, extended bookmarks, reset failure ordering,
-serial framing and installer acknowledgments. Release packaging verifies all six
+serial framing and installer acknowledgments. Release packaging verifies all four
 board/default-language variants, source provenance, checksums and partition layout.
 
 The release process builds both board revisions. Physical device evidence is for
