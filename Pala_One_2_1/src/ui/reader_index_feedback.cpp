@@ -8,11 +8,6 @@
 #include "src/ui/reader.h"
 #include "src/ui/widgets.h"
 
-#if PALA_DIAGNOSTICS && defined(PALA_COMPANION_TEST)
-static bool s_testCancel = false;
-void readerIndexTestCancel(bool armed) { s_testCancel = armed; }
-#endif
-
 ReaderIndexFeedback::ReaderIndexFeedback(bool enabled)
     : started_(millis()), enabled_(enabled && !Lock::isLocked()) {}
 ReaderIndexFeedback::~ReaderIndexFeedback() {
@@ -48,19 +43,20 @@ bool ReaderIndexFeedback::step(uint32_t current, uint32_t target) {
   const int percent = target ? int(min(uint64_t(100), uint64_t(current) * 100 / target)) : 0;
   if (percent_ < 0 || (uint32_t(now - lastFrame_) >= 1500 && percent >= percent_ + 5)) {
     prepareMenuFrame();
-    drawPalaList(D_READER_INDEXING_TITLE, 2, 1, [percent](int row) {
-      return row ? String(D_READER_INDEX_CANCEL) : String(percent) + "%";
-    });
+    Font::useBody();
+    drawSectionHeader(D_READER_INDEXING_TITLE);
+    Font::useToast();
+    u8g2.setCursor((SCREEN_W - u8g2.getUTF8Width(D_READER_INDEXING_DETAIL)) / 2, 60);
+    u8g2.print(D_READER_INDEXING_DETAIL);
+    const int barX = MARGIN_X, barY = 74, barW = SCREEN_W - 2 * MARGIN_X, barH = 10;
+    gfx.drawRect(barX, barY, barW, barH, 1);
+    gfx.fillRect(barX + 2, barY + 2, ((barW - 4) * percent) / 100, barH - 4, 1);
+    u8g2.setCursor((SCREEN_W - u8g2.getUTF8Width(D_READER_INDEX_CANCEL)) / 2, 102);
+    u8g2.print(D_READER_INDEX_CANCEL);
     display.update();
     Font::useBody(); // feedback typography must never affect pagination
     percent_ = percent;
     lastFrame_ = now;
   }
-#if PALA_DIAGNOSTICS && defined(PALA_COMPANION_TEST)
-  if (s_testCancel) {
-    s_testCancel = false;
-    return false;
-  }
-#endif
   return true;
 }

@@ -4,10 +4,6 @@
 #include "src/ui/font.h"
 #include "src/ui/screens/library_screen.h" // g_libraryScreen
 #include "src/ui/widgets.h"
-#include "src/storage/navigation_profile.h"
-#include "src/ui/screens/about_screen.h"
-#include "src/ui/screens/statistics_screen.h"
-#include "src/ui/screens/update_screen.h"
 
 // ============================================================================
 //  Settings item table
@@ -121,30 +117,7 @@ static String rowLabel(const SettingRow &r) {
 // ----------------------------------------------------------------------------
 //  Screen lifecycle
 // ----------------------------------------------------------------------------
-static int s_deviceSelection = 0;
-static void drawDeviceMenu() {
-  prepareMenuFrame();
-  drawPalaList(D_MENU_DEVICE, 4, s_deviceSelection, [](int index) -> String {
-    switch (index) {
-    case 0:
-      return D_MENU_STATISTICS;
-    case 1:
-      return D_MENU_UPDATE;
-    case 2:
-      return D_ABOUT_FIRMWARE;
-    default:
-      return D_READER_BACK_LIBRARY;
-    }
-  });
-  display.update();
-}
-
 void SettingsScreen::onEnter() {
-  if (NavigationProfile::readingFocused()) {
-    s_deviceSelection = 0;
-    draw();
-    return;
-  }
   // Fresh visit: everything collapsed, cursor at the top. Unlike library
   // folder expansion there's nothing worth preserving across visits — the
   // lists are pickers, not places.
@@ -155,10 +128,6 @@ void SettingsScreen::onEnter() {
 }
 
 void SettingsScreen::draw() {
-  if (NavigationProfile::readingFocused()) {
-    drawDeviceMenu();
-    return;
-  }
   prepareMenuFrame();
   Font::useBody();
 
@@ -181,28 +150,6 @@ void SettingsScreen::draw() {
 }
 
 void SettingsScreen::onButton(const ButtonEvent &e) {
-  if (NavigationProfile::readingFocused()) {
-    if (e.kind == ButtonEvent::Triple) {
-      nextScreen = &g_libraryScreen;
-      return;
-    }
-    if (e.kind == ButtonEvent::Short) {
-      s_deviceSelection = (s_deviceSelection + 1) % 4;
-      draw();
-      return;
-    }
-    if (e.kind != ButtonEvent::Long && e.kind != ButtonEvent::Double)
-      return;
-    if (s_deviceSelection == 0)
-      nextScreen = &g_statsScreen;
-    else if (s_deviceSelection == 1)
-      nextScreen = &g_updateScreen;
-    else if (s_deviceSelection == 2)
-      nextScreen = &g_aboutScreen;
-    else
-      nextScreen = &g_libraryScreen;
-    return;
-  }
   if (!e.any())
     return;
 

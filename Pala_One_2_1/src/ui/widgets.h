@@ -22,9 +22,6 @@ int drawSectionHeader(const char *title, bool drawBattery = true, bool drawIcons
 // Full-screen single- or two-line centered message. Always full-refreshes
 // (no fastmode), so use it sparingly — for hard errors or status notices
 // the user should notice. `b` is optional second line.
-int drawBackSectionHeader(const char *title, bool focused = true);
-void drawPalaList(const char *title, int itemCount, int selectedIndex,
-                  const std::function<String(int)> &label);
 
 void drawCenter(const char *a, const char *b = nullptr);
 

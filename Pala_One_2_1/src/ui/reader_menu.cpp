@@ -8,14 +8,10 @@
 #include "src/ui/statusbar.h"
 #include "src/ui/widgets.h" // prepareMenuFrame, drawSectionHeader
 #include "src/ui/reader_actions.h"
-#include "src/storage/navigation_profile.h"
-#include "src/ui/screens/library_screen.h"
-#include "src/ui/toast.h"
 
 namespace ReaderMenu {
 
 static bool s_active = false;
-static int s_selection = 0;
 
 static const char *statusbarLabel() {
   switch (Statusbar::mode()) {
@@ -33,7 +29,6 @@ bool isActive() { return s_active; }
 
 void open() {
   s_active = true;
-  s_selection = 0;
   // First paint of the menu sits over whatever the reader last drew. Use a
   // full refresh so reader text doesn't ghost through the partial-refresh
   // overlay; subsequent in-menu redraws (statusbar cycles) go through
@@ -45,16 +40,6 @@ void open() {
 void close() { s_active = false; }
 
 void draw() {
-  if (NavigationProfile::readingFocused()) {
-    prepareMenuFrame();
-    drawPalaList(D_READER_MENU_HEADING, 3, s_selection, [](int index) -> String {
-      return index == 0   ? D_READER_MENU_CONTINUE
-             : index == 1 ? D_READER_MENU_BOOKMARK
-                          : D_READER_BACK_LIBRARY;
-    });
-    display.update();
-    return;
-  }
   prepareMenuFrame();
   Font::useBody();
   int ascent = u8g2.getFontAscent();
@@ -109,25 +94,6 @@ bool onButton(const ButtonEvent &ev) {
     return false;
   if (!ev.any())
     return false;
-  if (NavigationProfile::readingFocused()) {
-    if (ev.kind == ButtonEvent::Short) {
-      s_selection = (s_selection + 1) % 3;
-      draw();
-      return true;
-    }
-    if (ev.kind == ButtonEvent::Long || ev.kind == ButtonEvent::Double) {
-      if (s_selection == 1) {
-        const char *message = addBookmarkForCurrentBook();
-        if (message)
-          Toast::show(message);
-      } else if (s_selection == 2) {
-        persistReaderState();
-        navigateToLibraryRoot();
-      }
-    }
-    close();
-    return true;
-  }
 
   if (Gestures::resolveLegacyAction(ev, ButtonEvent::Short, ACTION_NEXT)) {
     Statusbar::cycleMode();

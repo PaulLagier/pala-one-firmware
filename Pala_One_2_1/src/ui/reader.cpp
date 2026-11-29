@@ -1,5 +1,3 @@
-#include "src/ui/bookmark_chrome.h"
-#include "src/ui/pala_chrome.h"
 #include "src/ui/font_render.h"
 #include "src/ui/reader.h"
 #include "src/ui/reader_index_feedback.h"
@@ -383,51 +381,6 @@ static bool prepareForRender() {
     g_bookview.pages.reset();
     g_bookview.pages.eofReached = false;
   }
-  return true;
-}
-
-bool renderBookmarkPreview(bool readSelected) {
-  CpuBurst cpu;
-  if (!g_bookview.book.isOpen() || !prepareForRender() ||
-      !g_bookview.pages.contains(g_bookview.cursor.pageIndex))
-    return false;
-  const uint32_t offset = g_bookview.pages.offsetAt(g_bookview.cursor.pageIndex);
-  const uint32_t position = g_bookview.book.stream().position();
-  prepareMenuFrame();
-  drawSectionHeader("");
-  BookmarkChrome::header(u8g2, D_BOOKMARKS_PREVIEW);
-  PalaChrome::panel(gfx);
-  Font::useToast();
-  u8g2.setFontMode(1);
-  // Preview uses its own compact layout. Never put these boundaries in the
-  // book's page table or change typography, saved progress or reading counters.
-  const LayoutMetrics metrics{14, -4, 18, 216, 2};
-  {
-    int y = 48;
-    IReadStream &stream = g_bookview.book.stream();
-    paginatePage(
-        stream, offset, metrics,
-        [](const char *text) { return Font::renderText(u8g2, text, strlen(text)); },
-        [&](const char *text, size_t bytes) {
-          const int width = Font::renderText(u8g2, text, bytes);
-          Font::renderText(u8g2, text, bytes, 125 - width / 2, y, true);
-          y += 18;
-        });
-  }
-  g_bookview.book.stream().seek(position);
-  const unsigned percent =
-      g_bookview.book.size() ? unsigned(uint64_t(offset) * 100 / g_bookview.book.size()) : 0;
-  char page[96];
-  snprintf(page, sizeof(page), D_READER_MENU_PAGE_PCT_FMT, g_bookview.cursor.pageIndex + 1,
-           percent);
-  u8g2.setFont(pala_font_sans_r08);
-  u8g2.setFontMode(1);
-  BookmarkChrome::centered(u8g2, page, 80);
-  BookmarkChrome::action(gfx, u8g2, 5, D_BOOKMARKS_READ, readSelected);
-  BookmarkChrome::action(gfx, u8g2, 129, D_ABOUT_BACK, !readSelected);
-  Font::useBody();
-  cpu.restore();
-  display.update();
   return true;
 }
 

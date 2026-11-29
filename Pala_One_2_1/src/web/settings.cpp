@@ -1,4 +1,3 @@
-#include "src/storage/navigation_profile.h"
 #include "src/lang/join.h"
 #include "src/web/settings.h"
 #include "src/web/settings_controls.h"
@@ -270,18 +269,6 @@ static void handleSettings() {
   out += "</select><div class='actions'><button type='submit'>";
   out += htmlEscape(D_WEB_SAVE_SETTINGS_BUTTON);
   out += "</button></div></form></div>";
-
-  // Separate form: changing menu visibility must not rewrite reader preferences.
-  out += "<div class='card'><form method='POST' action='/settings'>";
-  out += "<input type='hidden' name='menuForm' value='1'><label>";
-  out += "<input type='checkbox' name='readingMenu' value='1'";
-  if (NavigationProfile::readingFocused())
-    out += " checked";
-  out += "> ";
-  out += htmlEscape(D_SETTINGS_READING_MENU);
-  out += "</label><button type='submit'>";
-  out += htmlEscape(D_WEB_SAVE_SETTINGS_BUTTON);
-  out += "</button></form></div>";
 
   // Device personalization card — separate form, no layout-remap interaction.
   out += Language::join({"<div class='card'><h2>", D_WEB_DEVICE_HEADING, "</h2>"}).c_str();
@@ -615,19 +602,6 @@ static void applyTimingSettingsForm() {
 static void handleSettingsPost() {
   if (handleDisplaySettingsPost())
     return;
-  if (server.hasArg("menuForm")) {
-    if (!NavigationProfile::setReadingFocused(server.hasArg("readingMenu") &&
-                                              server.arg("readingMenu") == "1")) {
-      server.send(500, "text/plain; charset=utf-8", D_WEB_ERR_WRITE_FAILED);
-      return;
-    }
-    forceNextMenuFrameFull();
-    if (g_currentScreen)
-      g_currentScreen->draw();
-    server.sendHeader("Location", "/settings");
-    server.send(303, "text/plain", "");
-    return;
-  }
 
   if (server.hasArg("language")) {
     const String code = server.arg("language");

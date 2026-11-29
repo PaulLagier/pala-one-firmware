@@ -1,4 +1,3 @@
-#include "src/ui/pala_chrome.h"
 #include "src/ui/widgets.h"
 
 #include "src/hal/battery.h"
@@ -250,22 +249,4 @@ void splitListLabelForDisplay(const String &in, int maxWidth, String &line1, Str
   // Only line 2 gets an ellipsis. Line 1 already fits by construction, and
   // marking it would read as "Foo... bar" when the text simply continues.
   line2 = fitLabelWithEllipsis(line2, maxWidth);
-}
-
-void drawPalaList(const char *title, int itemCount, int selectedIndex,
-                  const std::function<String(int)> &label) {
-  PalaChrome::menuList(gfx, u8g2, title, itemCount, selectedIndex, label);
-#if HAS_BATTERY
-  drawBatteryTopRight();
-#endif
-  Font::useBody();
-}
-
-int drawBackSectionHeader(const char *title, bool focused) {
-  PalaChrome::backHeader(gfx, u8g2, title, focused);
-#if HAS_BATTERY
-  drawBatteryTopRight();
-#endif
-  Font::useBody();
-  return 32;
 }

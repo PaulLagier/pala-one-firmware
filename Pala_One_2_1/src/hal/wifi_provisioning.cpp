@@ -1,4 +1,3 @@
-#include "src/storage/navigation_profile.h"
 // Implementation of the Improv Serial Wi-Fi provisioning wrapper.
 //
 // The on-device protocol work is done by jnthas/Improv-WiFi-Library
@@ -64,10 +63,7 @@ static void clearGraceTimer() {
 }
 
 void beginLocalSetup() {
-  NavigationProfile::loadSettings();
   s_state.lib.setLocalSetupOnly(true);
-  s_state.lib.onSetReadingMenu(
-      [](bool enabled) { return NavigationProfile::setReadingFocused(enabled); });
   s_state.lib.onSetLanguage([](const char *code) { return Language::setLanguage(code); });
   s_state.lib.setDeviceInfo(ImprovTypes::ChipFamily::CF_ESP32_S3, "Pala One", FW_VERSION,
                             "Pala One",

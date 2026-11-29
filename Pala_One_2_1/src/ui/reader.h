@@ -72,7 +72,6 @@ extern BookView g_bookview;
 
 bool openBookByIndex(int idx);
 void renderCurrentPage();
-bool renderBookmarkPreview(bool readSelected);
 void prefetchNextReaderPage();
 bool readerIndexWasCancelled();
 void forceNextRenderFull(); // one-shot: next renderCurrentPage() does a full refresh

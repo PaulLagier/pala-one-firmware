@@ -20,7 +20,6 @@
 #include "src/ui/screens/statistics_screen.h"
 #include "src/ui/screens/upload_screen.h"
 #include "src/ui/widgets.h"
-#include "src/storage/navigation_profile.h"
 #include "src/ui/reader_actions.h"
 #include "src/ui/lock.h"
 #include "src/ui/sleep.h"
@@ -174,8 +173,6 @@ void LibraryScreen::draw() {
   int systemCount =
       LibraryMenuOrder::copyEntries(systemEntries, LibraryMenuOrder::kMaxSystemEntries);
 
-  systemCount = NavigationProfile::filterSystemEntries(systemEntries, systemCount);
-
   // Build the bool[] view that the assembler wants from our name-keyed
   // expansion set, against the current folder ordering.
   bool expanded[MAX_FOLDERS] = {false};
@@ -191,17 +188,13 @@ void LibraryScreen::draw() {
   if (s_cursor >= s_entryCount)
     s_cursor = max(0, s_entryCount - 1);
 
-  if (NavigationProfile::readingFocused()) {
-    drawPalaList(HeaderTitle::current(), s_entryCount, s_cursor,
-                 [](int index) -> String { return entryLabel(s_entries[index]); });
-  } else {
-    const int y = drawSectionHeader(HeaderTitle::current());
-    drawScrollableList(
-        y, s_entryCount, s_cursor, [&](int idx, int rowY, bool selected, int /*budget*/) {
-          drawMenuRow(rowY, entryLabel(s_entries[idx]), selected, rowIndent(s_entries[idx]));
-          return 1;
-        });
-  }
+  const int y = drawSectionHeader(HeaderTitle::current());
+  drawScrollableList(y, s_entryCount, s_cursor,
+                     [&](int idx, int rowY, bool selected, int /*budget*/) {
+                       drawMenuRow(rowY, entryLabel(s_entries[idx]), selected,
+                                   rowIndent(s_entries[idx]));
+                       return 1;
+                     });
 
   display.update();
 }
@@ -210,9 +203,7 @@ void LibraryScreen::onButton(const ButtonEvent &e) {
   if (!e.any())
     return;
 
-  if ((NavigationProfile::readingFocused() && e.kind == ButtonEvent::Short) ||
-      (!NavigationProfile::readingFocused() &&
-       Gestures::resolveLegacyAction(e, ButtonEvent::Short, ACTION_NEXT))) {
+  if (Gestures::resolveLegacyAction(e, ButtonEvent::Short, ACTION_NEXT)) {
     if (s_entryCount > 0) {
       s_cursor = (s_cursor + 1) % s_entryCount;
     }
@@ -221,7 +212,7 @@ void LibraryScreen::onButton(const ButtonEvent &e) {
   }
 
   // Goes to the previous element (not supported in legacy)
-  if (!NavigationProfile::readingFocused() && Gestures::isNonLegacyAction(e, ACTION_PREV)) {
+  if (Gestures::isNonLegacyAction(e, ACTION_PREV)) {
     s_cursor--;
 
     if (s_cursor < 0) {
@@ -231,29 +222,24 @@ void LibraryScreen::onButton(const ButtonEvent &e) {
     return;
   }
 
-  if (!NavigationProfile::readingFocused() && Gestures::isNonLegacyAction(e, ACTION_LOCK)) {
+  if (Gestures::isNonLegacyAction(e, ACTION_LOCK)) {
     Lock::engage();
     Sleep::enter();
     return;
   }
-  if (!NavigationProfile::readingFocused() && Gestures::isNonLegacyAction(e, ACTION_ROTATE)) {
+  if (Gestures::isNonLegacyAction(e, ACTION_ROTATE)) {
     ScreenSettings::toggleScreenRotation();
     return;
   }
-  if (!NavigationProfile::readingFocused() && Gestures::isNonLegacyAction(e, ACTION_HOME)) {
+  if (Gestures::isNonLegacyAction(e, ACTION_HOME)) {
     s_cursor = 0;
     draw();
     return;
   }
 
-  if (NavigationProfile::readingFocused() && e.kind != ButtonEvent::Double &&
-      e.kind != ButtonEvent::Long)
+  if (Gestures::legacyControlsOn() && e.kind != ButtonEvent::Double)
     return;
-  if (!NavigationProfile::readingFocused() && Gestures::legacyControlsOn() &&
-      e.kind != ButtonEvent::Double)
-    return;
-  if (!NavigationProfile::readingFocused() && !Gestures::legacyControlsOn() &&
-      Gestures::actionFor(e.kind) != ACTION_MENU)
+  if (!Gestures::legacyControlsOn() && Gestures::actionFor(e.kind) != ACTION_MENU)
     return;
 
   if (s_cursor < 0 || s_cursor >= s_entryCount) {
@@ -265,8 +251,7 @@ void LibraryScreen::onButton(const ButtonEvent &e) {
 
   switch (sel.type) {
   case LIB_ENTRY_ABOUT:
-    nextScreen = NavigationProfile::readingFocused() ? static_cast<Screen *>(&g_settingsScreen)
-                                                     : static_cast<Screen *>(&g_aboutScreen);
+    nextScreen = &g_aboutScreen;
     return;
   case LIB_ENTRY_APPS:
     nextScreen = &g_appsScreen;

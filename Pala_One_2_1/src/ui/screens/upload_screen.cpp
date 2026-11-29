@@ -1,4 +1,3 @@
-#include "src/storage/navigation_profile.h"
 #include "src/ui/screens/upload_screen.h"
 
 #include "src/config.h"
@@ -23,16 +22,6 @@ static constexpr uint32_t kStaTimeoutMs = 5000;
 
 // ---- Drawing --------------------------------------------------------------
 static void drawConnecting(const String &ssid) {
-  if (NavigationProfile::readingFocused()) {
-    prepareMenuFrame();
-    drawPalaList(D_UPLOAD_CONNECTING, 3, 2, [&](int i) -> String {
-      return i == 0   ? ssid
-             : i == 1 ? String(D_UPLOAD_HOTSPOT_HINT_L1)
-                      : String(D_UPLOAD_HOTSPOT_HINT_L2);
-    });
-    display.update();
-    return;
-  }
   prepareMenuFrame();
   int y = drawSectionHeader(D_UPLOAD_HEADER);
 
@@ -57,10 +46,6 @@ static void drawConnecting(const String &ssid) {
 }
 
 void UploadScreen::draw() {
-  if (NavigationProfile::readingFocused()) {
-    drawReadingView();
-    return;
-  }
   prepareMenuFrame();
 
   int y = drawSectionHeader(D_UPLOAD_HEADER);
@@ -153,7 +138,6 @@ void UploadScreen::beginSession() {
 
 void UploadScreen::enterReady() {
   phase_ = Phase::Ready;
-  view_ = 0;
   startedMs_ = millis();
   server.begin();
   draw();
@@ -183,28 +167,6 @@ void UploadScreen::stopSessionToLibrary() {
 
 // ---- Per-iteration input + tick -------------------------------------------
 void UploadScreen::onButton(const ButtonEvent &e) {
-  if (NavigationProfile::readingFocused() && e.any()) {
-    const bool open = e.kind == ButtonEvent::Long || e.kind == ButtonEvent::Double;
-    if (e.kind == ButtonEvent::Triple) {
-      stopSessionToLibrary();
-      return;
-    }
-    if (phase_ == Phase::ConnectingSta) {
-      fallbackToAp();
-      return;
-    }
-    const int exitView = net_.fallbackUrl.length() ? 3 : 2;
-    if (open && view_ == exitView) {
-      stopSessionToLibrary();
-      return;
-    }
-    if (open || e.kind == ButtonEvent::Short) {
-      view_ = (view_ + 1) % (exitView + 1);
-      draw();
-    }
-    return;
-  }
-
   if (!e.any())
     return;
 
@@ -249,25 +211,4 @@ void UploadScreen::onIdleTick() {
   if ((uint32_t)(millis() - startedMs_) > UPLOAD_AUTO_EXIT_MS) {
     stopSessionToLibrary();
   }
-}
-
-void UploadScreen::drawReadingView() {
-  prepareMenuFrame();
-  const int exitView = net_.fallbackUrl.length() ? 3 : 2;
-  drawPalaList(D_UPLOAD_HEADER, 3, 2, [&](int i) -> String {
-    if (i == 2)
-      return view_ == exitView ? D_READER_BACK_LIBRARY : D_UPLOAD_OPEN;
-    if (view_ == exitView)
-      return "";
-    if (view_ == 0) {
-      if (i == 0)
-        return net_.mode == WifiMode::Station ? net_.staSsid : String(net_.apSsid);
-      return net_.mode == WifiMode::Station ? String(D_UPLOAD_CONNECTED)
-                                            : String(D_UPLOAD_PASSWORD) + " " + net_.apPass;
-    }
-    if (i == 0)
-      return D_UPLOAD_OPEN;
-    return view_ == 1 ? net_.primaryUrl : net_.fallbackUrl;
-  });
-  display.update();
 }

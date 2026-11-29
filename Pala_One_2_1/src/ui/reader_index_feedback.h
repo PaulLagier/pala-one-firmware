@@ -15,7 +15,3 @@ private:
   bool enabled_;
 };
 
-#if PALA_DIAGNOSTICS && defined(PALA_COMPANION_TEST)
-// Private device-test hook: cancel only after the real progress frame is visible.
-void readerIndexTestCancel(bool armed);
-#endif

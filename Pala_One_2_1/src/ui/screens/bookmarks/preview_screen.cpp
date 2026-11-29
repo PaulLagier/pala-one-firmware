@@ -1,4 +1,3 @@
-#include "src/storage/navigation_profile.h"
 #include "src/ui/screens/bookmarks/preview_screen.h"
 
 #include "src/ui/reader.h"
@@ -8,49 +7,16 @@
 #include "src/ui/reader_actions.h"
 
 void BookmarkPreviewScreen::onEnter() {
-  if (NavigationProfile::readingFocused()) {
-    nextScreen = nullptr;
-    readSelected_ = true;
-    draw();
-    return;
-  }
 
   draw();
 }
 
 void BookmarkPreviewScreen::draw() {
-  if (NavigationProfile::readingFocused()) {
-    if (!renderBookmarkPreview(readSelected_))
-      cancel();
-    return;
-  }
 
   renderCurrentPage();
 }
 
 void BookmarkPreviewScreen::onButton(const ButtonEvent &e) {
-  if (NavigationProfile::readingFocused()) {
-
-    if (e.kind == ButtonEvent::Triple) {
-      cancel();
-      return;
-    }
-    if (e.kind == ButtonEvent::Short) {
-      readSelected_ = !readSelected_;
-      draw();
-      return;
-    }
-    if (e.kind == ButtonEvent::Long || e.kind == ButtonEvent::Double) {
-      if (!readSelected_) {
-        cancel();
-        return;
-      }
-      persistReaderState();
-      nextScreen = &g_readerScreen;
-    }
-
-    return;
-  }
 
   if (Gestures::resolveLegacyAction(e, ButtonEvent::Triple, ACTION_HOME)) {
     // Cancel — full clear so we don't leave a half-open state for the next

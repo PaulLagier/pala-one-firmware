@@ -241,13 +241,6 @@ foreach(board IN ITEMS V1_1 V1_2)
   add_test(NAME wake_setup_${board} COMMAND wake_setup_${board})
 endforeach()
 
-add_executable(navigation_profile_tests main.cpp native/navigation_profile/main.cpp
-  ${FW_SRC}/storage/navigation_profile.cpp)
-target_compile_definitions(navigation_profile_tests PRIVATE LANG_EN)
-target_include_directories(navigation_profile_tests PRIVATE native/navigation_profile/stubs
-  ${CMAKE_SOURCE_DIR}/../Pala_One_2_1 ${CMAKE_CURRENT_SOURCE_DIR})
-add_test(NAME navigation_profile_tests COMMAND navigation_profile_tests)
-
 add_test(NAME compressed_web_assets COMMAND ${Python3_EXECUTABLE} -B
   ${CMAKE_CURRENT_SOURCE_DIR}/test_web_assets.py)
 

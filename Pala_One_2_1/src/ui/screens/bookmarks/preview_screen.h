@@ -11,7 +11,6 @@ public:
   void onSleep() override;
 
 private:
-  bool readSelected_ = true;
   void cancel();
 };
 
