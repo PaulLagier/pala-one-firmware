@@ -17,7 +17,8 @@ public:
     if (x < 0 || y < 0 || x >= sim::kPanelW || y >= sim::kPanelH) return;
     ink_[y * sim::kPanelW + x] = (color == BLACK) ? 1 : 0;
   }
-  void clearMemory() { std::memset(ink_, 0, sizeof ink_); }
+  void clearMemory() { fillMemory(WHITE); }
+  void fillMemory(uint16_t color) { std::memset(ink_, color == BLACK ? 1 : 0, sizeof ink_); }
   // Wipes the panel with a full refresh, as the library does.
   void clear() {
     clearMemory();

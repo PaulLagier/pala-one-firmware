@@ -42,7 +42,8 @@ public:
   void setDarkBorder(bool dark) { darkBorder_ = dark; }
 
   void drawPixel(int16_t x, int16_t y, uint16_t color) { panel_.drawPixel(x, y, color); }
-  void clearMemory() { panel_.clearMemory(); }
+  // Fills only the local frame buffer; the panel RAM is written on update().
+  void fillMemory(uint16_t color) { panel_.fillMemory(color); }
   void landscape() { panel_.landscape(); }
   void fastmodeOn() { panel_.fastmodeOn(); }
 
@@ -80,6 +81,8 @@ private:
     bool isModeUnset() const { return fastmode_state == Fastmode::NOT_SET; }
     bool isFullMode() const { return fastmode_state == Fastmode::OFF; }
 
+    void fillMemory(uint16_t color);
+
     void applyFullBorder(bool dark) {
 #if defined(DISPLAY_V1_1)
       const DisplayBorderCommand b = fullBorderCommand(DisplayPanel::V1_1_LCMEN2R13EFC1, dark);
@@ -89,6 +92,16 @@ private:
       sendCommand(b.cmd);
       sendData(b.data);
     }
+
+  protected:
+    // The library sends one SPI transaction per byte at 2 MHz; these send
+    // each frame as a single transaction with the same command sequence.
+    void sendImageData() override;
+    void sendBlankImageData() override;
+
+  private:
+    void sendBuffer(uint8_t command, const uint8_t *data, uint16_t length);
+    void sendFill(uint8_t command, uint8_t value, uint16_t length);
   };
 
   void ensureFullBorder() {

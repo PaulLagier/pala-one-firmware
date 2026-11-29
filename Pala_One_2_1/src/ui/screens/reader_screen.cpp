@@ -83,16 +83,16 @@ void ReaderScreen::onButton(const ButtonEvent &e) {
 
   if (Gestures::isAction(e, ACTION_PREV)) {
     if (retreatPage()) {
-      saveProgressThrottled();
       draw();
+      saveProgressThrottled();
     }
     return;
   }
 
   if (Gestures::isAction(e, ACTION_NEXT)) {
     if (advancePage()) {
-      saveProgressThrottled();
       draw();
+      saveProgressThrottled();
     }
     return;
   }

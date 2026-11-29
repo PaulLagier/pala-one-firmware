@@ -19,9 +19,7 @@ public:
 
   void drawPixel(int16_t x, int16_t y, uint16_t color) override {
     if (x < 0 || y < 0 || x >= SCREEN_W || y >= SCREEN_H) return;
-    bool ink = (color != 0);
-    if (!rawColor_ && ScreenSettings::darkModeEnabled()) ink = !ink;
-    uint16_t c = ink ? BLACK : WHITE;
+    uint16_t c = panelColor(color);
     int16_t xx = (SCREEN_W - 1) - x;
     int16_t yy = (SCREEN_H - 1) - y;
     if (!ScreenSettings::isScreenFlipped())
@@ -33,10 +31,19 @@ public:
     }
   }
 
+  // Adafruit_GFX's default fills pixel by pixel.
+  void fillScreen(uint16_t color) override { disp.fillMemory(panelColor(color)); }
+
   void setRawColor(bool raw) { rawColor_ = raw; }
   bool isRawColor() const { return rawColor_; }
 
 private:
+  uint16_t panelColor(uint16_t color) const {
+    bool ink = (color != 0);
+    if (!rawColor_ && ScreenSettings::darkModeEnabled()) ink = !ink;
+    return ink ? BLACK : WHITE;
+  }
+
   EInkDisplay& disp;
   bool rawColor_ = false;
 };
