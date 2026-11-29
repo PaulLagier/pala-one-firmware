@@ -1,5 +1,6 @@
 #include "src/web/web.h"
 
+#include "src/web/api.h"
 #include "src/web/bookmarks.h"
 #include "src/web/chrome.h"
 #include "src/web/files.h"
@@ -16,8 +17,9 @@
 //  shared global `server`.
 // ============================================================================
 void registerWebRoutes() {
-  registerChromeRoutes();      // /style.css
-  registerFilesRoutes();       // /, /files, /del, /mkdir, /rmdir, /move, /jumppage
+  registerChromeRoutes();      // /style.css, /assets/*
+  registerApiRoutes();         // / (single-page app), /api/*
+  registerFilesRoutes();       // /classic, /files, /del, /mkdir, /rmdir, /move, /jumppage
   registerBookmarksRoutes();   // /bookmarks, /viewbm, /delbm, /exportbm
   registerSettingsRoutes();    // /settings, /del-sleep
   registerFindRoutes();        // /read, /readbook-text, /jumpoffset

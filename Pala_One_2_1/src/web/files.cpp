@@ -10,13 +10,13 @@
 #include "src/storage/book_metadata.h"
 #include "src/storage/fs_util.h"
 #include "src/storage/library.h"
-#include "src/storage/page_cache.h"
 #include "src/storage/preferences_store.h"
-#include "src/ui/text.h"            // pageOffsetForPage
+#include "src/hal/packed_file_stream.h"
 #include "src/web/chrome.h"
+#include "src/web/library_ops.h"
 
 // ============================================================================
-//  /               — landing page (storage card + upload form)
+//  /classic        — landing page (storage card + upload form)
 //  /files          — file/folder browser
 //  /download-book  — GET: download original .txt/.md/.pbt bytes as attachment (?id=N)
 //  /del            — POST: delete book
@@ -188,54 +188,32 @@ static void handleFiles() {
   server.send(200, "text/html; charset=utf-8", out);
 }
 
+static void redirectToFiles() {
+  server.sendHeader("Location", "/files");
+  server.send(302, "text/plain", "");
+}
+
+static void finish(const WebOp &op) {
+  if (op.ok())
+    redirectToFiles();
+  else
+    server.send(op.status, "text/plain; charset=utf-8", op.error);
+}
+
 static void handleDelete() {
   if (!server.hasArg("id")) {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_ID);
     return;
   }
-
-  int id = server.arg("id").toInt();
-  if (id < 0 || id >= g_library.bookCount) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_ID);
-    return;
-  }
-
-  // Library entry already cleared g_bookview; no book is "current" here.
-  String path = String(g_library.books[id].path);
-  if (FS.exists(path)) FS.remove(path);
-  deleteBookMetadata(path);
-  loadBooks();   // refresh catalog so the next read sees the deletion
-
-  server.sendHeader("Location", "/files");
-  server.send(302, "text/plain", "");
+  finish(deleteLibraryBook(server.arg("id").toInt()));
 }
 
 static void handleCreateFolder() {
-  ensureBooksDir();
   if (!server.hasArg("folder")) {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_FOLDER);
     return;
   }
-
-  String folder = sanitizeFolderInput(server.arg("folder"));
-  if (folder.length() == 0) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_FOLDER);
-    return;
-  }
-  if (g_library.folderCount >= MAX_FOLDERS) {
-    server.send(409, "text/plain; charset=utf-8", D_WEB_ERR_FOLDER_LIMIT);
-    return;
-  }
-
-  String fullPath = "/books/" + folder;
-  if (!ensureDirRecursive(fullPath)) {
-    server.send(500, "text/plain; charset=utf-8", D_WEB_ERR_MKDIR_FAILED);
-    return;
-  }
-  loadBooks();   // refresh catalog so the new folder appears
-
-  server.sendHeader("Location", "/files");
-  server.send(302, "text/plain", "");
+  finish(createLibraryFolder(server.arg("folder")));
 }
 
 static void handleDeleteFolder() {
@@ -243,30 +221,7 @@ static void handleDeleteFolder() {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_FOLDER);
     return;
   }
-
-  String folder = sanitizeFolderInput(server.arg("folder"));
-  if (folder.length() == 0) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_FOLDER);
-    return;
-  }
-
-  String fullPath = "/books/" + folder;
-  if (!FS.exists(fullPath)) {
-    server.send(404, "text/plain; charset=utf-8", D_WEB_ERR_FOLDER_NOT_FOUND);
-    return;
-  }
-  if (!isDirEmpty(fullPath)) {
-    server.send(409, "text/plain; charset=utf-8", D_WEB_ERR_FOLDER_NOT_EMPTY);
-    return;
-  }
-  if (!FS.rmdir(fullPath)) {
-    server.send(500, "text/plain; charset=utf-8", D_WEB_ERR_DELETE_FAILED);
-    return;
-  }
-  loadBooks();   // refresh catalog so the folder disappears
-
-  server.sendHeader("Location", "/files");
-  server.send(302, "text/plain", "");
+  finish(deleteLibraryFolder(server.arg("folder")));
 }
 
 static void handleMoveBook() {
@@ -274,52 +229,7 @@ static void handleMoveBook() {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_ID);
     return;
   }
-
-  int id = server.arg("id").toInt();
-  if (id < 0 || id >= g_library.bookCount) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_ID);
-    return;
-  }
-
-  String oldPath = String(g_library.books[id].path);
-  String folder = sanitizeFolderInput(server.arg("folder"));
-  String destDir = (folder.length() == 0) ? String("/books") : String("/books/") + folder;
-  String newPath = destDir + "/" + lastPathComponent(oldPath);
-
-  // New filepath exceeds the max filename length from `/books/`
-  if (newPath.length() >= MAX_FILE_NAME) {
-    char msg[192];
-    snprintf(msg, sizeof(msg), D_WEB_ERR_FILE_NAME_TOO_LONG, MAX_FILE_NAME - 1, newPath.c_str());
-    server.send(400, "text/plain; charset=utf-8", msg);
-    return;
-  }
-
-  if (!ensureDirRecursive(destDir)) {
-    server.send(500, "text/plain; charset=utf-8", D_WEB_ERR_FOLDER_CREATE_FAILED);
-    return;
-  }
-
-  if (newPath == oldPath) {
-    server.sendHeader("Location", "/files");
-    server.send(302, "text/plain", "");
-    return;
-  }
-  if (FS.exists(newPath)) {
-    server.send(409, "text/plain; charset=utf-8", D_WEB_ERR_DEST_EXISTS);
-    return;
-  }
-
-  // Library entry already cleared g_bookview; no book is "current" here.
-  if (!FS.rename(oldPath, newPath)) {
-    server.send(500, "text/plain; charset=utf-8", D_WEB_ERR_MOVE_FAILED);
-    return;
-  }
-
-  migrateBookMetadata(oldPath, newPath);   // NVS keys + page-cache file
-  loadBooks();   // refresh catalog so the moved book shows in its new folder
-
-  server.sendHeader("Location", "/files");
-  server.send(302, "text/plain", "");
+  finish(moveLibraryBook(server.arg("id").toInt(), server.arg("folder")));
 }
 
 static void handleSetFormat() {
@@ -327,54 +237,7 @@ static void handleSetFormat() {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_ID_FORMAT);
     return;
   }
-
-  int id = server.arg("id").toInt();
-  if (id < 0 || id >= g_library.bookCount) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_ID);
-    return;
-  }
-
-  String format = server.arg("format");
-  format.trim();
-  const char* ext = nullptr;
-  if (format == "md")       ext = ".md";
-  else if (format == "txt") ext = ".txt";
-  else {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_FORMAT);
-    return;
-  }
-
-  String oldPath = String(g_library.books[id].path);
-  String newPath = bookPathWithExt(oldPath, ext);
-  if (newPath.length() == 0) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_FORMAT_FAILED);
-    return;
-  }
-  if (newPath == oldPath) {
-    server.sendHeader("Location", "/files");
-    server.send(302, "text/plain", "");
-    return;
-  }
-  if (FS.exists(newPath)) {
-    server.send(409, "text/plain; charset=utf-8", D_WEB_ERR_DEST_EXISTS);
-    return;
-  }
-
-  // Library entry already cleared g_bookview; no book is "current" here.
-  if (!FS.rename(oldPath, newPath)) {
-    server.send(500, "text/plain; charset=utf-8", D_WEB_ERR_FORMAT_FAILED);
-    return;
-  }
-
-  // Progress + bookmarks move with the path hash. Drop the page cache —
-  // markdown vs plain changes measured widths. migrate would rename it.
-  deletePageCacheForBook(oldPath);
-  migrateBookMetadata(oldPath, newPath);
-
-  loadBooks();
-
-  server.sendHeader("Location", "/files");
-  server.send(302, "text/plain", "");
+  finish(setLibraryBookFormat(server.arg("id").toInt(), server.arg("format")));
 }
 
 static void handleJumpPageWeb() {
@@ -382,40 +245,13 @@ static void handleJumpPageWeb() {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_ID_PAGE);
     return;
   }
-
-  int id = server.arg("id").toInt();
-  if (id < 0 || id >= g_library.bookCount) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_BAD_ID);
-    return;
-  }
-
-  int page = server.arg("page").toInt();
-  if (page < 1) page = 1;
-  int zeroBasedPage = page - 1;
-
-  // Library entry already cleared g_bookview. We write both the page number
-  // (display hint) and the byte offset (canonical position used by the
-  // reader on next open). Computing the offset requires paginating the
-  // book at the current font — file open + page walk. Same cost as the
-  // bookmark resolve path.
-  String path = String(g_library.books[id].path);
-  String key = prefKeyForBook(path);
-  PreferencesStore kv(prefs);
-  saveSavedPage(kv, key, zeroBasedPage);
-
-  File f = FS.open(path, "r");
-  if (f) {
-    uint32_t offset = pageOffsetForPage(f, path, zeroBasedPage);
-    f.close();
-    saveSavedOffset(kv, key, offset);
-  }
-
-  server.sendHeader("Location", "/files");
-  server.send(302, "text/plain", "");
+  finish(jumpLibraryBookToPage(server.arg("id").toInt(), server.arg("page").toInt()));
 }
 
 void registerFilesRoutes() {
-  server.on("/",             HTTP_GET,  handleRoot);
+  // `/` belongs to the single-page app (src/web/spa.cpp); the classic
+  // landing page stays reachable for browsers without JavaScript.
+  server.on("/classic",      HTTP_GET,  handleRoot);
   server.on("/files",        HTTP_GET,  handleFiles);
   server.on("/download-book", HTTP_GET, handleDownloadBook);
   server.on("/del",      HTTP_POST, handleDelete);          // POST: prevents accidental deletion via browser prefetch

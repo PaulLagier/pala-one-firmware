@@ -45,6 +45,25 @@ if(NOT U8G2_GFX_DIR)
   set(U8G2_GFX_DIR ${u8g2_gfx_SOURCE_DIR})
 endif()
 
+# ArduinoJson for the web API: the copy PlatformIO already fetched, else the
+# same release the host tests pin.
+set(_arduinojson_pio ${REPO_ROOT}/.pio/libdeps/wireless-paper-v1_2-en/ArduinoJson/src)
+if(EXISTS ${_arduinojson_pio}/ArduinoJson.h)
+  set(_arduinojson_default ${_arduinojson_pio})
+endif()
+set(ARDUINOJSON_DIR "${_arduinojson_default}" CACHE PATH "ArduinoJson src/ folder (optional)")
+if(NOT ARDUINOJSON_DIR)
+  if(POLICY CMP0135)
+    cmake_policy(SET CMP0135 NEW)
+  endif()
+  FetchContent_Declare(arduinojson
+    URL https://github.com/bblanchon/ArduinoJson/archive/refs/tags/v7.2.1.tar.gz
+    URL_HASH SHA256=2780504927533d64cf4256c57de51412b835b327ef4018c38d862b0664d36d4f
+    SOURCE_SUBDIR none)
+  FetchContent_MakeAvailable(arduinojson)
+  set(ARDUINOJSON_DIR ${arduinojson_SOURCE_DIR}/src)
+endif()
+
 # ---------------------------------------------------------------------------
 #  Firmware module
 # ---------------------------------------------------------------------------
@@ -75,6 +94,7 @@ target_include_directories(pala_fw PRIVATE
   ${SKETCH}
   ${ADAFRUIT_GFX_DIR}
   ${U8G2_GFX_DIR}/src
+  ${ARDUINOJSON_DIR}
 )
 # What scripts/build_info.py injects on the device build (at configure time
 # here; re-run cmake to refresh).

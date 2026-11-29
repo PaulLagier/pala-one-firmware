@@ -78,7 +78,8 @@ private:
   void serve(Pending& p, size_t headerEnd);
   void parseQuery(const std::string& q);
   bool readBody(Pending& p, size_t n, std::string& out);
-  void handleMultipart(const Route* r, const std::string& body, const std::string& boundary);
+  void handleMultipart(const Route* r, const std::string& body, const std::string& boundary,
+                       bool truncated);
   void rawSend(const void* p, size_t n);
 
   int port_;

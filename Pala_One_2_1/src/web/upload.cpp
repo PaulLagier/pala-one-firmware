@@ -9,6 +9,7 @@
 #include "src/storage/library.h"
 #include "src/storage/page_cache.h"
 #include "src/web/chrome.h"
+#include "src/web/repack.h"
 #include "src/hal/packed_file_stream.h"
 
 // ============================================================================
@@ -45,6 +46,7 @@ SleepUpload s_sleep;
 }  // namespace
 
 void resetBookUpload() {
+  resetBookRepack();
   if (s_book.tmpFile) s_book.tmpFile.close();
   if (s_book.tmpPath.length()) FS.remove(s_book.tmpPath);
   s_book = BookUpload{};

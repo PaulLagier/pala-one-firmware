@@ -131,16 +131,6 @@ add_dependencies(packed_book_tests packed_fixtures)
 target_compile_definitions(packed_book_tests PRIVATE PACKED_FIXTURES="${PACKED_FIXTURES}")
 add_test(NAME pack_book_encoder COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/test_pack_book.py)
 
-add_executable(book_upload_tests main.cpp native/book_upload/upload.cpp
-  ${FW_SRC}/web/upload.cpp ${FW_SRC}/lang/join.cpp ${FW_SRC}/pure/text_util.cpp ${FW_SRC}/pure/paths.cpp)
-target_compile_definitions(book_upload_tests PRIVATE LANG_EN PACKED_FIXTURES="${PACKED_FIXTURES}")
-target_include_directories(book_upload_tests PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/native/book_upload/stubs
-  ${CMAKE_SOURCE_DIR}/../Pala_One_2_1 ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(book_upload_tests PRIVATE ZLIB::ZLIB)
-add_dependencies(book_upload_tests packed_fixtures)
-add_test(NAME book_upload_tests COMMAND book_upload_tests)
-
 # Use the exact firmware JSON release, checksum-verified. Set the standard
 # FETCHCONTENT_SOURCE_DIR_ARDUINOJSON option for an offline source checkout.
 if(POLICY CMP0135)
@@ -163,6 +153,17 @@ else()
     FetchContent_Populate(ArduinoJson)
   endif()
 endif()
+
+add_executable(book_upload_tests main.cpp native/book_upload/upload.cpp
+  ${FW_SRC}/web/upload.cpp ${FW_SRC}/web/repack.cpp
+  ${FW_SRC}/lang/join.cpp ${FW_SRC}/pure/text_util.cpp ${FW_SRC}/pure/paths.cpp)
+target_compile_definitions(book_upload_tests PRIVATE LANG_EN PACKED_FIXTURES="${PACKED_FIXTURES}")
+target_include_directories(book_upload_tests PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/native/book_upload/stubs
+  ${CMAKE_SOURCE_DIR}/../Pala_One_2_1 ${CMAKE_CURRENT_SOURCE_DIR} ${arduinojson_SOURCE_DIR}/src)
+target_link_libraries(book_upload_tests PRIVATE ZLIB::ZLIB)
+add_dependencies(book_upload_tests packed_fixtures)
+add_test(NAME book_upload_tests COMMAND book_upload_tests)
 
 foreach(locale IN ITEMS EN DE)
   set(locale_target runtime_locales_${locale})
@@ -264,6 +265,13 @@ add_test(NAME lock_gesture_tests COMMAND lock_gesture_tests)
 
 add_test(NAME browser_image_editor COMMAND ${NODE_EXECUTABLE}
   ${CMAKE_CURRENT_SOURCE_DIR}/test_editor.mjs $<TARGET_FILE:web_script_probe>)
+
+add_test(NAME spa_pbt COMMAND ${NODE_EXECUTABLE}
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_spa_pbt.mjs)
+add_test(NAME spa_epub COMMAND ${NODE_EXECUTABLE}
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_spa_epub.mjs)
+add_test(NAME spa_dither COMMAND ${NODE_EXECUTABLE}
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_spa_dither.mjs)
 
 # Real wrapper + framed parser: finite USB activity and radio-ownership cleanup.
 add_executable(provisioning_lifecycle_tests main.cpp native/provisioning/main.cpp

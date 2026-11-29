@@ -10,6 +10,9 @@
 //   POST /screensavers/delete       slot=N or single=1 (removes legacy /sleep.bin)
 //   POST /screensavers/mode         mode=single|cycle|shuffle
 //
+// plus the JSON equivalents under /api/screensavers (list, upload,
+// select, delete) for the single-page app.
+//
 // All upload routes register a stream handler + a final response handler;
 // per-session state lives file-static inside the .cpp.
 void registerScreensaverRoutes();
