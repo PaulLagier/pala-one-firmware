@@ -61,7 +61,7 @@ static MdStyleState s_lineStyles[PageTextBuffer::maxLines];
 static bool sameLayout(const PageCacheLayout &a, const PageCacheLayout &b) {
   return a.bodySize == b.bodySize && a.lineGap == b.lineGap && a.family == b.family &&
          a.bionic == b.bionic && a.halfGaps == b.halfGaps &&
-         a.statusbarReserve == b.statusbarReserve;
+         a.statusbarReserve == b.statusbarReserve && a.markdown == b.markdown;
 }
 void clearPagePrefetch() { s_preparedStream = nullptr; }
 void prefetchPage(IReadStream &stream, uint32_t start) {

@@ -42,11 +42,8 @@ struct ButtonState {
   bool veryLongClick_ = false;   // hold >= kDefaultVeryLongMs with no preceding click
   bool clickHoldClick_ = false;  // chord: short click immediately followed by a long hold
 
-  // Count of accepted short press-release pairs since the last
-  // `consumePressCount()` call. Bypasses multi-click grouping — every
-  // release that the classifier accepted (long-press releases excluded)
-  // bumps this counter. Surfaced for the Pala apps API; firmware code
-  // uses the click flags above instead.
+  // Count of accepted short press-release pairs. Bypasses multi-click grouping
+  // so lifetime statistics can count every press.
   uint32_t rawPressCount_ = 0;
 
   void resetClicks() {
@@ -71,23 +68,6 @@ struct ButtonState {
     resetClicks();
   }
 
-  // Apps-API accessors. Hidden from firmware-side callers (the click
-  // flags + `ButtonEvent::fromButtonState` are richer); these exist so
-  // the PalaAPI shim has a stable, non-poking surface to wrap.
-
-  // Is the button physically held down right now? Reads the debounced
-  // state; matches the old `api_buttonPressed`.
-  bool isPressed() const { return stablePressed_; }
-
-  // Returns the accumulated raw short-press count and resets it to zero
-  // atomically (from the caller's view — `poll()` doesn't run during
-  // this call). Matches the old `api_pendingPresses`.
-  uint32_t consumePressCount() {
-    uint32_t n = rawPressCount_;
-    rawPressCount_ = 0;
-    return n;
-  }
-
   // Seed press-down state as if the press started at `startMs`. Called
   // from setup() when we wake from deep sleep with the button already
   // physically held — the down-edge happened before our ISR was attached
@@ -102,11 +82,8 @@ struct ButtonState {
     lastStableChange_  = 0;  // first queued edge stays debounce-eligible
   }
 
-  // Read the accumulated raw short-press count without resetting it. Used
-  // by the lifetime-stats counter in `loop()`, which diffs against its
-  // last-seen value each tick. Independent of `consumePressCount` — the
-  // apps API can still consume + reset; stats clamps `lastSeen` to the
-  // current value on the next tick to recover.
+  // Read the accumulated raw short-press count without resetting it, used
+  // by the lifetime-stats counter in `loop()`.
   uint32_t peekPressCount() const { return rawPressCount_; }
 
   bool anyClick() const {

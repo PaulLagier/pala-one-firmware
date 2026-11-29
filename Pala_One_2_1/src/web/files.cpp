@@ -164,14 +164,16 @@ static void handleFiles() {
       out += "<a class='btn secondary' href='/download-book?id=" + String(i) + Language::join({"' download>", D_WEB_DOWNLOAD_BUTTON, "</a>"}).c_str();
       {
         const bool asMd = isMarkdownBookPath(filePath);
-        out += "<form method='POST' action='/set-format' style='margin:0'>";
-        out += "<input type='hidden' name='id' value='" + String(i) + "'>";
-        out += "<input type='hidden' name='format' value='";
-        out += asMd ? "txt" : "md";
-        out += "'>";
-        out += "<button type='submit' class='btn secondary'>";
-        out += asMd ? D_WEB_TREAT_AS_TXT_BUTTON : D_WEB_TREAT_AS_MD_BUTTON;
-        out += "</button></form>";
+        if (bookPathWithExt(filePath, asMd ? ".txt" : ".md").length() > 0) {
+          out += "<form method='POST' action='/set-format' style='margin:0'>";
+          out += "<input type='hidden' name='id' value='" + String(i) + "'>";
+          out += "<input type='hidden' name='format' value='";
+          out += asMd ? "txt" : "md";
+          out += "'>";
+          out += "<button type='submit' class='btn secondary'>";
+          out += asMd ? D_WEB_TREAT_AS_TXT_BUTTON : D_WEB_TREAT_AS_MD_BUTTON;
+          out += "</button></form>";
+        }
       }
       out += "<form method='POST' action='/del' style='margin:0'><input type='hidden' name='id' value='" + String(i) + "'>";
       out += Language::join({"<button type='submit' class='btn secondary' onclick=\"return confirm('", D_WEB_CONFIRM_DELETE_FILE, "')\">", D_WEB_DELETE_BUTTON, "</button></form>"}).c_str();

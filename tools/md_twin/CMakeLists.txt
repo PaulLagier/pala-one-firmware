@@ -27,7 +27,7 @@ option(MD_TWIN_LEGACY "Build against the v2 (pre-resolver) renderer" OFF)
 
 if(NOT EXISTS ${U8G2_DIR}/U8g2_for_Adafruit_GFX.cpp)
   message(FATAL_ERROR "U8g2_for_Adafruit_GFX not found in ${U8G2_DIR}. "
-                      "Run `pio pkg install -e wireless-paper-v1_2` or pass -DU8G2_DIR=...")
+                      "Run `pio pkg install -e wireless-paper-v1_2-en` or pass -DU8G2_DIR=...")
 endif()
 
 set(FW_SRC

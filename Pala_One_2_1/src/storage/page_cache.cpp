@@ -15,11 +15,12 @@ struct Header {
   size_t bytes = 14;
 };
 uint32_t encodeLayoutVersion(const PageCacheLayout &layout) {
-  // Bit7 identifies extended glyphs; bit22 identifies adaptive compact page heights.
-  // Reject old-font caches while preserving canonical book byte positions.
+  // Bit7 identifies extended glyphs; bit22 adaptive compact page heights; bit23 markdown mode.
+  // Reject incompatible caches while preserving canonical book byte positions.
   return (1UL << 22) | uint32_t((layout.bodySize & 127) | 128) |
          (uint32_t(layout.lineGap & 255) << 8) | (uint32_t(layout.family & 15) << 16) |
          (uint32_t(layout.bionic & 1) << 20) | (uint32_t(layout.halfGaps & 1) << 21) |
+         (uint32_t(layout.markdown & 1) << 23) |
          (uint32_t(layout.statusbarReserve) << 24);
 }
 String pageCachePathForBook(const String &path) {

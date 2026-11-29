@@ -14,7 +14,7 @@ extern const uint8_t x509_crt_imported_bundle_bin_start[] asm("_binary_x509_crt_
 extern const uint8_t x509_crt_imported_bundle_bin_end[]   asm("_binary_x509_crt_bundle_end");
 
 static constexpr const char* kOtaBaseUrl =
-    "https://paullagier.github.io/pala-one-firmware/";
+    "https://kasulio.github.io/pala-one-firmware/";
 
 // How long to wait for the next data chunk before aborting the download.
 static constexpr uint32_t kDownloadStallMs = 30000;
@@ -25,10 +25,8 @@ static constexpr uint32_t kDownloadStallMs = 30000;
   static constexpr const char* kBoardToken = "v1_1";
 #endif
 
-#if defined(LANG_ES_LA)
-  static constexpr const char* kLangToken = "es";
-#elif defined(LANG_FR)
-  static constexpr const char* kLangToken = "fr";
+#if defined(LANG_DE)
+  static constexpr const char* kLangToken = "de";
 #else
   static constexpr const char* kLangToken = "en";
 #endif

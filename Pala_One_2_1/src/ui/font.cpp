@@ -124,7 +124,6 @@ void useBold() { useTransparentFace(u8g2, s_bold); }
 void useToast() { u8g2.setFont(s_toast); }
 void useUiSmall() { u8g2.setFont(s_uiSmall); }
 void useUiTiny() { u8g2.setFont(s_uiTiny); }
-void useAppLarge() { u8g2.setFont(pala_font_sans_b14); }
 
 // Markdown bold / italic is active only for .md books with bionic off:
 // bionic prefixes would collide with it. Plain .txt keeps literal asterisks.
@@ -265,6 +264,7 @@ PageCacheLayout layoutForCache() {
       /*bionic          =*/(uint8_t)(s_bionic ? 1 : 0),
       /*halfGaps        =*/(uint8_t)(s_halfGaps ? 1 : 0),
       /*statusbarReserve=*/(uint8_t)Statusbar::reserveH(),
+      /*markdown        =*/(uint8_t)(s_markdown ? 1 : 0),
   };
 }
 

@@ -59,6 +59,7 @@ void cacheFaults(const String& path){
  assert(FS.nodes.at(cache.c_str())->bytes==valid&&!FS.exists(cache+".tmp"));
  assert(loadPageOffsetCacheForBook(path,size,layout,table));assert(table.firstPage==g_bookview.pages.firstPage&&table.endPage()==g_bookview.pages.endPage());
  auto changed=layout;changed.lineGap=4;assert(!loadPageOffsetCacheForBook(path,size,changed,table));
+ changed=layout;changed.markdown=!layout.markdown;assert(!loadPageOffsetCacheForBook(path,size,changed,table));
  uint32_t untouched=42;assert(loadOffsetForPageFromDisk(path,size,layout,0,&untouched)==-1&&untouched==42);
  uint32_t last=0;assert(loadOffsetForPageFromDisk(path,size,layout,INT_MAX,&last)==g_bookview.pages.endPage()-1);assert(last==g_bookview.pages.offsets[g_bookview.pages.count-1]);
 }

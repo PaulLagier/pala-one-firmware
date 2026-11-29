@@ -130,6 +130,7 @@ TEST_CASE("Runtime decode and persistence failures never commit partial dictiona
   CHECK_EQ(persistCalls, 1u);
   CHECK(!Language::select(nullptr, inflate));
   CHECK(!Language::select("xx", inflate));
+  CHECK(!Language::select("fr", inflate));
   CHECK(!Language::select(otherCode, nullptr));
   persistResult = true;
   REQUIRE(Language::select(otherCode, inflate, persist));

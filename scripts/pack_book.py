@@ -38,7 +38,7 @@ def main() -> None:
         parser.error('Source must contain 1 through 2097152 bytes')
     target = args.destination or (
         args.source.with_name(args.source.name + '.pbt')
-        if args.source.suffix == '.md'
+        if args.source.suffix.lower() == '.md'
         else args.source.with_suffix('.pbt')
     )
     created = False
