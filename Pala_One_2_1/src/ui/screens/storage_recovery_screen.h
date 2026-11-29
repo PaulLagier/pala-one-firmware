@@ -29,7 +29,7 @@ private:
   uint32_t releaseSinceMs_ = 0;
   FsRecoveryResult failure_ = FsRecoveryResult::MountFailed;
   void transition(Page page, int selected = 0);
-  void working(const char* message);
+  static void working(const char* message);
 };
 
 // Blocking boot recovery: consumes input locally, never enters normal loop().

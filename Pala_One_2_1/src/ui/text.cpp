@@ -20,15 +20,18 @@ namespace {
 struct BodySource {
   std::unique_ptr<MdReadStream> md;
   BodyPageMarkdown markdown;
-  BodySource(IReadStream &raw, uint32_t start) {
+  IReadStream *active;
+  BodySource(IReadStream &raw, uint32_t start) : active(&raw) {
     if (!Font::markdownEnabled())
       return;
     md.reset(new (std::nothrow) MdReadStream(raw));
-    if (md)
+    if (md) {
       markdown.start = md->styleAt(start);
+      active = md.get();
+    }
   }
-  IReadStream &stream(IReadStream &raw) { return md ? *md : raw; }
-  const BodyPageMarkdown *style() { return md ? &markdown : nullptr; }
+  IReadStream &stream() const { return *active; }
+  const BodyPageMarkdown *style() const { return md ? &markdown : nullptr; }
 };
 
 // Sets the markdown flag from a book path for one lookup and restores it
@@ -44,7 +47,7 @@ struct MarkdownForPath {
 
 static uint32_t prepareBody(IReadStream &raw, uint32_t start, LayoutMetrics &metrics) {
   BodySource source(raw, start);
-  return prepareBodyPage(source.stream(raw), start, metrics, nullptr, source.style());
+  return prepareBodyPage(source.stream(), start, metrics, nullptr, source.style());
 }
 
 // Main-thread staging avoids repeating an already validated page layout.
@@ -81,7 +84,7 @@ void prefetchPage(IReadStream &stream, uint32_t start) {
   CpuBurst cpu;
   BodySource source(stream, start);
   source.markdown.lineStyles = s_lineStyles;
-  s_preparedNext = prepareBodyPage(source.stream(stream), start, s_preparedMetrics, &s_pageText,
+  s_preparedNext = prepareBodyPage(source.stream(), start, s_preparedMetrics, &s_pageText,
                                    source.style());
   s_preparedMarkdown = Font::markdownEnabled();
   s_preparedStyled = source.style() != nullptr;
@@ -137,7 +140,7 @@ uint32_t drawPageAt(IReadStream &stream, uint32_t startPos) {
   // A pathological page must fall back to direct pagination, never truncation.
   BodySource source(stream, startPos);
   MdStyleState carry;
-  return paginateBodyPage(source.stream(stream), startPos, m, source.style(), carry,
+  return paginateBodyPage(source.stream(), startPos, m, source.style(), carry,
                           [&](const char *buf, size_t len) {
                             MdStyleState style = carry;
                             onLine(buf, len, source.style() ? &style : nullptr);
@@ -148,7 +151,7 @@ uint32_t extractPageText(File &f, uint32_t startPos, String &out) {
   MarkdownForPath markdown(String(f.path()));
   BookReadStream raw(f);
   BodySource source(raw, startPos);
-  IReadStream &stream = source.stream(raw);
+  IReadStream &stream = source.stream();
   LayoutMetrics m;
   prepareBodyPage(stream, startPos, m, nullptr, source.style());
   Font::useBody();

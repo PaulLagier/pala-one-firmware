@@ -73,6 +73,21 @@ void drawCenter(const char *a, const char *b) {
   display.update();
 }
 
+void drawProgressBar(int x, int y, int w, int h, int percent) {
+  if (percent < 0)
+    percent = 0;
+  else if (percent > 100)
+    percent = 100;
+  gfx.drawRect(x, y, w, h, 1);
+  const int innerW = w - 4;
+  const int innerH = h - 4;
+  if (innerW > 0 && innerH > 0) {
+    const int fillW = (innerW * percent) / 100;
+    if (fillW > 0)
+      gfx.fillRect(x + 2, y + 2, fillW, innerH, 1);
+  }
+}
+
 int drawSectionHeader(const char *title, bool drawBattery, bool drawIcons) {
   Font::useBold();
   int ascent = u8g2.getFontAscent();

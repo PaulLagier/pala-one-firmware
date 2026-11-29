@@ -11,7 +11,8 @@
 #include "src/ui/font.h"
 #include "src/ui/screens/library_screen.h"
 #include "src/ui/widgets.h"
-#include "src/web/upload.h"      // resetBookUpload() / resetSleepUpload()
+#include "src/web/screensavers.h" // resetScreensaverUpload()
+#include "src/web/upload.h"       // resetBookUpload()
 #include "src/ui/reader_actions.h"
 
 // How long to wait for an STA association before falling back to AP. Long
@@ -115,7 +116,7 @@ void UploadScreen::onEnter() {
 
 void UploadScreen::beginSession() {
   resetBookUpload();
-  resetSleepUpload();
+  resetScreensaverUpload();
 
   // Tell WifiProvisioning to keep its hands off the radio for the duration
   // of the session — set BEFORE wifiStaBegin so a same-tick
@@ -153,7 +154,7 @@ void UploadScreen::stopSessionToLibrary() {
   WifiProvisioning::notifyUploadSession(false);
 
   resetBookUpload();
-  resetSleepUpload();
+  resetScreensaverUpload();
 
   loadBooks();
   // Discard the exit-click so it doesn't leak into the library screen as a

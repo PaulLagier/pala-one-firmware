@@ -1,51 +1,6 @@
 {
   "assets": [
     {
-      "name": "CoreCss",
-      "file": "core.css",
-      "url": "/assets/core.d3c0230c54cb.css",
-      "rawBytes": 5092,
-      "gzipBytes": 1713,
-      "rawSHA256": "d3c0230c54cb7f4bc2c987b5deff9e81fef8f0fecc5d9983c05e535455556d3b",
-      "gzipSHA256": "a58de1f1347b2a6472fd267e211c4e9929fe66e75d03e191b39ea368af504248"
-    },
-    {
-      "name": "ReadCss",
-      "file": "read.css",
-      "url": "/assets/read.6b841d481337.css",
-      "rawBytes": 696,
-      "gzipBytes": 385,
-      "rawSHA256": "6b841d48133794c883aca0521b8b8f8e50c72bcaccc6524e043e85d789b6de98",
-      "gzipSHA256": "d10468da0e8bc7d2d375e040776e7f2feb1a47f1447b55226ee0737127bdaac5"
-    },
-    {
-      "name": "EditorCss",
-      "file": "editor.css",
-      "url": "/assets/editor.de0029889df2.css",
-      "rawBytes": 2429,
-      "gzipBytes": 845,
-      "rawSHA256": "de0029889df280baf5c55208c0c8b16d23f99ea889a72c6ca1da8c0a288df982",
-      "gzipSHA256": "c410061d14b0f1db613b101515e5e47511ca9ee5b2c3d9d586e9d7397c02e60b"
-    },
-    {
-      "name": "EditorJs",
-      "file": "editor.js",
-      "url": "/assets/editor.c3ec89b64df2.js",
-      "rawBytes": 7272,
-      "gzipBytes": 2615,
-      "rawSHA256": "c3ec89b64df26841f0903a71267313181b815dc51bbd196db6bff34a4ca4ff63",
-      "gzipSHA256": "1774508e8086e2a5bf32675939d0d7737e42df18004737cc639eb58c3cceca8b"
-    },
-    {
-      "name": "ReaderJs",
-      "file": "reader.js",
-      "url": "/assets/reader.513df9f440fb.js",
-      "rawBytes": 3784,
-      "gzipBytes": 1607,
-      "rawSHA256": "513df9f440fb9661c256723624fa949ae147cf45ddfe92e02fcfbe79356ceabd",
-      "gzipSHA256": "e650ffc0d25363921a102a819ec54caf4ed5d102723af06a295dd73c5db4a5f6"
-    },
-    {
       "name": "SpaCss",
       "file": "spa.css",
       "url": "/assets/spa.2b75e07140ab.css",
@@ -57,11 +12,11 @@
     {
       "name": "SpaJs",
       "file": "spa.js",
-      "url": "/assets/spa.2d86a24bae9a.js",
-      "rawBytes": 126467,
-      "gzipBytes": 35660,
-      "rawSHA256": "2d86a24bae9add72a368fc1bb0dcb52f81f01b83dfdb09643e2067cabf7c13a3",
-      "gzipSHA256": "59e56aa729a3cb4f44664c7166aaf8f0f1e264526be96e39713ed3e08a09070f",
+      "url": "/assets/spa.a30c07cefb9e.js",
+      "rawBytes": 126397,
+      "gzipBytes": 35638,
+      "rawSHA256": "a30c07cefb9ebdc285f690352dfcfd37986cc9d7a3460356b05a7a87073c0b80",
+      "gzipSHA256": "7b5ac12488dcfef046d753dda18e01eb7e2faee93fb986aad8eb6f3cf63d4d29",
       "files": [
         "spa-pbt.js",
         "spa-epub.js",
@@ -72,14 +27,14 @@
     {
       "name": "SpaHtml",
       "file": "spa.html",
-      "url": "/assets/spa.82bd08e93515.html",
-      "rawBytes": 1825,
-      "gzipBytes": 842,
-      "rawSHA256": "82bd08e9351518f496c7577b11dfba385a78dd9fa41094e03a9f83d513d81465",
-      "gzipSHA256": "74a8aaac0b6d1e776ed871729bef3f282592b7e700f58d9a2d9632c436ac1566",
+      "url": "/assets/spa.4dafc5588a87.html",
+      "rawBytes": 1760,
+      "gzipBytes": 831,
+      "rawSHA256": "4dafc5588a87d1a92fb3eb7dd46ebf1fe08b2d8ce1cbe74f2a52c643e53a360f",
+      "gzipSHA256": "9e8981d119983b4f00eab22cf9ab0bd51df02e7dcc287b6208cc23ab1b2b7107",
       "template": true
     }
   ],
-  "rawBytes": 162421,
-  "gzipBytes": 47517
+  "rawBytes": 143013,
+  "gzipBytes": 40319
 }

@@ -173,9 +173,8 @@ function createHarness() {
   const viewEl = doc.createElement('main'); viewEl.id = 'view';
   const toastEl = doc.createElement('div'); toastEl.id = 'toast';
   const footEl = doc.createElement('span'); footEl.id = 'foot';
-  const footLink = doc.createElement('a'); footLink.setAttribute('data-t', 'foot.classic');
   rootEl.appendChild(subEl); rootEl.appendChild(navEl); rootEl.appendChild(enBtn); rootEl.appendChild(deBtn); rootEl.appendChild(themeBtn);
-  rootEl.appendChild(viewEl); rootEl.appendChild(toastEl); rootEl.appendChild(footEl); rootEl.appendChild(footLink);
+  rootEl.appendChild(viewEl); rootEl.appendChild(toastEl); rootEl.appendChild(footEl);
 
   const storageMap = new Map();
   const calls = [];

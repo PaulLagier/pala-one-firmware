@@ -48,9 +48,7 @@ bool ReaderIndexFeedback::step(uint32_t current, uint32_t target) {
     Font::useToast();
     u8g2.setCursor((SCREEN_W - u8g2.getUTF8Width(D_READER_INDEXING_DETAIL)) / 2, 60);
     u8g2.print(D_READER_INDEXING_DETAIL);
-    const int barX = MARGIN_X, barY = 74, barW = SCREEN_W - 2 * MARGIN_X, barH = 10;
-    gfx.drawRect(barX, barY, barW, barH, 1);
-    gfx.fillRect(barX + 2, barY + 2, ((barW - 4) * percent) / 100, barH - 4, 1);
+    drawProgressBar(MARGIN_X, 74, SCREEN_W - 2 * MARGIN_X, 10, percent);
     u8g2.setCursor((SCREEN_W - u8g2.getUTF8Width(D_READER_INDEX_CANCEL)) / 2, 102);
     u8g2.print(D_READER_INDEX_CANCEL);
     display.update();

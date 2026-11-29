@@ -1,6 +1,3 @@
-#include "src/web/web_assets.h"
-#include "src/web/localized_scripts.h"
-#include "src/lang/join.h"
 #include "src/web/screensavers.h"
 
 #include <WiFi.h> // WiFiClient
@@ -9,7 +6,6 @@
 #include "src/state.h"
 #include "src/ui/screensavers.h"
 #include "src/web/api.h"
-#include "src/web/chrome.h"
 
 // ============================================================================
 //  Screensaver editor + slot manager — WebUI side.
@@ -220,51 +216,9 @@ static void handleSleepDownload() {
 }
 
 // ============================================================================
-//  POST /screensavers/delete — remove a slot or the legacy single image.
-// ============================================================================
-static void handleSleepDelete() {
-  if (server.hasArg("single")) {
-    if (FS.exists("/sleep.bin"))
-      FS.remove("/sleep.bin");
-  } else if (server.hasArg("slot")) {
-    int slot = server.arg("slot").toInt();
-    Screensavers::deleteSlot(slot);
-  }
-  server.sendHeader("Location", "/screensavers");
-  server.send(302, "text/plain", "");
-}
-
-// ============================================================================
-//  POST /screensavers/mode — switch between Single / Cycle / Shuffle.
-// ============================================================================
-static void handleSleepModePost() {
-  if (server.hasArg("mode")) {
-    String m = server.arg("mode");
-    if (m == "cycle")
-      Screensavers::setMode(Screensavers::Mode::Cycle);
-    else if (m == "shuffle")
-      Screensavers::setMode(Screensavers::Mode::Shuffle);
-    else
-      Screensavers::setMode(Screensavers::Mode::Single);
-  }
-  server.sendHeader("Location", "/screensavers");
-  server.send(302, "text/plain", "");
-}
-
-// ============================================================================
-//  POST /screensavers/upload — multipart upload to a specific slot or to
+//  POST /api/screensavers/upload — multipart upload to a specific slot or to
 //  the legacy /sleep.bin. Streaming, atomic via .tmp rename.
 // ============================================================================
-
-static void handleScreensaverUploadDone() {
-  if (!s_up.ok) {
-    server.send(400, "text/plain; charset=utf-8",
-                s_up.error.length() ? s_up.error : D_WEB_SS_ERR_UPLOAD_FAILED);
-    return;
-  }
-  server.sendHeader("Location", "/screensavers");
-  server.send(302, "text/plain", "");
-}
 
 static void handleScreensaverUploadStream() {
   HTTPUpload &up = server.upload();
@@ -360,272 +314,6 @@ static void handleScreensaverUploadStream() {
     s_up.ok = false;
     s_up.error = D_WEB_ERR_UPLOAD_ABORTED;
   }
-}
-
-// ============================================================================
-//  Editor HTML + JS. PROGMEM strings keep the heavy strings out of RAM.
-//  See Kevin's fork (Pala_One_2_1_kevinst1r/Pala_One_2_1_kevinst1r.ino,
-//  ~line 4723) for the original; the JS is a faithful port with the upload
-//  endpoint rewired to /screensavers/upload.
-// ============================================================================
-
-static const char kIconDownload[] PROGMEM = "<svg viewBox='0 0 24 24' aria-hidden='true'><path "
-                                            "d='M12 4v10m0 0l4-4m-4 4l-4-4M5 20h14'/></svg>";
-static const char kIconUpload[] PROGMEM = "<svg viewBox='0 0 24 24' aria-hidden='true'><path "
-                                          "d='M12 20v-10m0 0l4 4m-4-4l-4 4M5 4h14'/></svg>";
-static const char kIconTrash[] PROGMEM = "<svg viewBox='0 0 24 24' aria-hidden='true'>"
-                                         "<path d='M4 7h16'/>"
-                                         "<path d='M8 7V5h8v2'/>"
-                                         "<path d='M7 7v12h10V7'/>"
-                                         "<path d='M10 11v5M14 11v5'/>"
-                                         "</svg>";
-
-// Upload + (when populated) download + delete icon buttons for a slot or the
-// legacy single image. Upload is always shown so an empty slot can be filled
-// from a previously downloaded .bin without going through the image editor.
-static String screensaverActionsHtml(bool single, int slot, bool populated) {
-  String out;
-  out.reserve(560);
-  out += "<div class='ss-slot-actions'>";
-
-  // Upload: label wraps a hidden file input so clicking the icon opens the
-  // file picker; onchange auto-submits the form to the existing upload route.
-  String uploadUrl =
-      String("/screensavers/upload?") + (single ? "single=1" : "slot=" + String(slot));
-  out += "<form method='POST' action='" + uploadUrl +
-         "' enctype='multipart/form-data' style='margin:0'>";
-  out += Language::join({"<label class='btn-icon' title='", D_WEB_SS_UPLOAD_ARIA, "' aria-label='",
-                         D_WEB_SS_UPLOAD_ARIA, "'>"})
-             .c_str();
-  out += "<input type='file' name='file' accept='.bin' style='display:none' "
-         "onchange='this.form.submit()'>";
-  out += FPSTR(kIconUpload);
-  out += "</label></form>";
-
-  if (populated) {
-    const String query = single ? String("single=1") : "slot=" + String(slot);
-    out += "<a class='btn-icon' href='/screensavers/thumb?download=1&" + query;
-    out += Language::join({"' download title='", D_WEB_SS_DOWNLOAD_ARIA, "' aria-label='",
-                           D_WEB_SS_DOWNLOAD_ARIA, "'>"})
-               .c_str();
-    out += FPSTR(kIconDownload);
-    out += "</a>";
-    // Keep the raw format available for direct slot uploads and backups.
-    out += "<a class='btn-icon' href='/screensavers/download?" + query +
-           "' download>BIN</a>";
-    out += "<form method='POST' action='/screensavers/delete' style='margin:0'>";
-    if (single) {
-      out += "<input type='hidden' name='single' value='1'>";
-      out += Language::join({"<button type='submit' class='btn-icon danger' title='",
-                             D_WEB_SS_DELETE_ARIA, "' ", "aria-label='", D_WEB_SS_DELETE_ARIA, "' ",
-                             "onclick=\"return confirm('", D_WEB_SS_CONFIRM_DEL_SINGLE, "')\">"})
-                 .c_str();
-    } else {
-      out += "<input type='hidden' name='slot' value='" + String(slot) + "'>";
-      out += Language::join({"<button type='submit' class='btn-icon danger' title='",
-                             D_WEB_SS_DELETE_ARIA, "' ", "aria-label='", D_WEB_SS_DELETE_ARIA, "' ",
-                             "onclick=\"return confirm('", D_WEB_SS_CONFIRM_DEL_SLOT, "')\">"})
-                 .c_str();
-    }
-    out += FPSTR(kIconTrash);
-    out += "</button></form>";
-  }
-
-  out += "</div>";
-  return out;
-}
-
-// Build the slot grid HTML — one card per slot with thumbnail (when
-// populated) and a delete form. Appended into a containing card by the
-// editor handler.
-static String slotGridHtml() {
-  String out;
-  out.reserve(6000); // 8 slots × ~700 bytes each
-  out += "<div class='ss-slots'>";
-  for (int i = 0; i < Screensavers::MAX_SLOTS; i++) {
-    bool exists = Screensavers::slotExists(i);
-    out +=
-        Language::join({"<div class='ss-slot'><div class='muted small'>", D_WEB_SS_SLOT_LABEL, " "})
-            .c_str();
-    out += String(i);
-    out += "</div>";
-    if (exists) {
-      out += "<img src='/screensavers/thumb?slot=" + String(i) +
-             Language::join({"' alt='", D_WEB_SS_SLOT_LABEL, " "}).c_str() + String(i) + "'>";
-    } else {
-      out += Language::join({"<div class='ss-slot-empty'>", D_WEB_SS_SLOT_EMPTY, "</div>"}).c_str();
-    }
-    out += screensaverActionsHtml(false, i, exists);
-    out += "</div>";
-  }
-  out += "</div>";
-  return out;
-}
-
-// Editor card HTML — canvas + sliders + destination dropdown + upload button.
-// Heavy bits (CSS + JS) come from PROGMEM strings above.
-static String editorCardHtml(int nextFreeSlot) {
-  String out;
-  out.reserve(3500);
-  WebAssets::appendStyle(out, WebAssets::Id::EditorCss);
-  out +=
-      Language::join({"<div class='card'><h2>",
-                      D_WEB_SS_EDITOR_HEADING,
-                      "</h2>",
-                      "<p class='muted'>",
-                      D_WEB_SS_EDITOR_INTRO,
-                      "</p>",
-                      "<div class='ss-wrap'>",
-                      "<div class='ss-card ss-grid'>",
-                      "<div class='full'><div class='ss-label-row'><label for='ssEditFile'>",
-                      D_WEB_SS_SOURCE_IMAGE,
-                      "</label></div>",
-                      "<input id='ssEditFile' type='file' accept='image/*,.bin'></div>",
-                      "<div class='full'><div class='ss-label-row'><label for='ssTolerance'>",
-                      D_WEB_SS_TOLERANCE,
-                      "</label>",
-                      "<span class='ss-value' id='ssToleranceLabel'>0%</span></div>",
-                      "<input id='ssTolerance' type='range' min='-100' max='100' value='0'></div>",
-                      "<div class='full'><label "
-                      "style='display:flex;gap:10px;align-items:center;font-weight:500'>",
-                      "<input id='ssInvert' type='checkbox'><span>",
-                      D_WEB_SS_INVERT,
-                      "</span></label></div>",
-                      "<div class='full'><details class='ss-adv'><summary>",
-                      D_WEB_SS_PRECISE_CONTROL,
-                      "</summary><div class='ss-adv-body ss-grid'>",
-                      "<div><div class='ss-label-row'><label for='ssZoom'>",
-                      D_WEB_SS_ZOOM,
-                      "</label><span class='ss-value' id='ssZoomLabel'>100%</span></div>",
-                      "<input id='ssZoom' type='range' min='10' max='400' value='100'></div>",
-                      "<div><div class='ss-label-row'><label for='ssPanX'>",
-                      D_WEB_SS_MOVE_X,
-                      "</label><span class='ss-value' id='ssPanXLabel'>0 px</span></div>",
-                      "<input id='ssPanX' type='range' min='-250' max='250' value='0'></div>",
-                      "<div class='full'><div class='ss-label-row'><label for='ssPanY'>",
-                      D_WEB_SS_MOVE_Y,
-                      "</label><span class='ss-value' id='ssPanYLabel'>0 px</span></div>",
-                      "<input id='ssPanY' type='range' min='-180' max='180' value='0'></div>",
-                      "</div></details></div>",
-                      "</div>",
-                      "<div class='ss-card ss-preview-wrap'>",
-                      "<label>",
-                      D_WEB_SS_PREVIEW_LABEL,
-                      "</label>",
-                      "<div class='ss-preview-stage'><canvas id='ssPreview' width='250' "
-                      "height='122'></canvas></div>",
-                      "<button type='button' class='btn secondary' id='ssResetBtn' "
-                      "style='align-self:flex-start;padding:6px 12px;font-size:13px'>",
-                      D_WEB_SS_RESET_FIT,
-                      "</button><button type='button' class='btn secondary' id='ssRotateBtn'>",
-                      D_WEB_SS_ROTATE,
-                      "</button>",
-                      "<div class='ss-meta' id='ssMeta'>",
-                      D_WEB_SS_NO_IMAGE,
-                      "</div>",
-                      "</div>",
-                      "<div class='ss-card'>",
-                      "<div class='ss-label-row'><label for='ssDestination'>",
-                      D_WEB_SS_SAVE_TO,
-                      "</label></div>",
-                      "<select id='ssDestination'>",
-                      "<option value='single'>",
-                      D_WEB_SS_DST_SINGLE,
-                      "</option>"})
-          .c_str();
-  if (nextFreeSlot >= 0) {
-    out += Language::join({"<option value='auto' selected>", D_WEB_SS_DST_AUTO_PREFIX}).c_str();
-    out += String(nextFreeSlot);
-    out += Language::join({D_WEB_SS_DST_AUTO_SUFFIX, "</option>"}).c_str();
-  } else {
-    out +=
-        Language::join({"<option value='auto' disabled>", D_WEB_SS_DST_FULL, "</option>"}).c_str();
-  }
-  for (int i = 0; i < Screensavers::MAX_SLOTS; i++) {
-    out += "<option value='" + String(i) +
-           Language::join({"'>", D_WEB_SS_DST_SLOT_PREFIX}).c_str() + String(i);
-    if (Screensavers::slotExists(i))
-      out += D_WEB_SS_DST_OVERWRITE;
-    out += "</option>";
-  }
-  out +=
-      Language::join({"</select></div>", "<div class='actions'>",
-                      "<button type='button' class='btn' id='ssUploadBtn'>", D_WEB_SS_UPLOAD_EDITED,
-                      "</button>", "<span class='ss-status' id='ssUploadStatus'></span>",
-                      "</div></div></div>"})
-          .c_str();
-  appendEditorScript(out);
-  return out;
-}
-
-static void handleSleepEditorPage() {
-  Screensavers::Mode m = Screensavers::currentMode();
-  const char *selSingle = (m == Screensavers::Mode::Single) ? " selected" : "";
-  const char *selCycle = (m == Screensavers::Mode::Cycle) ? " selected" : "";
-  const char *selShuffle = (m == Screensavers::Mode::Shuffle) ? " selected" : "";
-
-  int populated = Screensavers::populatedCount();
-  bool hasLegacy = FS.exists("/sleep.bin");
-  int nextFree = Screensavers::firstFreeSlot();
-
-  String out = webPageStart(D_WEB_SS_TITLE, D_WEB_SS_SUBTITLE,
-                            Language::join({"<a href='/'>", D_WEB_NAV_HOME,
-                                            "</a><a href='/settings'>", D_WEB_NAV_SETTINGS, "</a>"})
-                                .c_str(),
-                            true);
-  out.reserve(out.length() + 8000);
-
-  // Editor.
-  out += editorCardHtml(nextFree);
-
-  // Mode picker.
-  out +=
-      Language::join(
-          {"<div class='card'><h2>", D_WEB_SS_ROTATION_HEADING, "</h2>", "<p class='muted'>",
-           D_WEB_SS_ROTATION_INTRO, "</p>",
-           "<form method='POST' action='/screensavers/mode' class='stack' style='margin-top:12px'>",
-           "<div class='grid cols-2'>", "<div><label for='ssMode'>", D_WEB_SS_MODE_LABEL,
-           "</label><select id='ssMode' name='mode'>", "<option value='single'"})
-          .c_str();
-  out += selSingle;
-  out += Language::join({">", D_WEB_SS_MODE_SINGLE, "</option>", "<option value='cycle'"}).c_str();
-  out += selCycle;
-  out += Language::join({">", D_WEB_SS_MODE_CYCLE, "</option>", "<option value='shuffle'"}).c_str();
-  out += selShuffle;
-  out += Language::join({">", D_WEB_SS_MODE_SHUFFLE, "</option>", "</select><div class='hint'>",
-                         D_WEB_SS_SLOTS_POPULATED})
-             .c_str();
-  out += String(populated);
-  out += "/";
-  out += String(Screensavers::MAX_SLOTS);
-  out += Language::join({"</div></div></div>", "<div class='actions'><button type='submit'>",
-                         D_WEB_SS_SAVE_MODE, "</button></div>", "</form></div>"})
-             .c_str();
-
-  // Slot grid.
-  out += Language::join({"<div class='card'><h2>", D_WEB_SS_SLOTS_HEADING, "</h2>"}).c_str();
-  out += slotGridHtml();
-  out += "</div>";
-
-  // Legacy single image card.
-  out += Language::join({"<div class='card'><h2>", D_WEB_SS_SINGLE_HEADING, "</h2>"}).c_str();
-  if (hasLegacy) {
-    out += Language::join(
-               {"<div class='row' style='align-items:center;gap:12px'>",
-                "<img src='/screensavers/thumb?single=1' alt='", D_WEB_SS_SINGLE_ALT, "' ",
-                "style='width:180px;border:1px solid "
-                "var(--line);border-radius:8px;background:#fff;image-rendering:pixelated'>"})
-               .c_str();
-    out += screensaverActionsHtml(true, -1, true);
-    out += "</div>";
-  } else {
-    out += Language::join({"<p class='muted'>", D_WEB_SS_NO_SINGLE, "</p>"}).c_str();
-    out += screensaverActionsHtml(true, -1, false);
-  }
-  out += "</div>";
-
-  out += webPageEnd();
-  server.send(200, "text/html; charset=utf-8", out);
 }
 
 // ============================================================================
@@ -726,7 +414,7 @@ static void handleApiDelete() {
   JsonDocument body;
   if (!readJsonBody(body))
     return;
-  if (body["single"] | false) {
+  if (body["single"].is<bool>() && body["single"].as<bool>()) {
     if (FS.exists("/sleep.bin"))
       FS.remove("/sleep.bin");
   } else if (body["slot"].is<int>()) {
@@ -742,13 +430,8 @@ static void handleApiDelete() {
 //  Route registration.
 // ============================================================================
 void registerScreensaverRoutes() {
-  server.on("/screensavers", HTTP_GET, handleSleepEditorPage);
   server.on("/screensavers/thumb", HTTP_GET, handleSleepThumb);
   server.on("/screensavers/download", HTTP_GET, handleSleepDownload);
-  server.on("/screensavers/delete", HTTP_POST, handleSleepDelete);
-  server.on("/screensavers/mode", HTTP_POST, handleSleepModePost);
-  server.on("/screensavers/upload", HTTP_POST, handleScreensaverUploadDone,
-            handleScreensaverUploadStream);
   server.on("/api/screensavers", HTTP_GET, handleApiList);
   server.on("/api/screensavers/upload", HTTP_POST, handleApiUploadDone,
             handleScreensaverUploadStream);

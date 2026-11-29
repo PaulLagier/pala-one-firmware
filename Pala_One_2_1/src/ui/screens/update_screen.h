@@ -17,7 +17,7 @@ public:
   bool allowSleep() const override { return !wifiStarted_; }
 
   // Called from the OTA progress callback during the blocking download.
-  // Redraws at every 10 % to limit e-ink refresh overhead.
+  // Redraws every 5 % (and at 100 %) to limit e-ink refresh overhead.
   void setProgress(int pct);
 
 private:
@@ -42,7 +42,8 @@ private:
   bool        wifiStarted_   = false;  // true only between wifiStaBegin() and wifiEnd()
   int         focusItem_     = 0;  // 0=Stable  1=Dev  2=Check  3=Install
   String      remoteVersion_;
-  int         progress_      = 0;
+  int         progress_          = 0;
+  int         lastDrawnProgress_ = 0;
 
   void loadChannel();
   void saveChannel();

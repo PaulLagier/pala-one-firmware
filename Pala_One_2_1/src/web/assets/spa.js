@@ -8,7 +8,7 @@
   var DICT = {
     en: {
       'nav.library': 'Library', 'nav.reader': 'Read & find', 'nav.bookmarks': 'Bookmarks', 'nav.screensavers': 'Screensavers', 'nav.settings': 'Settings',
-      'foot.classic': 'Classic pages', 'theme.dark': 'Dark', 'theme.light': 'Light', 'loading': 'Loading…', 'save': 'Save', 'saved': 'Saved', 'cancel': 'Cancel', 'delete': 'Delete', 'download': 'Download',
+      'theme.dark': 'Dark', 'theme.light': 'Light', 'loading': 'Loading…', 'save': 'Save', 'saved': 'Saved', 'cancel': 'Cancel', 'delete': 'Delete', 'download': 'Download',
       'confirm.delete': 'Delete “%1”?', 'err.network': 'The device did not answer. Is it still on the Upload screen?', 'err.generic': 'Something went wrong',
       'storage': 'Storage', 'storage.free': '%1 free of %2', 'books': 'Books', 'folders': 'Folders', 'free': 'Free', 'firmware': 'Firmware',
       'add.title': 'Add books', 'add.choose': '+ Add books', 'add.options': 'Options', 'add.drop': 'Drop .epub, .txt, .md or .pbt files here, or tap + Add books', 'add.pack': 'Pack automatically (PBT1, saves space)',
@@ -56,7 +56,7 @@
     },
     de: {
       'nav.library': 'Bibliothek', 'nav.reader': 'Lesen & suchen', 'nav.bookmarks': 'Lesezeichen', 'nav.screensavers': 'Bildschirmschoner', 'nav.settings': 'Einstellungen',
-      'foot.classic': 'Klassische Seiten', 'theme.dark': 'Dunkel', 'theme.light': 'Hell', 'loading': 'Lädt…', 'save': 'Speichern', 'saved': 'Gespeichert', 'cancel': 'Abbrechen', 'delete': 'Löschen', 'download': 'Herunterladen',
+      'theme.dark': 'Dunkel', 'theme.light': 'Hell', 'loading': 'Lädt…', 'save': 'Speichern', 'saved': 'Gespeichert', 'cancel': 'Abbrechen', 'delete': 'Löschen', 'download': 'Herunterladen',
       'confirm.delete': '„%1“ löschen?', 'err.network': 'Das Gerät antwortet nicht. Ist noch der Upload-Bildschirm offen?', 'err.generic': 'Etwas ist schiefgelaufen',
       'storage': 'Speicher', 'storage.free': '%1 frei von %2', 'books': 'Bücher', 'folders': 'Ordner', 'free': 'Frei', 'firmware': 'Firmware',
       'add.title': 'Bücher hinzufügen', 'add.choose': '+ Bücher wählen', 'add.options': 'Optionen', 'add.drop': '.epub-, .txt-, .md- oder .pbt-Dateien hier ablegen oder + Bücher wählen', 'add.pack': 'Automatisch packen (PBT1, spart Platz)',

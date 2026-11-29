@@ -1,8 +1,7 @@
 #ifndef PALA_WEB_BOOKMARKS_H
 #define PALA_WEB_BOOKMARKS_H
 
-// Mounts /bookmarks (list), /viewbm (preview), /delbm (delete), and
-// /exportbm (download as text file).
+// Mounts GET /exportbm (download bookmarks + page excerpts as a text file).
 void registerBookmarksRoutes();
 
 #endif  // PALA_WEB_BOOKMARKS_H

@@ -1,5 +1,6 @@
-#include "src/lang/join.h"
 #include "src/web/upload.h"
+
+#include <ArduinoJson.h>
 
 #include "src/config.h"
 #include "src/state.h"
@@ -8,13 +9,13 @@
 #include "src/storage/fs_util.h"
 #include "src/storage/library.h"
 #include "src/storage/page_cache.h"
-#include "src/web/chrome.h"
+#include "src/web/api.h"
 #include "src/web/repack.h"
 #include "src/hal/packed_file_stream.h"
 
 // ============================================================================
 //  Per-session state. File-static because the route handlers below are the
-//  only readers; the screen reaches it only through the reset functions.
+//  only readers; the screen reaches it only through resetBookUpload().
 // ============================================================================
 namespace {
 struct BookUpload {
@@ -34,15 +35,7 @@ struct BookUpload {
   int    compactNewlineCount = 0;
 };
 
-struct SleepUpload {
-  File   tmpFile;
-  String tmpPath;
-  bool   ok = false;
-  String error;
-};
-
-BookUpload  s_book;
-SleepUpload s_sleep;
+BookUpload s_book;
 }  // namespace
 
 void resetBookUpload() {
@@ -52,15 +45,10 @@ void resetBookUpload() {
   s_book = BookUpload{};
 }
 
-void resetSleepUpload() {
-  if (s_sleep.tmpFile) s_sleep.tmpFile.close();
-  s_sleep = SleepUpload{};
-}
-
 // ============================================================================
 //  Book upload
 //
-//  Two handlers per route: a streaming chunk receiver (`*Stream`) and a final
+//  Two handlers: a streaming chunk receiver (`*Stream`) and a final JSON
 //  response handler (`*Done`). The stream handler maintains a 4-byte UTF-8
 //  tail across chunks so a multibyte codepoint isn't split mid-character;
 //  each chunk is normalized + compacted before being written to the temp
@@ -86,24 +74,11 @@ static void handleUploadDone() {
     stored.close();
   }
 
-  String inner;
-  inner.reserve(1200);
-  inner += Language::join({"<div class='card'><h2>", D_WEB_UPLOAD_COMPLETE_HEADING, "</h2><p class='muted'>", D_WEB_UPLOAD_COMPLETE_DESC, "</p>"}).c_str();
-  inner += "<div class='stats'>";
-  inner += Language::join({"<div class='stat'><span class='muted'>", D_WEB_UPLOAD_BOOK_LABEL, "</span><b>"}).c_str() + htmlEscape(s_book.finalName) + "</b></div>";
-  inner += Language::join({"<div class='stat'><span class='muted'>", D_WEB_UPLOAD_STORED_SIZE, "</span><b>"}).c_str() + humanBytes(storedSize)         + "</b></div>";
-  inner += Language::join({"<div class='stat'><span class='muted'>", D_WEB_UPLOAD_BOOKS_NOW, "</span><b>"}).c_str() + String(g_library.bookCount)    + "</b></div>";
-  inner += Language::join({"<div class='stat'><span class='muted'>", D_WEB_UPLOAD_FREE_SPACE, "</span><b>"}).c_str() + humanBytes(fsFreeBytesSafe())  + "</b></div>";
-  inner += Language::join({"</div><div class='actions'><a class='btn' href='/'>", D_WEB_UPLOAD_ANOTHER, "</a><a class='btn secondary' href='/files'>", D_WEB_OPEN_FILES_BUTTON, "</a></div></div>"}).c_str();
-  inner += storageCardHtml();
-
-  String page = successPage(
-    D_WEB_UPLOAD_COMPLETE_HEADING,
-    D_WEB_UPLOAD_BOOK_SAVED,
-    D_WEB_UPLOAD_FINISHED,
-    inner
-  );
-  server.send(200, "text/html; charset=utf-8", page);
+  JsonDocument doc;
+  doc["ok"] = true;
+  doc["path"] = finalPath.c_str();
+  doc["size"] = (uint32_t)storedSize;
+  sendJson(200, doc);
 }
 
 static void handleUploadBookStream() {
@@ -264,91 +239,6 @@ static void handleUploadBookStream() {
   }
 }
 
-// ============================================================================
-//  Sleep image upload — straight binary, must be exactly 3904 bytes.
-// ============================================================================
-
-static void handleUploadSleepDone() {
-  if (!s_sleep.ok) {
-    server.send(400, "text/plain; charset=utf-8",
-                s_sleep.error.length()
-                  ? s_sleep.error
-                  : String(D_WEB_SLEEP_UPLOAD_ERR_FALLBACK));
-    return;
-  }
-
-  String inner;
-  inner.reserve(500);
-  inner += Language::join({"<div class='card'><h2>", D_WEB_SLEEP_UPLOAD_HEADING, "</h2><p class='muted'>", D_WEB_SLEEP_UPLOAD_DESC, "</p><div class='actions'><a class='btn' href='/settings'>", D_WEB_BACK_TO_SETTINGS, "</a><a class='btn secondary' href='/'>", D_WEB_NAV_HOME, "</a></div></div>"}).c_str();
-
-  String page = successPage(
-    D_WEB_UPLOAD_COMPLETE_HEADING,
-    D_WEB_SLEEP_UPLOAD_SUBTITLE,
-    D_WEB_SLEEP_UPLOAD_BANNER,
-    inner
-  );
-  server.send(200, "text/html; charset=utf-8", page);
-}
-
-static void handleUploadSleepStream() {
-  HTTPUpload& upS = server.upload();
-
-  if (upS.status == UPLOAD_FILE_START) {
-    s_sleep.ok = false;
-    s_sleep.error = "";
-    s_sleep.tmpPath = "/sleep.bin.tmp";
-    if (FS.exists(s_sleep.tmpPath)) FS.remove(s_sleep.tmpPath);
-    s_sleep.tmpFile = FS.open(s_sleep.tmpPath, "w");
-    if (!s_sleep.tmpFile) s_sleep.error = D_WEB_SLEEP_ERR_TEMP;
-  }
-  else if (upS.status == UPLOAD_FILE_WRITE) {
-    if (s_sleep.error.length() > 0) return;
-    if (s_sleep.tmpFile && upS.currentSize > 0) {
-      if (s_sleep.tmpFile.size() + upS.currentSize > 8192) {
-        s_sleep.tmpFile.close();
-        if (FS.exists(s_sleep.tmpPath)) FS.remove(s_sleep.tmpPath);
-        s_sleep.error = D_WEB_SLEEP_ERR_SIZE;
-        return;
-      }
-      size_t wrote = s_sleep.tmpFile.write(upS.buf, upS.currentSize);
-      if (wrote != upS.currentSize) {
-        s_sleep.tmpFile.close();
-        if (FS.exists(s_sleep.tmpPath)) FS.remove(s_sleep.tmpPath);
-        s_sleep.error = D_WEB_SLEEP_ERR_SAVE;
-        return;
-      }
-    }
-  }
-  else if (upS.status == UPLOAD_FILE_END) {
-    if (s_sleep.tmpFile) s_sleep.tmpFile.close();
-    File f = FS.open(s_sleep.tmpPath, "r");
-    size_t sz = f ? f.size() : 0;
-    if (f) f.close();
-
-    if (sz != 3904) {
-      if (FS.exists(s_sleep.tmpPath)) FS.remove(s_sleep.tmpPath);
-      s_sleep.error = D_WEB_SLEEP_ERR_SIZE;
-      s_sleep.ok = false;
-    } else {
-      if (FS.exists("/sleep.bin")) FS.remove("/sleep.bin");
-      if (FS.rename(s_sleep.tmpPath, "/sleep.bin")) s_sleep.ok = true;
-      else {
-        if (FS.exists(s_sleep.tmpPath)) FS.remove(s_sleep.tmpPath);
-        s_sleep.error = D_WEB_SLEEP_ERR_SAVE;
-      }
-    }
-    s_sleep.tmpPath = "";
-  }
-  else if (upS.status == UPLOAD_FILE_ABORTED) {
-    if (s_sleep.tmpFile) s_sleep.tmpFile.close();
-    if (s_sleep.tmpPath.length() > 0 && FS.exists(s_sleep.tmpPath)) FS.remove(s_sleep.tmpPath);
-    s_sleep.error = D_WEB_SLEEP_ERR_ABORTED;
-    s_sleep.ok = false;
-    s_sleep.tmpPath = "";
-  }
-}
-
 void registerUploadRoutes() {
-  server.on("/upload",       HTTP_POST, handleUploadDone,      handleUploadBookStream);
-  server.on("/upload-sleep", HTTP_POST, handleUploadSleepDone, handleUploadSleepStream);
+  server.on("/upload", HTTP_POST, handleUploadDone, handleUploadBookStream);
 }

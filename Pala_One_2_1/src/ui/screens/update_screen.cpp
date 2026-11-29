@@ -18,7 +18,7 @@ static constexpr uint32_t    kStaTimeoutMs  = 15000;
 static constexpr const char* kKeyOtaChannel = "cfg_ota_channel";
 
 // Static progress callback — called from OTA::download() during the blocking
-// binary stream. Fires g_updateScreen.setProgress() which redraws at 10%.
+// binary stream. Fires g_updateScreen.setProgress() which throttles redraws.
 static void onDownloadProgress(int pct) {
   g_updateScreen.setProgress(pct);
 }
@@ -38,8 +38,15 @@ void UpdateScreen::saveChannel() {
 //  Progress update (called during blocking download)
 // ----------------------------------------------------------------------------
 void UpdateScreen::setProgress(int pct) {
+  if (pct < 0)
+    pct = 0;
+  else if (pct > 100)
+    pct = 100;
   progress_ = pct;
-  if (pct % 10 == 0 || pct == 100) draw();
+  if (pct == 100 || pct >= lastDrawnProgress_ + 5) {
+    lastDrawnProgress_ = pct;
+    draw();
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -59,10 +66,11 @@ void UpdateScreen::exitToLibrary() {
 // ----------------------------------------------------------------------------
 void UpdateScreen::onEnter() {
   loadChannel();
-  focusItem_     = 0;
-  remoteVersion_ = "";
-  progress_      = 0;
-  wifiStarted_   = false;
+  focusItem_         = 0;
+  remoteVersion_     = "";
+  progress_          = 0;
+  lastDrawnProgress_ = 0;
+  wifiStarted_       = false;
 
   if (!WifiCreds::has()) {
     phase_ = Phase::NoCreds;
@@ -134,12 +142,13 @@ void UpdateScreen::draw() {
     return;
   }
   if (phase_ == Phase::Downloading) {
-    u8g2.setCursor(MARGIN_X, y);
+    Font::useToast();
+    u8g2.setCursor((SCREEN_W - u8g2.getUTF8Width(D_UPDATE_INSTALLING)) / 2, 60);
     u8g2.print(D_UPDATE_INSTALLING);
-    y += 16;
+    drawProgressBar(MARGIN_X, 74, SCREEN_W - 2 * MARGIN_X, 10, progress_);
     char pctBuf[8];
     snprintf(pctBuf, sizeof(pctBuf), "%d%%", progress_);
-    u8g2.setCursor(MARGIN_X, y);
+    u8g2.setCursor((SCREEN_W - u8g2.getUTF8Width(pctBuf)) / 2, 102);
     u8g2.print(pctBuf);
     display.update();
     return;
@@ -317,8 +326,10 @@ void UpdateScreen::onButton(const ButtonEvent& e) {
 
     } else if (focusItem_ == 3) {
       // Install: download + flash
-      progress_ = 0;
-      phase_    = Phase::Downloading;
+      progress_          = 0;
+      lastDrawnProgress_ = 0;
+      phase_             = Phase::Downloading;
+      forceNextMenuFrameFull();
       draw();
       OtaDownloadResult r = OTA::download(stableChan_ ? "stable" : "dev",
                                           onDownloadProgress);
@@ -335,6 +346,7 @@ void UpdateScreen::onButton(const ButtonEvent& e) {
       } else {
         phase_ = Phase::DownloadFailed;
       }
+      forceNextMenuFrameFull();
       draw();
     }
     return;

@@ -39,6 +39,8 @@ public:
     buf_ = static_cast<uint8_t*>(malloc(kBufCap));
   }
   ~BufferedFileReadStream() override { free(buf_); }
+  BufferedFileReadStream(const BufferedFileReadStream&) = delete;
+  BufferedFileReadStream& operator=(const BufferedFileReadStream&) = delete;
 
   int read() override {
     if (pos_ >= size_) return -1;

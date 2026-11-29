@@ -18,6 +18,7 @@
 #include "src/storage/page_cache.h"
 #include "src/storage/book_metadata.h"
 #include "src/storage/preferences_store.h"
+#include "src/web/library_ops.h"
 #include <cassert>
 #include <fstream>
 #include <iterator>
@@ -203,11 +204,7 @@ void stagedPageReuse() {
  std::cout<<"Idle prefetch reuse preserves stream position and exact rendered pixels for all sizes and Bionic states\n";
 }
 
-// Chrome rendering is a boundary adapter here; these checks exercise bookmark
-// routes/data, not page chrome, styles or HTML escaping.
-String webPageStart(const String &, const String &, const String &, bool) { return ""; }
-String webPageEnd() { return ""; }
-String htmlEscape(const String &text) { return text; }
+// Checks exercise bookmark export routes and canonical delete references.
 uint8_t loadBookmarksForKey(const String &key, uint32_t *pages, uint32_t *offsets) {
   PreferencesStore store(prefs);
   const auto marks = loadBookmarks(store, key);
@@ -218,14 +215,6 @@ uint8_t loadBookmarksForKey(const String &key, uint32_t *pages, uint32_t *offset
   return marks.count;
 }
 extern void registerBookmarksRoutes();
-String renderedDeleteReference() {
-  const std::string body = server.body.c_str(), marker = "name='idx' value='";
-  const auto start = body.find(marker);
-  assert(start != std::string::npos);
-  const auto value = start + marker.size(), end = body.find("'", value);
-  assert(end != std::string::npos);
-  return body.substr(value, end - value).c_str();
-}
 void webBookmarks(const std::vector<uint8_t> &plain, const std::vector<uint8_t> &packed) {
   resetBookView();
   prefs.clear();
@@ -249,13 +238,6 @@ void webBookmarks(const std::vector<uint8_t> &plain, const std::vector<uint8_t> 
     marks.offsets[0] = anchor;
     const auto key = prefKeyForBook(current);
     saveBookmarks(store, key, marks);
-    server.request("/bookmarks", HTTP_GET);
-    assert(server.status == 200 &&
-           std::string(server.body.c_str()).find("Canonical target marker") != std::string::npos);
-    const String reference = renderedDeleteReference();
-    server.request("/viewbm", HTTP_GET, {{"book", "0"}, {"idx", "0"}});
-    assert(server.status == 200 &&
-           std::string(server.body.c_str()).find("Canonical target marker") != std::string::npos);
     server.request("/exportbm", HTTP_GET, {{"book", "0"}});
     const std::string exported = server.body.c_str(),
                       divider = "--------------------------------------------------\n";
@@ -264,23 +246,22 @@ void webBookmarks(const std::vector<uint8_t> &plain, const std::vector<uint8_t> 
     assert(server.status == 200 &&
            exported.substr(excerpt + divider.size()).find("Canonical target marker") !=
                std::string::npos);
-    server.request("/delbm", HTTP_POST, {{"book", "0"}, {"idx", "0"}});
-    assert(server.status == 409 && loadBookmarks(store, key).count == 1);
+    const String reference = bookmarkDeleteReference(key, 0, marks.pages[0], marks.offsets[0]);
+    assert(deleteLibraryBookmark(0, "0").status == 409 && loadBookmarks(store, key).count == 1);
     // Reader changed the selected entry while the browser kept an old list.
     marks.pages[0] = 31;
     marks.offsets[0] = anchor + 5;
     saveBookmarks(store, key, marks);
-    server.request("/delbm", HTTP_POST, {{"book", "0"}, {"idx", reference}});
-    assert(server.status == 409 && loadBookmarks(store, key).offsets[0] == anchor + 5);
+    assert(deleteLibraryBookmark(0, reference).status == 409 &&
+           loadBookmarks(store, key).offsets[0] == anchor + 5);
     marks.pages[0] = 30;
     marks.offsets[0] = anchor;
     saveBookmarks(store, key, marks);
     prefs.failBytesWrite = true;
-    server.request("/delbm", HTTP_POST, {{"book", "0"}, {"idx", reference}});
-    assert(server.status == 500 && loadBookmarks(store, key).count == 1);
+    assert(deleteLibraryBookmark(0, reference).status == 500 &&
+           loadBookmarks(store, key).count == 1);
     prefs.failBytesWrite = false;
-    server.request("/delbm", HTTP_POST, {{"book", "0"}, {"idx", reference}});
-    assert(server.status == 302 && loadBookmarks(store, key).count == 0);
+    assert(deleteLibraryBookmark(0, reference).ok() && loadBookmarks(store, key).count == 0);
   }
   // A shifted library index must not delete another book with the same mark values.
   Bookmarks marks;
@@ -289,18 +270,15 @@ void webBookmarks(const std::vector<uint8_t> &plain, const std::vector<uint8_t> 
   marks.offsets[0] = kOffsetUnset;
   const auto key = prefKeyForBook(path);
   saveBookmarks(store, key, marks);
-  strcpy(g_library.books[0].path, path.c_str());
-  server.request("/bookmarks", HTTP_GET);
-  const String legacyRef = renderedDeleteReference();
+  const String legacyRef = bookmarkDeleteReference(key, 0, marks.pages[0], marks.offsets[0]);
   strcpy(g_library.books[0].path, packedPath.c_str());
   saveBookmarks(store, prefKeyForBook(packedPath), marks);
-  server.request("/delbm", HTTP_POST, {{"book", "0"}, {"idx", legacyRef}});
-  assert(server.status == 409 && loadBookmarks(store, prefKeyForBook(packedPath)).count == 1);
+  assert(deleteLibraryBookmark(0, legacyRef).status == 409 &&
+         loadBookmarks(store, prefKeyForBook(packedPath)).count == 1);
   strcpy(g_library.books[0].path, path.c_str());
-  server.request("/delbm", HTTP_POST, {{"book", "0"}, {"idx", legacyRef}});
-  assert(server.status == 302 && loadBookmarks(store, key).count == 0);
-  std::cout << "Actual web bookmark routes preserve canonical PBT labels/export and reject stale "
-               "deletes/write failures\n";
+  assert(deleteLibraryBookmark(0, legacyRef).ok() && loadBookmarks(store, key).count == 0);
+  std::cout << "Actual web bookmark export & canonical delete guard preserve PBT excerpts and reject "
+               "stale deletes/write failures\n";
 }
 int main(int argc,char** argv) {
  assert(argc==2);u8g2.begin(gfx);Font::loadSettings();

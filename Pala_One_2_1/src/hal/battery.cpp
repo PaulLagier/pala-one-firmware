@@ -109,10 +109,10 @@ static int batteryPercentFromOCV(float v)
   {
     float vHi = lut[i].v;
     float vLo = lut[i + 1].v;
-    int pHi = lut[i].pct;
-    int pLo = lut[i + 1].pct;
     if (v <= vHi && v >= vLo)
     {
+      int pHi = lut[i].pct;
+      int pLo = lut[i + 1].pct;
       float t = (v - vLo) / (vHi - vLo);
       int pct = (int)(pLo + t * (float)(pHi - pLo) + 0.5f);
       if (pct < 0)

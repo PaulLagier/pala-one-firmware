@@ -278,7 +278,7 @@ void handleReset() {
   JsonDocument body;
   if (!readJsonBody(body))
     return;
-  if (!(body["confirm"] | false)) {
+  if (!(body["confirm"].is<bool>() && body["confirm"].as<bool>())) {
     sendJsonError(400, D_WEB_RESET_WARNING, "confirm_required");
     return;
   }

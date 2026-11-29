@@ -224,7 +224,7 @@ void applyRest(JsonObjectConst body) {
       HeaderTitle::set(title.c_str());
   }
 
-  if (body["libraryMenuReset"] | false) {
+  if (body["libraryMenuReset"].is<bool>() && body["libraryMenuReset"].as<bool>()) {
     LibraryMenuOrder::resetToDefaults();
   } else if (body["libraryMenu"].is<JsonArrayConst>()) {
     LibraryEntryType entries[LibraryMenuOrder::kMaxSystemEntries];

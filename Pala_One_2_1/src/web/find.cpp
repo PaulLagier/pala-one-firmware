@@ -1,25 +1,14 @@
-#include "src/web/web_assets.h"
-#include "src/web/localized_scripts.h"
-#include "src/lang/join.h"
 #include "src/web/find.h"
 
-#include <WiFi.h> // WiFiClient
+#include <WiFi.h>
 
 #include "src/config.h"
+#include "src/hal/packed_file_stream.h"
 #include "src/state.h"
-#include "src/pure/hashing.h" // prefKeyForBook
-#include "src/storage/book_metadata.h"
 #include "src/storage/library.h"
-#include "src/storage/preferences_store.h"
-#include "src/ui/reader.h"                // g_bookview / findPageForOffset
-#include "src/ui/screens/reader_screen.h" // g_readerScreen (active-reader check)
-#include "src/ui/text.h"                  // pageOffsetForPage
-#include "src/web/chrome.h"
-#include "src/web/library_ops.h"
 
 namespace {
 
-// Validate ?id and return the book index, or -1 with an error response sent.
 int requireBookId(const char *arg = "id") {
   if (!server.hasArg(arg)) {
     server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_ID);
@@ -36,9 +25,8 @@ int requireBookId(const char *arg = "id") {
 } // namespace
 
 // ============================================================================
-//  GET /readbook-text?id=N — stream decoded UTF-8 book bytes.
+//  GET /readbook-text?path=<p>|id=N — stream decoded UTF-8 book bytes.
 //
-//  Plain text and independently compressed PBT blocks share logical offsets.
 //  Decode incrementally; never load a complete book into device RAM.
 // ============================================================================
 static void handleReadbookText() {
@@ -88,121 +76,6 @@ static void handleReadbookText() {
   f.close();
 }
 
-// ============================================================================
-//  POST /jumpoffset — set the resume position to a specific byte offset.
-//
-//  Mirrors /jumppage's persistence: write both the byte offset (canonical)
-//  and the derived page number (display hint). If the reader is currently
-//  active on this book, also update the in-memory cursor so the next render
-//  lands at the new position without needing a reopen.
-// ============================================================================
-static void handleJumpOffset() {
-  int id = requireBookId();
-  if (id < 0)
-    return;
-  if (!server.hasArg("offset")) {
-    server.send(400, "text/plain; charset=utf-8", D_WEB_ERR_MISSING_OFFSET);
-    return;
-  }
-  const WebOp op = jumpLibraryBookToOffset(id, server.arg("offset").toInt());
-  if (!op.ok()) {
-    server.send(op.status, "text/plain; charset=utf-8", op.error);
-    return;
-  }
-  server.sendHeader("Location", String("/read?id=") + String(id));
-  server.send(302, "text/plain", "");
-}
-
-// ============================================================================
-//  GET /read?id=N — in-browser reader with find + jump UI.
-//
-//  The page loads the book text once via /readbook-text, runs all searches
-//  client-side (browser handles the regex), and offers a "jump to here"
-//  button per match that POSTs the byte offset back to the device.
-// ============================================================================
-
-// Embedded JS — loads the book text, builds a match list, scrolls between
-// matches, and POSTs the byte offset of the active match to /jumpoffset.
-
-static void handleReadView() {
-  int id = requireBookId();
-  if (id < 0)
-    return;
-
-  String path = String(g_library.books[id].path);
-  int savedPage = savedPageForBookPath(path) + 1;
-  if (savedPage < 1)
-    savedPage = 1;
-
-  String out = webPageStart(
-      D_WEB_READ_TITLE, D_WEB_READ_SUBTITLE,
-      Language::join({"<a href='/'>", D_WEB_NAV_HOME, "</a><a href='/files'>", D_WEB_NAV_FILES,
-                      "</a><a href='/bookmarks'>", D_WEB_NAV_BOOKMARKS, "</a>"})
-          .c_str(),
-      true);
-  out.reserve(out.length() + 6000);
-  WebAssets::appendStyle(out, WebAssets::Id::ReadCss);
-
-  out += "<div class='card'><h2>";
-  out += htmlEscape(String(g_library.books[id].name));
-  out += "</h2><div class='meta'>";
-  out += String((int)g_library.books[id].size);
-  out += Language::join(
-             {" ", D_WEB_READ_BYTES_LABEL, " &middot; ", D_WEB_READ_CURRENT_PAGE_LABEL, " "})
-             .c_str();
-  out += String(savedPage);
-  out += "</div>";
-
-  // Find UI.
-  out +=
-      Language::join({"<div class='bv-find'>",
-                      "<input id='bvFind' type='search' placeholder='",
-                      D_WEB_READ_FIND_PLACEHOLDER,
-                      "' autocomplete='off'>",
-                      "<button type='button' class='btn small' id='bvFindBtn'>",
-                      D_WEB_READ_FIND_ALL,
-                      "</button>",
-                      "<button type='button' class='btn secondary small' id='bvFindPrev'>&#9650; ",
-                      D_WEB_READ_FIND_PREV,
-                      "</button>",
-                      "<button type='button' class='btn secondary small' id='bvFindNext'>&#9660; ",
-                      D_WEB_READ_FIND_NEXT,
-                      "</button>",
-                      "<button type='button' class='btn small' id='bvJumpBtn'>",
-                      D_WEB_READ_JUMP_HERE,
-                      "</button>",
-                      "</div>",
-                      "<div class='bv-status' id='bvFindStat'>",
-                      D_WEB_READ_LOADING,
-                      "</div>",
-                      "<div class='bv-status' id='bvJumpStat'></div>"})
-          .c_str();
-
-  // Jump-by-page form (uses the existing /jumppage route).
-  out += "<div style='margin-top:14px;border-top:1px solid var(--line-soft);padding-top:12px'>"
-         "<form method='POST' action='/jumppage' class='bv-find'>"
-         "<input type='hidden' name='id' value='" +
-         String(id) +
-         Language::join({"'>", "<input type='text' name='page' inputmode='numeric' placeholder='",
-                         D_WEB_READ_PAGE_PLACEHOLDER, "' value='"})
-             .c_str() +
-         String(savedPage) +
-         Language::join({"' style='max-width:140px'>", "<button type='submit' class='btn small'>",
-                         D_WEB_READ_JUMP_PAGE, "</button>", "<span class='muted small'>",
-                         D_WEB_READ_JUMP_HINT, "</span>", "</form></div>"})
-             .c_str();
-
-  out += "<div id='bvData' data-id='" + String(id) + "'></div>";
-  out += "<div id='bvText' class='bv-text'></div>";
-  out += "</div>";
-
-  appendReadScript(out);
-  out += webPageEnd();
-  server.send(200, "text/html; charset=utf-8", out);
-}
-
 void registerFindRoutes() {
-  server.on("/read", HTTP_GET, handleReadView);
   server.on("/readbook-text", HTTP_GET, handleReadbookText);
-  server.on("/jumpoffset", HTTP_POST, handleJumpOffset);
 }

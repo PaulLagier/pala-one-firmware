@@ -152,9 +152,7 @@ bool drawNext() {
       pick = slots[(int)(esp_random() % (uint32_t)count)];
       guard--;
     } while (pick == s_lastShown && guard > 0);
-  } else if (s_mode == Mode::Shuffle) {
-    pick = slots[0];  // count == 1, no choice
-  } else {
+  } else if (s_mode != Mode::Shuffle) {
     // Cycle: walk the populated set in order, persisted across deep sleeps
     // via the cycle-idx pref so the next wake picks up where we left off.
     int idx = s_cycleIdx;

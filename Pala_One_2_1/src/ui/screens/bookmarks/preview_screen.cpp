@@ -21,8 +21,7 @@ void BookmarkPreviewScreen::onButton(const ButtonEvent &e) {
   if (Gestures::resolveLegacyAction(e, ButtonEvent::Triple, ACTION_HOME)) {
     // Cancel — full clear so we don't leave a half-open state for the next
     // screen. The bookmark list screen opens its own file handle for labels.
-    resetBookView();
-    nextScreen = &g_bmListScreen;
+    cancel();
     return;
   }
 

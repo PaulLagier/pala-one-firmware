@@ -25,6 +25,9 @@ int drawSectionHeader(const char *title, bool drawBattery = true, bool drawIcons
 
 void drawCenter(const char *a, const char *b = nullptr);
 
+// Crisp 1-bit horizontal progress bar (`w`x`h` outer frame at `x`,`y`, 2 px inset fill).
+void drawProgressBar(int x, int y, int w, int h, int percent);
+
 // Set up the canvas for a menu-screen draw: every Nth call does a full
 // refresh to clear e-ink ghosting; the rest go through fastmode. Counts
 // independently of the reader's full-refresh schedule.
