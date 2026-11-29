@@ -1,11 +1,9 @@
 #include "src/web/web.h"
 
-#include "src/web/apps_upload.h"
 #include "src/web/bookmarks.h"
 #include "src/web/chrome.h"
 #include "src/web/files.h"
 #include "src/web/find.h"
-#include "src/web/list.h"
 #include "src/web/reset.h"
 #include "src/web/screensavers.h"
 #include "src/web/settings.h"
@@ -21,11 +19,9 @@ void registerWebRoutes() {
   registerChromeRoutes();      // /style.css
   registerFilesRoutes();       // /, /files, /del, /mkdir, /rmdir, /move, /jumppage
   registerBookmarksRoutes();   // /bookmarks, /viewbm, /delbm, /exportbm
-  registerListRoutes();        // /list, /list-clear-done
   registerSettingsRoutes();    // /settings, /del-sleep
   registerFindRoutes();        // /read, /readbook-text, /jumpoffset
   registerScreensaverRoutes(); // /screensavers and subroutes
   registerUploadRoutes();      // /upload, /upload-sleep (legacy)
-  registerAppUploadRoutes();   // /upload-app
   registerResetRoutes();       // /reset
 }

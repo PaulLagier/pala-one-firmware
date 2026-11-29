@@ -6,15 +6,12 @@
 #include "src/pure/paths.h"       // folderLeafLabel, bookLeafLabel
 #include "src/storage/library.h"
 #include "src/storage/library_menu_order.h"
-#include "src/storage/list_items.h" // g_list
 #include "src/ui/font.h"
 #include "src/ui/reader.h"
 #include "src/ui/screens/about_screen.h"
-#include "src/ui/screens/apps_screen.h"
 #include "src/ui/screens/update_screen.h"
 #include "src/ui/screens/bookmarks/book_select_screen.h"
 #include "src/ui/screens/bookmarks/session.h"
-#include "src/ui/screens/list_screen.h"
 #include "src/ui/screens/reader_screen.h"
 #include "src/ui/screens/settings_screen.h"
 #include "src/ui/screens/statistics_screen.h"
@@ -121,8 +118,6 @@ static String entryLabel(const LibEntry &e) {
   switch (e.type) {
   case LIB_ENTRY_ABOUT:
     return D_MENU_DEVICE;
-  case LIB_ENTRY_APPS:
-    return D_MENU_APPS;
   case LIB_ENTRY_BOOK:
     return bookLeafLabel(String(g_library.books[e.ref].path));
   case LIB_ENTRY_BOOKMARKS:
@@ -131,8 +126,6 @@ static String entryLabel(const LibEntry &e) {
     String prefix = isExpanded(g_library.folders[e.ref]) ? "- " : "+ ";
     return prefix + folderLeafLabel(String(g_library.folders[e.ref]));
   }
-  case LIB_ENTRY_LIST:
-    return D_MENU_LIST;
   case LIB_ENTRY_SETTINGS:
     return D_MENU_SETTINGS;
   case LIB_ENTRY_STATISTICS:
@@ -253,9 +246,6 @@ void LibraryScreen::onButton(const ButtonEvent &e) {
   case LIB_ENTRY_ABOUT:
     nextScreen = &g_aboutScreen;
     return;
-  case LIB_ENTRY_APPS:
-    nextScreen = &g_appsScreen;
-    return;
   case LIB_ENTRY_BOOK:
     if (openBookByIndex(sel.ref)) {
       nextScreen = &g_readerScreen;
@@ -270,10 +260,6 @@ void LibraryScreen::onButton(const ButtonEvent &e) {
   case LIB_ENTRY_FOLDER:
     toggleExpanded(g_library.folders[sel.ref]);
     draw();
-    return;
-  case LIB_ENTRY_LIST:
-    g_list.selectedIndex = 0;
-    nextScreen = &g_listScreen;
     return;
   case LIB_ENTRY_SETTINGS:
     nextScreen = &g_settingsScreen;

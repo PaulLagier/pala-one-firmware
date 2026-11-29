@@ -78,16 +78,13 @@
 #include "src/hal/input.h"
 #include "src/hal/wifi_provisioning.h"
 #include "src/pure/hashing.h"
-#include "src/storage/app_catalog.h"
 #include "src/storage/fs_util.h"
 #include "src/storage/library.h"
 #include "src/storage/library_menu_order.h"
-#include "src/storage/list_items.h"
 #include "src/storage/page_cache.h"
 #include "src/storage/statistics.h"
 #include "src/ui/font.h"
 #include "src/ui/icons.h"
-#include "src/ui/pala_api_impl.h"
 #include "src/ui/reader.h"
 #include "src/ui/reader_menu.h"
 #include "src/ui/reader_actions.h"  // Gestures::loadSettings
@@ -95,12 +92,10 @@
 #include "src/storage/click_timings.h"
 #include "src/ui/widgets.h"  // drawCenter
 #include "src/ui/screens/about_screen.h"
-#include "src/ui/screens/apps_screen.h"
 #include "src/ui/screens/bookmarks/book_select_screen.h"
 #include "src/ui/screens/bookmarks/bookmark_list_screen.h"
 #include "src/ui/screens/bookmarks/preview_screen.h"
 #include "src/ui/screens/library_screen.h"
-#include "src/ui/screens/list_screen.h"
 #include "src/ui/screens/reader_screen.h"
 #include "src/ui/screens/settings_screen.h"
 #include "src/ui/screens/storage_recovery_screen.h"
@@ -121,12 +116,10 @@
 //  Screen instances + current-screen pointer
 // ============================================================================
 AboutScreen                g_aboutScreen;
-AppsScreen                 g_appsScreen;
 BookmarkBookSelectScreen   g_bmBookSelectScreen;
 BookmarkListScreen         g_bmListScreen;
 BookmarkPreviewScreen      g_bmPreviewScreen;
 LibraryScreen              g_libraryScreen;
-ListScreen                 g_listScreen;
 ReaderScreen               g_readerScreen;
 SettingsScreen             g_settingsScreen;
 StatisticsScreen           g_statsScreen;
@@ -142,11 +135,9 @@ Screen* g_currentScreen = &g_libraryScreen;
 static bool headerIndicatorVisible() {
   if (g_currentScreen == &g_aboutScreen) return true;
   if (!ScreenSettings::batteryIndicatorsEnabled()) return false;
-  return g_currentScreen == &g_appsScreen
-      || g_currentScreen == &g_bmBookSelectScreen
+  return g_currentScreen == &g_bmBookSelectScreen
       || g_currentScreen == &g_bmListScreen
       || g_currentScreen == &g_libraryScreen
-      || g_currentScreen == &g_listScreen
       || (g_currentScreen == &g_readerScreen && ReaderMenu::isActive())
       || g_currentScreen == &g_settingsScreen
       || g_currentScreen == &g_statsScreen
@@ -233,9 +224,6 @@ void setup() {
   // setup() so both flags were available for the boot-clear gate above —
   // don't reload them here.
   loadBooks();
-  loadListItems();
-  loadApps();
-  initPalaAPI();
   registerWebRoutes();
   markUserActivity();
 
@@ -295,11 +283,8 @@ void loop() {
 
   ButtonEvent ev = ButtonEvent::fromButtonState(g_btns);
 
-  // Lifetime button-press counter. peekPressCount is monotonic-up except
-  // when the apps API consumes-and-resets — guard by clamping lastSeen to
-  // the current value if it ran backwards. Runs before the lock check so
-  // physical presses count toward lifetime stats even when the UI is
-  // swallowing them.
+  // Lifetime button-press counter. Runs before the lock check so physical
+  // presses count toward lifetime stats even when the UI is swallowing them.
   {
     static uint32_t lastSeenPressCount = 0;
     uint32_t pc = g_btns.peekPressCount();

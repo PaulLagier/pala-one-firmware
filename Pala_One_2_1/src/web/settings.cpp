@@ -123,10 +123,6 @@ static const char *libraryMenuLabel(int value) {
   switch (value) {
   case LIB_ENTRY_BOOKMARKS:
     return D_MENU_BOOKMARKS;
-  case LIB_ENTRY_LIST:
-    return D_MENU_LIST;
-  case LIB_ENTRY_APPS:
-    return D_MENU_APPS;
   case LIB_ENTRY_STATISTICS:
     return D_MENU_STATISTICS;
   case LIB_ENTRY_ABOUT:
@@ -169,8 +165,6 @@ static void appendLibraryMenuSelect(String &out, int slotIndex, int current) {
   out += "'>";
   appendLibraryMenuOption(out, kLibraryMenuHidden, D_WEB_LIBRARY_ORDER_HIDDEN, current);
   appendLibraryMenuOption(out, LIB_ENTRY_BOOKMARKS, libraryMenuLabel(LIB_ENTRY_BOOKMARKS), current);
-  appendLibraryMenuOption(out, LIB_ENTRY_LIST, libraryMenuLabel(LIB_ENTRY_LIST), current);
-  appendLibraryMenuOption(out, LIB_ENTRY_APPS, libraryMenuLabel(LIB_ENTRY_APPS), current);
   appendLibraryMenuOption(out, LIB_ENTRY_STATISTICS, libraryMenuLabel(LIB_ENTRY_STATISTICS),
                           current);
   appendLibraryMenuOption(out, LIB_ENTRY_ABOUT, libraryMenuLabel(LIB_ENTRY_ABOUT), current);

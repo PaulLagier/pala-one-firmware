@@ -7,14 +7,12 @@
 #include "src/pure/library_nav.h"
 namespace LibraryMenuOrder {
 
-static constexpr int kDefaultEntries = 7;
+static constexpr int kDefaultEntries = 5;
 static constexpr const char* kNvsKey = "cfg_lib_order";
 
 static const LibraryEntryType kDefaultOrder[kDefaultEntries] = {
     LIB_ENTRY_BOOKMARKS,
-    LIB_ENTRY_APPS,
     LIB_ENTRY_STATISTICS,
-    LIB_ENTRY_LIST,
     LIB_ENTRY_ABOUT,
     LIB_ENTRY_UPLOAD,
     LIB_ENTRY_UPDATE,

@@ -122,14 +122,14 @@ TEST_CASE("buildLibraryEntries: system entries appended in given order") {
   Catalog cat;
   bool expanded[MAX_FOLDERS] = {false};
   LibraryEntryType sys[] = {
-    LIB_ENTRY_BOOKMARKS, LIB_ENTRY_LIST, LIB_ENTRY_ABOUT, LIB_ENTRY_UPLOAD
+    LIB_ENTRY_BOOKMARKS, LIB_ENTRY_STATISTICS, LIB_ENTRY_ABOUT, LIB_ENTRY_UPLOAD
   };
   LibEntry out[MAX_LIBRARY_ENTRIES];
   int n = buildLibraryEntries(cat, expanded, sys, 4, out, MAX_LIBRARY_ENTRIES);
 
   REQUIRE(n == 4);
   CHECK(out[0].type == LIB_ENTRY_BOOKMARKS);
-  CHECK(out[1].type == LIB_ENTRY_LIST);
+  CHECK(out[1].type == LIB_ENTRY_STATISTICS);
   CHECK(out[2].type == LIB_ENTRY_ABOUT);
   CHECK(out[3].type == LIB_ENTRY_UPLOAD);
   for (int i = 0; i < 4; i++) {
@@ -179,13 +179,13 @@ TEST_CASE("buildLibraryEntries: books in catalog order under their folder") {
 
 TEST_CASE("assertLibraryEntryValuesLocked: keep LibraryEntryType values consistent") {
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_ABOUT, 6);
-  CHECK_EQ(LibraryEntryType::LIB_ENTRY_APPS, 4);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_BOOK, 1);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_BOOKMARKS, 2);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_FOLDER, 0);
-  CHECK_EQ(LibraryEntryType::LIB_ENTRY_LIST, 3);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_SETTINGS, 9);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_STATISTICS, 5);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_UPDATE, 7);
   CHECK_EQ(LibraryEntryType::LIB_ENTRY_UPLOAD, 8);
+  CHECK(!isValidLibEntry(static_cast<LibraryEntryType>(3)));
+  CHECK(!isValidLibEntry(static_cast<LibraryEntryType>(4)));
 }

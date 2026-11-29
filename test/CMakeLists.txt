@@ -23,13 +23,10 @@ set(SUT_SRC
   ${FW_SRC}/pure/library_nav.cpp
   ${FW_SRC}/pure/bookmark_label.cpp
   ${FW_SRC}/pure/bookmarks_codec.cpp
-  ${FW_SRC}/pure/list_codec.cpp
-  ${FW_SRC}/pure/app_header.cpp
   ${FW_SRC}/pure/hold_gesture.cpp
   ${FW_SRC}/pure/streak_log.cpp
   ${FW_SRC}/storage/click_timings.cpp
   ${FW_SRC}/storage/book_metadata.cpp
-  ${FW_SRC}/storage/list_items.cpp
 )
 
 set(TEST_SRC
@@ -43,10 +40,7 @@ set(TEST_SRC
   ${CMAKE_CURRENT_SOURCE_DIR}/test_library_nav.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_bookmark_label.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_bookmarks_codec.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/test_list_codec.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_bookmarks_store.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/test_list_store.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/test_app_header.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_hold_gesture.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_click_timings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_streak_log.cpp
@@ -55,7 +49,7 @@ set(TEST_SRC
 add_executable(host_tests ${SUT_SRC} ${TEST_SRC})
 target_include_directories(host_tests PRIVATE
   ${FW_SRC}
-  ${CMAKE_SOURCE_DIR}/../Pala_One_2_1   # for pala_api.h / pala_app.h
+  ${CMAKE_SOURCE_DIR}/../Pala_One_2_1
   ${CMAKE_CURRENT_SOURCE_DIR}
 )
 

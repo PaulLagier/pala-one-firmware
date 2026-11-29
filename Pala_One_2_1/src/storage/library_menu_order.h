@@ -5,7 +5,7 @@
 
 namespace LibraryMenuOrder {
 
-static constexpr int kMaxSystemEntries = 8;
+static constexpr int kMaxSystemEntries = 6;
 
 void loadSettings();
 

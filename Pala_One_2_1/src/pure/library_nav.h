@@ -34,13 +34,12 @@ struct Catalog {
 // Numeric values are persisted to NVS by LibraryMenuOrder (cfg_lib_order) and
 // cast back on load, so they are a wire format. Declaration order below is
 // cosmetic; the values are not. New entries take the next unused number.
+// Retired values (do not reuse): 3 (list), 4 (apps).
 enum LibraryEntryType {
   LIB_ENTRY_ABOUT      = 6,
-  LIB_ENTRY_APPS       = 4,
   LIB_ENTRY_BOOK       = 1,
   LIB_ENTRY_BOOKMARKS  = 2,
   LIB_ENTRY_FOLDER     = 0,
-  LIB_ENTRY_LIST       = 3,
   LIB_ENTRY_SETTINGS   = 9,
   LIB_ENTRY_STATISTICS = 5,
   LIB_ENTRY_UPDATE     = 7,

@@ -5,8 +5,7 @@
 #include "src/ui/toast.h"         // Toast::show
 
 // esp_rtc_get_time_us lives in a chip-specific header; forward-declaring it
-// keeps this file building across chip variants. Same pattern as
-// src/ui/pala_api_impl.cpp.
+// keeps this file building across chip variants.
 extern "C" uint64_t esp_rtc_get_time_us(void);
 
 // ============================================================================
