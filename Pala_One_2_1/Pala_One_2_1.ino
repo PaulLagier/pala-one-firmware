@@ -173,13 +173,14 @@ void setup() {
   updateBatteryCached(true);
 #endif
 
-  // Load Sleep and Lock settings early — before display.clear() — so both
-  // flags are available to gate the full-refresh boot clear below.
+  // Load Sleep, Lock, and ScreenSettings early — before display.clear() — so
+  // boot-clear gating and initial dark/light border polarity are ready upfront.
   prefs.begin("ereader", false);
   Language::loadSettings();
   Sleep::loadSettings();
   Lock::loadSettings();
   Gestures::loadSettings(); // Recovery must honor the same saved unlock gesture.
+  ScreenSettings::loadSettings();
 
   const bool keptReaderImage = wokeFromSleep && Sleep::noScreensaver() &&
       prefs.getString("wake_path", "").length() > 0;
@@ -217,11 +218,11 @@ void setup() {
   ClickTimings::loadSettings();
   Icons::loadSettings();
   HeaderTitle::loadSettings();
-  ScreenSettings::loadSettings();
   LibraryMenuOrder::loadSettings();
 
-  // Sleep::loadSettings() and Lock::loadSettings() already ran earlier in
-  // setup() so both flags were available for the boot-clear gate above —
+  // Sleep::loadSettings(), Lock::loadSettings(), Gestures::loadSettings(),
+  // and ScreenSettings::loadSettings() already ran earlier in setup() so
+  // boot-clear gating and initial border polarity were available above —
   // don't reload them here.
   loadBooks();
   registerWebRoutes();

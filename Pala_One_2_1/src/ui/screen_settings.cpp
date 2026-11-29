@@ -16,6 +16,7 @@ namespace ScreenSettings {
         s_screenFlipped = prefs.getBool(kKeyScreenFlipped, false);
         s_batteryIndicatorsEnabled = prefs.getBool(kKeyBatteryIndicators, true);
         s_darkMode = prefs.getBool(kKeyDarkMode, false);
+        display.setDarkBorder(s_darkMode);
     }
 
     void toggleScreenRotation() {
@@ -52,6 +53,7 @@ namespace ScreenSettings {
         if (s_darkMode == enabled) return;
         s_darkMode = enabled;
         prefs.putBool(kKeyDarkMode, s_darkMode);
+        display.setDarkBorder(s_darkMode);
         // Polarity flip alters the whole display background; force a full
         // refresh on both menus and reader pages to clear e-ink ghosting.
         forceNextMenuFrameFull();

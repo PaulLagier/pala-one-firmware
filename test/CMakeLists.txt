@@ -46,6 +46,7 @@ set(TEST_SRC
   ${CMAKE_CURRENT_SOURCE_DIR}/test_hold_gesture.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_click_timings.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_qr_code.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/test_display_border.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_streak_log.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/test_wifi_creds.cpp
 )

@@ -50,6 +50,9 @@ bool isLocked() { return locked; }
 namespace Gestures {
 void loadSettings() {}
 } // namespace Gestures
+namespace ScreenSettings {
+void loadSettings() {}
+} // namespace ScreenSettings
 namespace Sleep {
 void loadSettings() {}
 bool noScreensaver() { return ::noScreensaver; }
