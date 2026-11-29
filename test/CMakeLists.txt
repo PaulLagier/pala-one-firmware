@@ -88,7 +88,7 @@ target_include_directories(storage_recovery_tests PRIVATE
   ${CMAKE_SOURCE_DIR}/../Pala_One_2_1 ${CMAKE_CURRENT_SOURCE_DIR})
 add_test(NAME storage_recovery_tests COMMAND storage_recovery_tests)
 
-foreach(locale IN ITEMS EN ES_LA)
+foreach(locale IN ITEMS EN)
   set(recovery_target storage_recovery_ui_${locale})
   add_executable(${recovery_target}
     main.cpp native/storage_recovery_ui/ui.cpp
@@ -163,7 +163,7 @@ else()
   endif()
 endif()
 
-foreach(locale IN ITEMS EN ES_LA FR)
+foreach(locale IN ITEMS EN DE)
   set(locale_target runtime_locales_${locale})
   add_executable(${locale_target} main.cpp test_runtime_locales.cpp
     ${FW_SRC}/lang/locale_core.cpp ${FW_SRC}/lang/locale_data.cpp ${FW_SRC}/pure/catalog_inflater.cpp)

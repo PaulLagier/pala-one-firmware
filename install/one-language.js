@@ -1,4 +1,4 @@
-export const LANGUAGES=['de','en','fr','es','it','pl','cs','ru','uk','nl','pt'];
+export const LANGUAGES=['de','en'];
 export function browserLanguage(languages){for(const value of languages){const code=value.toLowerCase().split(/[-_]/)[0];if(LANGUAGES.includes(code))return code}return 'en'}
 export function languagePacket(code){
  if(!LANGUAGES.includes(code))throw new Error('Unsupported language');

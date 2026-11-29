@@ -28,7 +28,7 @@ The easiest way to flash a board is via the web installer. Plug your Heltec Wire
 - **Stable** ([`/stable/`](https://paullagier.github.io/pala-one-firmware/stable/)) — [latest tagged release](https://github.com/PaulLagier/pala-one-firmware/releases/latest). Use this unless you have a reason not to.
 - **Development** ([`/dev/`](https://paullagier.github.io/pala-one-firmware/dev/)) — development channel; may contain unreleased changes. It can match Stable when the branches are synchronized.
 
-Each channel page lists both display revisions (V1.1 / V1.2) and EN/ES/FR initial-default images. Every image contains all eleven runtime languages. Pick your board, install, close the dialog and apply your preferred language with **Apply language over USB**; its initial selection follows the browser language. Reader web settings can also change the language. Leave the installer’s erase option disabled to retain stored content with the unchanged partition layout. Back up content before migrating another layout or rolling back.
+Each channel page lists both display revisions (V1.1 / V1.2) and EN/DE initial-default images. Every image contains EN and DE runtime languages. Pick your board, install, close the dialog and apply your preferred language with **Apply language over USB**; its initial selection follows the browser language. Reader web settings can also change the language. Leave the installer’s erase option disabled to retain stored content with the unchanged partition layout. Back up content before migrating another layout or rolling back.
 
 Alternatively, use the [Pala online flasher](https://flasher.paullagier.com/) with your Pala One access code. Select **Pala One** and the board revision printed on your PCB. The GitHub installer above remains available without an access code.
 
@@ -162,24 +162,22 @@ Once the device has Wi-Fi credentials stored (see [Wi-Fi Setup](#wi-fi-setup)), 
 
 ## Language
 
-Every firmware image includes German, English, French, Spanish, Polish,
-Italian, Czech, Russian, Ukrainian, Dutch and Portuguese. Change the reader
+Every firmware image includes German and English. Change the reader
 language in web settings or the installer's USB language
 setup. The selection persists across sleep and firmware updates; it does not
 change book content or reading preferences.
 
-The six PlatformIO leaf environments retain their EN/ES/FR asset names for
-compatibility. `LANG_EN`, `LANG_ES_LA` and `LANG_FR` now choose only the initial
+The four PlatformIO leaf environments compile EN/DE initial defaults per board.
+`LANG_EN` and `LANG_DE` choose only the initial
 fallback on a device without a saved language. Arduino IDE users choose the
 fallback in `src/lang/default_language.h`, shared by every translation unit.
 Board selection remains separate; V1.1 and V1.2 keep their existing display drivers.
 
 Canonical strings live in `src/lang/catalogs/*.json`. The generator validates
-all eleven catalogs, native/JavaScript placeholders and quoting before emitting
+both catalogs, native/JavaScript placeholders and quoting before emitting
 the firmware tables. New translations use the catalogs, not another firmware
 environment. See [Runtime languages](docs/RUNTIME-LANGUAGES.md) for generation,
-UTF-8 font coverage, memory behavior and protocol details. French retains the
-original contribution history from #164.
+UTF-8 font coverage, memory behavior and protocol details.
 
 Body, bold, toast and app-large fonts cover the native Latin/Cyrillic interface.
 Small fixed fonts remain for ASCII status/build information. Compact reader

@@ -24,4 +24,4 @@ for value in cases:
     literal = subprocess.check_output([probe], input=value, text=True)
     assert json.loads(literal) == value, repr(value)
     assert not any(c in literal for c in '<>&\u2028\u2029'), repr(value)
-print(f'{len(cases)} literal round trips and all eleven reader/editor script pairs passed')
+print(f'{len(cases)} literal round trips and EN/DE reader/editor script pairs passed')

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
 const probe=process.argv[2];
-for(const locale of ['de','en','fr','es','it','pl','cs','ru','uk','nl','pt']){
+for(const locale of ['de','en']){
  const html=execFileSync(probe,[locale],{encoding:'utf8'});
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
  assert.equal(scripts.length,4);
@@ -39,4 +39,4 @@ for(const locale of ['de','en','fr','es','it','pl','cs','ru','uk','nl','pt']){
  get('ssResetBtn').events.click();assert.equal(get('ssZoom').value,'100');
  assert.equal(get('ssPanX').value,'0');assert.equal(get('ssPanY').value,'0');
 }
-console.log('All eleven actual editor scripts preserve image fit, empty-image validation, bitmap packing, upload destination and reset.');
+console.log('Both EN/DE actual editor scripts preserve image fit, empty-image validation, bitmap packing, upload destination and reset.');

@@ -3,8 +3,8 @@ import {readFile} from 'node:fs/promises';
 const source = await readFile(new URL('../install/one-language.js', import.meta.url), 'utf8');
 const {LANGUAGES, browserLanguage, languagePacket, languageAcknowledged, configureLanguage} =
   await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
-assert.equal(browserLanguage(['ja-JP', 'fr-CA', 'de-DE']), 'fr');
-assert.equal(browserLanguage(['PT_br']), 'pt');
+assert.equal(browserLanguage(['ja-JP', 'fr-CA', 'de-DE']), 'de');
+assert.equal(browserLanguage(['DE_at']), 'de');
 assert.equal(browserLanguage(['ja-JP']), 'en');
 function ack(code) {
   const bytes = [73,77,80,82,79,86,1,4,5,0x81,3,2,...new TextEncoder().encode(code)];
@@ -24,7 +24,7 @@ for (const code of LANGUAGES) {
     const corrupt = response.slice(); corrupt[i] ^= 1;
     assert(!languageAcknowledged(corrupt, code));
   }
-  assert(!languageAcknowledged(response, code==='de'?'fr':'de'));
+  assert(!languageAcknowledged(response, code==='de'?'en':'de'));
   assert(languageAcknowledged(new Uint8Array([0,13,10,...response]), code));
 }
 for (const invalid of ['DE','xx','de\0','de-DE','',undefined])
@@ -49,9 +49,9 @@ function portMock(code, reply=true) {
   return {port,state};
 }
 {
-  const {port,state}=portMock('uk');
-  await configureLanguage(port,'uk',1000);
-  assert.deepEqual(state.writes,[[...languagePacket('uk')]]);
+  const {port,state}=portMock('de');
+  await configureLanguage(port,'de',1000);
+  assert.deepEqual(state.writes,[[...languagePacket('de')]]);
   assert(state.opened && state.closed && state.cancelled);
   assert(!port.readable.locked && !port.writable.locked);
   assert(state.signals.every(s=>s.dataTerminalReady===false));
@@ -68,4 +68,4 @@ function portMock(code, reply=true) {
   await assert.rejects(configureLanguage(port,'xx'), /Unsupported/);
   assert(!state.opened); assert.equal(state.writes.length,0);
 }
-console.log('Installer language: eleven packets, corrupt/truncated/wrong replies, preference and serial cleanup passed');
+console.log('Installer language: EN/DE packets, corrupt/truncated/wrong replies, preference and serial cleanup passed');

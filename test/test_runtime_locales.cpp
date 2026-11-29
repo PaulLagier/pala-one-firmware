@@ -67,10 +67,10 @@ void reset() {
   saved.clear();
 }
 } // namespace
-TEST_CASE("Runtime defaults and all eleven dictionaries decode to their canonical text") {
+TEST_CASE("Runtime defaults and EN/DE dictionaries decode to their canonical text") {
   reset();
   CHECK(std::string(Language::currentCode()) == Language::defaultCode);
-  CHECK_EQ(Language::count(), 11u);
+  CHECK_EQ(Language::count(), 2u);
   REQUIRE(decoder.ready());
   CHECK(CatalogInflater::workspaceBytes() <= 2048u);
   CHECK(Language::interfacePoolCount < Language::poolCount);
@@ -92,49 +92,52 @@ TEST_CASE("Runtime defaults and all eleven dictionaries decode to their canonica
 }
 TEST_CASE("Runtime allocation failures keep old pointers selection and persistence intact") {
   reset();
+  const char *otherCode = std::string(Language::defaultCode) == "de" ? "en" : "de";
   const char *old = D_BOOT_STORAGE_ERROR;
   const std::string text = old;
   const size_t allocations =
       Language::interfacePoolCount + (Language::poolCount > Language::interfacePoolCount ? 1u : 0u);
   for (size_t fault = 0; fault < allocations; ++fault) {
     failArrayAfter = long(fault);
-    CHECK(!Language::select("de", inflate, persist));
+    CHECK(!Language::select(otherCode, inflate, persist));
     failArrayAfter = -1;
     CHECK(std::string(Language::currentCode()) == Language::defaultCode);
     CHECK(D_BOOT_STORAGE_ERROR == old);
     CHECK(std::string(old) == text);
     CHECK_EQ(persistCalls, 0u);
   }
-  REQUIRE(Language::select("de", inflate, persist));
+  REQUIRE(Language::select(otherCode, inflate, persist));
   CHECK_EQ(persistCalls, 1u);
 }
 TEST_CASE("Runtime decode and persistence failures never commit partial dictionaries") {
   reset();
+  const char *otherCode = std::string(Language::defaultCode) == "de" ? "en" : "de";
   const auto oldCode = std::string(Language::currentCode());
   const char *old = D_BOOT_STORAGE_ERROR;
   for (size_t pool = 0; pool < Language::poolCount; ++pool) {
     failDecodeAfter = int(pool);
     persistCalls = 0;
-    CHECK(!Language::select("de", inflate, persist));
+    CHECK(!Language::select(otherCode, inflate, persist));
     CHECK(D_BOOT_STORAGE_ERROR == old);
     CHECK(std::string(Language::currentCode()) == oldCode);
     CHECK_EQ(persistCalls, 0u);
   }
   failDecodeAfter = -1;
   persistResult = false;
-  CHECK(!Language::select("de", inflate, persist));
+  CHECK(!Language::select(otherCode, inflate, persist));
   CHECK(D_BOOT_STORAGE_ERROR == old);
   CHECK(std::string(Language::currentCode()) == oldCode);
   CHECK_EQ(persistCalls, 1u);
   CHECK(!Language::select(nullptr, inflate));
   CHECK(!Language::select("xx", inflate));
-  CHECK(!Language::select("de", nullptr));
+  CHECK(!Language::select(otherCode, nullptr));
   persistResult = true;
-  REQUIRE(Language::select("de", inflate, persist));
+  REQUIRE(Language::select(otherCode, inflate, persist));
 }
 TEST_CASE("Lazy browser pools retain earlier strings within the same language") {
   reset();
-  REQUIRE(Language::select("uk", inflate));
+  const char *otherCode = std::string(Language::defaultCode) == "de" ? "en" : "de";
+  REQUIRE(Language::select(otherCode, inflate));
   const char *old = D_WEB_UPLOAD_BOOK_DESC;
   const std::string copy = old;
   for (size_t key = 0; key < Language::keyCount; ++key)

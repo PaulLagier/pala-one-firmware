@@ -10,7 +10,6 @@
 //  Boot / fatal screens (Pala_One_2_1.ino)
 // ----------------------------------------------------------------------------
 #define D_BOOT_STORAGE_ERROR        "Storage error"
-#define D_BOOT_TRY_FACTORY_RESET    "Try factory reset"
 
 // ----------------------------------------------------------------------------
 //  About screen (src/ui/screens/about_screen.cpp)
@@ -43,9 +42,7 @@
 //  in entryLabel() are visual symbols and intentionally NOT translated.
 // ----------------------------------------------------------------------------
 #define D_MENU_BOOKMARKS            "Bookmarks"
-#define D_MENU_LIST                 "List"
 #define D_MENU_SETTINGS             "Layout Settings"
-#define D_MENU_APPS                 "Apps"
 #define D_MENU_STATISTICS           "Statistics"
 #define D_MENU_DEVICE               "Device"
 #define D_MENU_UPLOAD               "Upload"
@@ -66,8 +63,6 @@
 // ----------------------------------------------------------------------------
 //  List screen (src/ui/screens/list_screen.cpp)
 // ----------------------------------------------------------------------------
-#define D_LIST_HEADER               "List"
-#define D_LIST_NONE                 "No items"
 
 // ----------------------------------------------------------------------------
 //  Settings screen (src/ui/screens/settings_screen.cpp). For the most part we
@@ -101,8 +96,6 @@
 // ----------------------------------------------------------------------------
 //  Apps screen (src/ui/screens/apps_screen.cpp)
 // ----------------------------------------------------------------------------
-#define D_APPS_HEADER               "Apps"
-#define D_APPS_NONE                 "No apps installed"
 
 // ----------------------------------------------------------------------------
 //  Update screen (src/ui/screens/update_screen.cpp)
@@ -170,23 +163,6 @@
 // ----------------------------------------------------------------------------
 //  App loader error overlay (src/ui/pala_api_impl.cpp paintLoadError)
 // ----------------------------------------------------------------------------
-#define D_APP_ERR_TITLE             "App error"
-#define D_APP_ERR_NULL_PATH         "null path"
-#define D_APP_ERR_NOT_FOUND         "App not found"
-#define D_APP_ERR_TOO_SMALL         "App too small"
-#define D_APP_ERR_INVALID_FILE      "Invalid file"
-#define D_APP_ERR_TOO_LARGE         "App too large"
-#define D_APP_ERR_SIZE_LIMIT        "> 48 KB"
-#define D_APP_ERR_READ              "Read error"
-#define D_APP_ERR_PARTIAL_READ      "Partial read"
-#define D_APP_ERR_NO_EXEC_MEM       "No exec memory"
-#define D_APP_ERR_BAD_FILE          "Bad app file"
-#define D_APP_ERR_WRONG_MAGIC       "Wrong magic"
-#define D_APP_ERR_API_MISMATCH      "API mismatch"
-#define D_APP_ERR_API_FMT           "API v%u, need v%u"
-#define D_APP_ERR_BAD_ENTRY         "Bad entry offset"
-#define D_APP_ERR_BAD_RELOC         "Bad reloc table"
-#define D_APP_ERR_RELOC_RANGE       "Reloc out of range"
 
 // ----------------------------------------------------------------------------
 //  Bookmark add toasts (src/pure/bookmarks_codec.cpp)
@@ -199,7 +175,6 @@
 // ----------------------------------------------------------------------------
 //  Lock / screensaver (src/ui/sleep.cpp, Pala_One_2_1.ino)
 // ----------------------------------------------------------------------------
-#define D_SCREENSAVER_LOCKED        "Locked"
 #define D_TOAST_UNLOCKED            "Unlocked"
 
 // ============================================================================
@@ -224,7 +199,6 @@
 #define D_WEB_NAV_HOME              "Home"
 #define D_WEB_NAV_FILES             "Files"
 #define D_WEB_NAV_BOOKMARKS         "Bookmarks"
-#define D_WEB_NAV_LIST              "List"
 #define D_WEB_NAV_SCREENSAVER       "Screensaver"
 #define D_WEB_NAV_SETTINGS          "Settings"
 #define D_WEB_NAV_FACTORY_RESET     "Factory reset"
@@ -252,9 +226,6 @@
 #define D_WEB_UPLOAD_BOOK_DESC      "Send UTF-8 .txt or .md files to <b>/books</b> on the device, then sort them into folders from the Files page."
 #define D_WEB_UPLOAD_BOOK_BUTTON    "Upload"
 #define D_WEB_MANAGE_FILES_BUTTON   "Manage files"
-#define D_WEB_INSTALL_APP_HEADING   "Install app"
-#define D_WEB_INSTALL_APP_DESC      "Upload a Pala app binary (<b>.bin</b>) to <b>/apps</b>. The header is validated before commit; only files with the correct magic and API version are accepted. Open <b>Apps</b> from the library to launch."
-#define D_WEB_INSTALL_APP_BUTTON    "Install app"
 #define D_WEB_NOTES_HEADING         "Notes"
 #define D_WEB_NOTES_DESC            "Uploaded books are normalized and compacted before saving, so a source file can be larger than the final stored file. Markdown (.md) markup is rendered in Helvetica with bionic reading off. The reader is optimized for UTF-8 text and Latin-based languages."
 
@@ -292,9 +263,6 @@
 #define D_WEB_DOWNLOAD_BUTTON       "Download"
 #define D_WEB_TREAT_AS_MD_BUTTON    "Treat as Markdown"
 #define D_WEB_TREAT_AS_TXT_BUTTON   "Treat as plain text"
-#define D_WEB_APPS_PAGE_HEADING     "Apps"
-#define D_WEB_NO_APPS_INSTALLED     "No apps installed."
-#define D_WEB_CONFIRM_DELETE_APP    "Delete app?"
 
 // ----------------------------------------------------------------------------
 //  Plain-text 4xx/5xx error bodies (src/web/files.cpp, bookmarks.cpp,
@@ -325,41 +293,25 @@
 #define D_WEB_ERR_BAD_BOOK              "bad book"
 #define D_WEB_ERR_BAD_IDX               "bad idx"
 #define D_WEB_ERR_MISSING_BOOK          "missing book"
-#define D_WEB_ERR_MISSING_NAME          "missing name"
-#define D_WEB_ERR_INVALID_NAME          "invalid name"
 #define D_WEB_ERR_MISSING_OFFSET        "missing offset"
 #define D_WEB_ERR_OPEN_FAILED           "Open failed"
 #define D_WEB_ERR_NOT_FOUND             "Not found"
-#define D_WEB_ERR_APP_NOT_FOUND         "App not found"
 
 // ----------------------------------------------------------------------------
 //  List page (src/web/list.cpp)
 // ----------------------------------------------------------------------------
-#define D_WEB_LIST_HEADING          "List"
-#define D_WEB_LIST_SUBTITLE         "Create a simple shopping or to-do list for Pala One."
-#define D_WEB_LIST_EDIT_HEADING     "Edit list"
-#define D_WEB_LIST_EDIT_DESC        "Items appear on the device only when at least one line contains text. Hold the button on the device to mark an item as done."
-#define D_WEB_LIST_ITEM_PLACEHOLDER "List item"
-#define D_WEB_LIST_SAVE_BUTTON      "Save list"
-#define D_WEB_LIST_DELETE_DONE      "Delete checked items"
-#define D_WEB_LIST_HINT             "Blank rows are ignored. Checked rows can be removed directly."
 
 // ----------------------------------------------------------------------------
 //  Reset page (src/web/reset.cpp)
 // ----------------------------------------------------------------------------
 #define D_WEB_RESET_HEADING         "Factory Reset"
-#define D_WEB_RESET_SUBTITLE        "Erase all books, bookmarks, progress, and custom assets."
 #define D_WEB_RESET_CONFIRM_HEADING "Confirm reset"
 #define D_WEB_RESET_WARNING         "This will delete ALL books, bookmarks and reading progress."
 #define D_WEB_RESET_DETAIL          "The device filesystem will be formatted and settings will return to defaults."
 #define D_WEB_RESET_YES_BUTTON      "Yes, reset"
 #define D_WEB_RESET_COMPLETE_HEADING "Factory reset complete"
 #define D_WEB_RESET_COMPLETE_DESC   "All books, bookmarks, progress and custom assets were removed. The device is now back to a clean state."
-#define D_WEB_GO_HOME_BUTTON        "Go to home"
 #define D_WEB_OPEN_FILES_BUTTON     "Open files"
-#define D_WEB_RESET_SUCCESS_TITLE   "Reset complete"
-#define D_WEB_RESET_SUCCESS_SUBTITLE "Pala One was reset successfully."
-#define D_WEB_RESET_BANNER          "&#10003; Factory reset complete."
 
 // ----------------------------------------------------------------------------
 //  Settings page (src/web/settings.cpp)
@@ -367,7 +319,6 @@
 #define D_WEB_SETTINGS_TITLE        "Pala One Settings"
 #define D_WEB_SETTINGS_SUBTITLE_PREFIX "Firmware "
 #define D_WEB_SETTINGS_SUBTITLE_SUFFIX " configuration page stored directly on the device."
-#define D_WEB_SETTINGS_BACK_NAV     "&#8592; Home"
 #define D_WEB_READING_HEADING       "Reading"
 #define D_WEB_FONT_SIZE_LABEL       "Font size"
 #define D_WEB_FONT_SIZE_8           "8px &mdash; tiny"
@@ -401,15 +352,6 @@
 #define D_WEB_LIBRARY_ORDER_HIDDEN   "Hidden"
 #define D_WEB_LIBRARY_ORDER_RESET    "Restore default order"
 #define D_WEB_LIBRARY_ORDER_HINT     "The screen uses this order immediately and keeps it after reboot."
-#define D_WEB_SETTINGS_NO_EXTRAS    "No extra files, scripts, or fonts."
-#define D_WEB_SCREENSAVER_HEADING   "Screensaver"
-#define D_WEB_SCREENSAVER_SPECS     "Upload raw XBM bytes: <b>3904 bytes</b>, 250&times;122 px, 1-bit, LSB-first, 32 bytes per row."
-#define D_WEB_SCREENSAVER_TIP       "Tip: use <a class='link' href='https://javl.github.io/image2cpp/' target='_blank'>image2cpp</a> with <b>Plain bytes</b>. Invert colors if needed."
-#define D_WEB_SCREENSAVER_ACTIVE    "&#10003; Custom screensaver active."
-#define D_WEB_CONFIRM_DEL_SCREENSAVER "Delete custom screensaver?"
-#define D_WEB_SCREENSAVER_DEFAULT   "Using built-in screensaver."
-#define D_WEB_SLEEP_IMAGE_LABEL     "Sleep image file"
-#define D_WEB_SCREENSAVER_UPLOAD_BUTTON "Upload image"
 #define D_WEB_MISSING_REQUIRED_BUTTON_MSG "The following actions must always be present: " D_WEB_BUTTONS_ACTION_HOME ", " D_WEB_BUTTONS_ACTION_NEXT ", " D_WEB_BUTTONS_ACTION_MENU
 
 // Buttons / remappable hold-gestures section.
@@ -473,7 +415,6 @@
 #define D_WEB_WIFI_PASSWORD_LABEL     "Password"
 #define D_WEB_WIFI_SSID_PLACEHOLDER   "Network name"
 #define D_WEB_WIFI_PASSWORD_PLACEHOLDER "Password"
-#define D_WEB_WIFI_PASSWORD_SAVED_PLACEHOLDER "<saved>"
 #define D_WEB_WIFI_SHOW_PASSWORD      "Show password"
 #define D_WEB_WIFI_SAVE_BUTTON        "Save network"
 #define D_WEB_WIFI_HINT               "Stored on device. Leave the SSID blank to forget it."
@@ -512,27 +453,6 @@
 // ----------------------------------------------------------------------------
 //  App upload route (src/web/apps_upload.cpp)
 // ----------------------------------------------------------------------------
-#define D_WEB_APP_UPLOAD_ERR_FALLBACK "App upload failed"
-#define D_WEB_APP_INSTALLED_HEADING "App installed"
-#define D_WEB_APP_INSTALLED_DESC    "Open the device, scroll the library to <b>Apps</b>, and double-click to launch."
-#define D_WEB_APP_LABEL             "App"
-#define D_WEB_APPS_NOW              "Apps now"
-#define D_WEB_APP_INSTALLED_SUBTITLE "App saved to /apps/."
-#define D_WEB_APP_INSTALLED_BANNER  "&#10003; App ready to run."
-#define D_WEB_APP_VALID_OK          "OK"
-#define D_WEB_APP_VALID_TOO_SMALL   "Invalid app (file too small)"
-#define D_WEB_APP_VALID_BAD_MAGIC   "Invalid app (bad magic)"
-#define D_WEB_APP_VALID_BAD_ENTRY   "Invalid app (bad entry offset)"
-#define D_WEB_APP_VALID_BAD_RELOC   "Invalid app (bad reloc table)"
-#define D_WEB_APP_VALID_API_FMT     "Invalid app (API v%u, need v%u)"
-#define D_WEB_APP_VALID_INVALID     "Invalid app"
-#define D_WEB_APPS_DIR_FULL         "Apps directory full"
-#define D_WEB_ERR_CANT_CREATE_TEMP_APP "Cannot create temp app file"
-#define D_WEB_APP_TOO_LARGE         "App too large (> 48 KB)"
-#define D_WEB_APP_BINARY_TOO_SMALL  "App binary too small"
-#define D_WEB_APP_CANT_READ_HEADER  "Could not read app header"
-#define D_WEB_APP_FINALIZE_FAILED   "Failed to finalize app upload"
-#define D_WEB_APP_UPLOAD_ABORTED    "App upload aborted"
 
 // ----------------------------------------------------------------------------
 //  Bookmarks web page (src/web/bookmarks.cpp)
@@ -710,55 +630,28 @@
 #define D_RECOVERY_CHECKING "Checking storage..."
 #define D_RECOVERY_WORKING "Initializing storage..."
 
+#define D_LANGUAGE_LABEL "Reader language"
+#define D_LANGUAGE_INVALID "Language unavailable"
+
 #endif  // PALA_LANG_EN_H
 
 // Additional literals for host adapters; firmware uses the runtime catalogs.
-#define D_ABOUT_ACTION_BOOKMARK "Bookmark"
-#define D_ABOUT_ACTION_LOCK "Lock"
-#define D_ABOUT_ACTION_MENU "Menu"
-#define D_ABOUT_ACTION_NONE "None"
-#define D_ABOUT_CLICK_HOLD_PREFIX "Click + hold: "
-#define D_ABOUT_CONTROLS "Controls"
-#define D_ABOUT_FIRMWARE "Firmware"
-#define D_ABOUT_GESTURE_HOME "3x home"
-#define D_ABOUT_HOLD_PREFIX "Hold: "
-#define D_ABOUT_LONG_HOLD_PREFIX "Long hold: "
-#define D_ABOUT_MENU_NEXT "1x: next item"
-#define D_ABOUT_MENU_OPEN "Hold: select"
-#define D_ABOUT_READER_NEXT "1x: next page"
-#define D_ABOUT_READER_PREVIOUS "2x: previous page"
-#define D_READER_MENU_BOOKMARK "Add bookmark"
-#define D_READER_MENU_CONTINUE "Continue reading · 2x"
 
-#define D_STATS_DAY "day"
 
-#define D_STATS_DAYS "days"
 
-#define D_STATS_DAYS_FEW "days"
 
-#define D_STATS_IN_ROW "in a row"
 
-#define D_STATS_PAGE_LABEL "Pages"
 
-#define D_STATS_PRESSES "Button presses"
 
-#define D_STATS_RECORD_LABEL "Best"
 
-#define D_STATS_SESSIONS_LABEL "Sessions"
 
-#define D_WEB_HOME_BOOKS_FEW " books"
 
-#define D_WEB_HOME_BOOKS_ONE " book"
 
-#define D_SETTINGS_READING_MENU "Reading-focused menus"
 
 #define D_READER_INDEX_CANCEL "Press to cancel"
 
-#define D_ABOUT_BACK "Back"
 
-#define D_BOOKMARKS_PREVIEW "Preview"
 
-#define D_BOOKMARKS_READ "Read"
 
 #define D_WEB_RESET_FAILED "Reset failed"
 
@@ -766,7 +659,6 @@
 
 #define D_WEB_RESET_RESTARTING "Pala One is restarting. Open its connection mode again afterwards."
 
-#define D_MENU_CONNECT "Connect"
 
 // Browser display and optional gesture preferences.
 #define D_WEB_BUTTONS_QUAD "Quadruple click"

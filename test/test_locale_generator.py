@@ -48,7 +48,7 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         manifest = json.loads((self.output / 'locale-manifest.json').read_text())
         self.assertEqual(manifest['keyCount'], len(json.loads((self.catalogs/'en.json').read_text())))
-        self.assertEqual(len(manifest['implementedCatalogs']), 11)
+        self.assertEqual(len(manifest['implementedCatalogs']), 2)
         self.assertLess(manifest['interfacePoolCount'], manifest['poolsPerCatalog'])
         self.assertLessEqual(manifest['largestAllocation'], 2048)
         before = {p.name: p.read_bytes() for p in self.output.iterdir()}
@@ -56,8 +56,8 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.output.iterdir()})
 
     def test_missing_language(self):
-        (self.catalogs / 'uk.json').unlink()
-        self.rejected('Incomplete eleven-language release')
+        (self.catalogs / 'de.json').unlink()
+        self.rejected('Both EN and DE catalogs are required')
 
     def test_missing_key(self):
         self.edit('D_UPLOAD_PASSWORD', None)
