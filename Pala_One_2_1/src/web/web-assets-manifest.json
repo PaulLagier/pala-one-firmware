@@ -48,20 +48,20 @@
     {
       "name": "SpaCss",
       "file": "spa.css",
-      "url": "/assets/spa.eac407e89d33.css",
-      "rawBytes": 6813,
-      "gzipBytes": 2292,
-      "rawSHA256": "eac407e89d332f90dc9ee11e8ab4c054d4fc736fa14757fe8bfd94a9cb44eefd",
-      "gzipSHA256": "d76f541aa36e6803328baf047eb7a083520b2a372a4d8ace077fc6c288190a89"
+      "url": "/assets/spa.2b75e07140ab.css",
+      "rawBytes": 14856,
+      "gzipBytes": 3850,
+      "rawSHA256": "2b75e07140ab15e9d316453da1760a911174079f8484ca22dae786de1fa217db",
+      "gzipSHA256": "b0b7a5e159a191aeef2a49d8961069b0d645e2417ea1f8fe0402fa74bf7a3afa"
     },
     {
       "name": "SpaJs",
       "file": "spa.js",
-      "url": "/assets/spa.777d368d4d83.js",
-      "rawBytes": 118390,
-      "gzipBytes": 33412,
-      "rawSHA256": "777d368d4d8303675f0fe8f25d133fbc5bf50c0ddb01202f13ec1ac4bf516d21",
-      "gzipSHA256": "4a8d7226db745a698937cb0b292c12896e7f6533d4c3a654393334def664d6d9",
+      "url": "/assets/spa.2d86a24bae9a.js",
+      "rawBytes": 126467,
+      "gzipBytes": 35660,
+      "rawSHA256": "2d86a24bae9add72a368fc1bb0dcb52f81f01b83dfdb09643e2067cabf7c13a3",
+      "gzipSHA256": "59e56aa729a3cb4f44664c7166aaf8f0f1e264526be96e39713ed3e08a09070f",
       "files": [
         "spa-pbt.js",
         "spa-epub.js",
@@ -72,14 +72,14 @@
     {
       "name": "SpaHtml",
       "file": "spa.html",
-      "url": "/assets/spa.eedcde30c285.html",
-      "rawBytes": 1473,
-      "gzipBytes": 666,
-      "rawSHA256": "eedcde30c28570e1124adb901336cf4728d24ae76fb228fafa926399d83cd306",
-      "gzipSHA256": "3ee7e5c7bbd09f3da23384918b42013c4b9c57d8323f0181dfc7551f55aaf3ed",
+      "url": "/assets/spa.82bd08e93515.html",
+      "rawBytes": 1825,
+      "gzipBytes": 842,
+      "rawSHA256": "82bd08e9351518f496c7577b11dfba385a78dd9fa41094e03a9f83d513d81465",
+      "gzipSHA256": "74a8aaac0b6d1e776ed871729bef3f282592b7e700f58d9a2d9632c436ac1566",
       "template": true
     }
   ],
-  "rawBytes": 145949,
-  "gzipBytes": 43535
+  "rawBytes": 162421,
+  "gzipBytes": 47517
 }

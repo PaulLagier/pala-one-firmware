@@ -8,10 +8,10 @@
   var DICT = {
     en: {
       'nav.library': 'Library', 'nav.reader': 'Read & find', 'nav.bookmarks': 'Bookmarks', 'nav.screensavers': 'Screensavers', 'nav.settings': 'Settings',
-      'foot.classic': 'Classic pages', 'loading': 'Loading…', 'save': 'Save', 'saved': 'Saved', 'cancel': 'Cancel', 'delete': 'Delete', 'download': 'Download',
+      'foot.classic': 'Classic pages', 'theme.dark': 'Dark', 'theme.light': 'Light', 'loading': 'Loading…', 'save': 'Save', 'saved': 'Saved', 'cancel': 'Cancel', 'delete': 'Delete', 'download': 'Download',
       'confirm.delete': 'Delete “%1”?', 'err.network': 'The device did not answer. Is it still on the Upload screen?', 'err.generic': 'Something went wrong',
       'storage': 'Storage', 'storage.free': '%1 free of %2', 'books': 'Books', 'folders': 'Folders', 'free': 'Free', 'firmware': 'Firmware',
-      'add.title': 'Add books', 'add.drop': 'Drop .epub, .txt, .md or .pbt files here, or click to choose', 'add.pack': 'Pack automatically (PBT1, saves space)',
+      'add.title': 'Add books', 'add.choose': '+ Add books', 'add.options': 'Options', 'add.drop': 'Drop .epub, .txt, .md or .pbt files here, or tap + Add books', 'add.pack': 'Pack automatically (PBT1, saves space)',
       'add.packHint': 'Text is compressed in the browser and stays seekable on the device. Turn off to upload plain .txt / .md.',
       'add.epubAs': 'EPUB becomes', 'add.frontMatter': 'Skip cover, contents and copyright pages', 'add.md': 'Markdown (italics, headings)', 'add.txt': 'Plain text', 'add.upload': 'Upload %1', 'add.clear': 'Clear finished',
       'q.converting': 'Converting…', 'q.ready': 'Ready', 'q.uploading': 'Uploading %1%', 'q.done': 'Uploaded', 'q.exists': 'A book with this name already exists',
@@ -20,9 +20,10 @@
       'e.zip64': 'ZIP64 EPUBs are not supported.', 'e.zip_method': 'This EPUB uses an unsupported compression method.', 'e.empty': 'No readable text found.',
       'e.too_big': 'Too large to pack (max 2 MB of text). Turn off packing to upload it plain.', 'e.mismatch': 'The packed copy did not match the book on the device. Nothing was changed.', 'e.exists': 'A packed copy with this name already exists.', 'e.aborted': 'The upload was interrupted. Nothing was changed.', 'e.missing': 'This book is no longer on the device.', 'e.bad_pbt': 'Not a valid packed book (.pbt).',
       'e.full': 'Not enough free space on the device.', 'e.type': 'Unsupported file type.', 'e.old_browser': 'This browser cannot convert or pack books (needs Compression Streams).',
-      'folder.new': 'New folder', 'folder.create': 'Create', 'folder.none': 'No folders yet.', 'folder.root': 'Library root', 'folder.hint': 'Use / for nested folders.',
+      'folder.all': 'All', 'folder.new': 'New folder', 'folder.create': 'Create', 'folder.none': 'No folders yet.', 'folder.root': 'Library root', 'folder.hint': 'Use / for nested folders.',
       'book.none': 'No books yet. Add some above.', 'book.filter': 'Filter books', 'book.page': 'page %1', 'book.read': 'Read & find', 'book.move': 'Move to',
-      'book.asMd': 'Render as Markdown', 'book.pack': 'Pack', 'book.packAll': 'Pack existing books (%1)', 'book.packing': 'Packing %1 of %2: %3',
+      'book.col.book': 'Book', 'book.col.folder': 'Folder', 'book.col.format': 'Fmt', 'book.col.size': 'Size', 'book.col.page': 'Page', 'book.more': '···',
+      'book.asMd': 'Render as Markdown', 'book.pack': 'Pack', 'book.packAll': 'Pack existing (%1)', 'book.packing': 'Packing %1 of %2: %3',
       'book.packed': '%1 books packed, %2 freed', 'book.packHint': 'Uncompressed books are packed in this browser; progress, bookmarks and folders stay.',
       'book.asTxt': 'Render as plain text', 'book.moved': 'Moved', 'book.deleted': 'Deleted',
       'read.choose': 'Choose a book', 'read.loaded': '%1 loaded', 'read.find': 'Find in book', 'read.go': 'Find', 'read.hits': '%1 matches', 'read.more': 'first %1 shown',
@@ -35,6 +36,7 @@
       'ss.slot': 'Slot %1', 'ss.upload': 'Send to device', 'ss.sent': 'Screensaver saved', 'ss.noImage': 'Choose an image first', 'ss.mode': 'Rotation', 'ss.modeSingle': 'Single image',
       'ss.modeCycle': 'Cycle through slots', 'ss.modeShuffle': 'Shuffle slots', 'ss.slots': 'Slots', 'ss.empty': 'empty', 'ss.use': 'Use as single', 'ss.noSingle': 'No single image yet.',
       'ss.hint': 'Drag to move, scroll or pinch to zoom. 250 × 122 pixels, black and white.', 'ss.full': 'All slots are full',
+      'set.cat.reading': 'Reading', 'set.cat.device': 'Device', 'set.cat.controls': 'Controls', 'set.cat.wifi': 'Wi-Fi', 'set.cat.system': 'System',
       'set.language': 'Device language', 'set.device': 'Device', 'set.header': 'Library header title', 'set.headerHint': 'Empty restores “%1”.', 'set.flip': 'Flip the screen (rotate 180°)',
       'set.icons': 'Status icons', 'set.sleepIcon': 'Show the sleep-timer icon', 'set.battery': 'Show battery indicators', 'set.menu': 'Library menu', 'set.menuHint': 'Order of the system entries under your books. Hidden entries stay reachable from Settings on the device.',
       'set.slotN': 'Position %1', 'set.hidden': '— hidden —', 'set.menuReset': 'Restore default order', 'set.reading': 'Reading', 'set.font': 'Font size', 'set.lineGap': 'Line spacing',
@@ -54,10 +56,10 @@
     },
     de: {
       'nav.library': 'Bibliothek', 'nav.reader': 'Lesen & suchen', 'nav.bookmarks': 'Lesezeichen', 'nav.screensavers': 'Bildschirmschoner', 'nav.settings': 'Einstellungen',
-      'foot.classic': 'Klassische Seiten', 'loading': 'Lädt…', 'save': 'Speichern', 'saved': 'Gespeichert', 'cancel': 'Abbrechen', 'delete': 'Löschen', 'download': 'Herunterladen',
+      'foot.classic': 'Klassische Seiten', 'theme.dark': 'Dunkel', 'theme.light': 'Hell', 'loading': 'Lädt…', 'save': 'Speichern', 'saved': 'Gespeichert', 'cancel': 'Abbrechen', 'delete': 'Löschen', 'download': 'Herunterladen',
       'confirm.delete': '„%1“ löschen?', 'err.network': 'Das Gerät antwortet nicht. Ist noch der Upload-Bildschirm offen?', 'err.generic': 'Etwas ist schiefgelaufen',
       'storage': 'Speicher', 'storage.free': '%1 frei von %2', 'books': 'Bücher', 'folders': 'Ordner', 'free': 'Frei', 'firmware': 'Firmware',
-      'add.title': 'Bücher hinzufügen', 'add.drop': '.epub-, .txt-, .md- oder .pbt-Dateien hier ablegen oder klicken', 'add.pack': 'Automatisch packen (PBT1, spart Platz)',
+      'add.title': 'Bücher hinzufügen', 'add.choose': '+ Bücher wählen', 'add.options': 'Optionen', 'add.drop': '.epub-, .txt-, .md- oder .pbt-Dateien hier ablegen oder + Bücher wählen', 'add.pack': 'Automatisch packen (PBT1, spart Platz)',
       'add.packHint': 'Der Text wird im Browser komprimiert und bleibt auf dem Gerät durchsuchbar. Aus: unkomprimiert als .txt / .md hochladen.',
       'add.epubAs': 'EPUB wird zu', 'add.frontMatter': 'Cover, Inhaltsverzeichnis und Impressum überspringen', 'add.md': 'Markdown (Kursiv, Überschriften)', 'add.txt': 'Reiner Text', 'add.upload': '%1 hochladen', 'add.clear': 'Fertige entfernen',
       'q.converting': 'Wird umgewandelt…', 'q.ready': 'Bereit', 'q.uploading': 'Lädt hoch %1%', 'q.done': 'Hochgeladen', 'q.exists': 'Ein Buch mit diesem Namen gibt es schon',
@@ -66,9 +68,10 @@
       'e.zip64': 'ZIP64-EPUBs werden nicht unterstützt.', 'e.zip_method': 'Dieses EPUB nutzt eine nicht unterstützte Kompression.', 'e.empty': 'Kein lesbarer Text gefunden.',
       'e.too_big': 'Zu groß zum Packen (max. 2 MB Text). Packen ausschalten, um es unkomprimiert hochzuladen.', 'e.mismatch': 'Die gepackte Kopie passte nicht zum Buch auf dem Gerät. Nichts wurde geändert.', 'e.exists': 'Eine gepackte Kopie mit diesem Namen gibt es schon.', 'e.aborted': 'Die Übertragung wurde unterbrochen. Nichts wurde geändert.', 'e.missing': 'Dieses Buch ist nicht mehr auf dem Gerät.', 'e.bad_pbt': 'Kein gültiges gepacktes Buch (.pbt).',
       'e.full': 'Nicht genug freier Speicher auf dem Gerät.', 'e.type': 'Dateityp wird nicht unterstützt.', 'e.old_browser': 'Dieser Browser kann Bücher nicht umwandeln oder packen (Compression Streams fehlen).',
-      'folder.new': 'Neuer Ordner', 'folder.create': 'Anlegen', 'folder.none': 'Noch keine Ordner.', 'folder.root': 'Bibliothek (oberste Ebene)', 'folder.hint': 'Mit / verschachteln.',
+      'folder.all': 'Alle', 'folder.new': 'Neuer Ordner', 'folder.create': 'Anlegen', 'folder.none': 'Noch keine Ordner.', 'folder.root': 'Bibliothek (oberste Ebene)', 'folder.hint': 'Mit / verschachteln.',
       'book.none': 'Noch keine Bücher. Oben hinzufügen.', 'book.filter': 'Bücher filtern', 'book.page': 'Seite %1', 'book.read': 'Lesen & suchen', 'book.move': 'Verschieben nach',
-      'book.asMd': 'Als Markdown darstellen', 'book.pack': 'Packen', 'book.packAll': 'Vorhandene Bücher packen (%1)', 'book.packing': 'Packe %1 von %2: %3',
+      'book.col.book': 'Buch', 'book.col.folder': 'Ordner', 'book.col.format': 'Fmt', 'book.col.size': 'Größe', 'book.col.page': 'Seite', 'book.more': '···',
+      'book.asMd': 'Als Markdown darstellen', 'book.pack': 'Packen', 'book.packAll': 'Vorhandene packen (%1)', 'book.packing': 'Packe %1 von %2: %3',
       'book.packed': '%1 Bücher gepackt, %2 frei geworden', 'book.packHint': 'Unkomprimierte Bücher werden in diesem Browser gepackt; Fortschritt, Lesezeichen und Ordner bleiben.',
       'book.asTxt': 'Als reinen Text darstellen', 'book.moved': 'Verschoben', 'book.deleted': 'Gelöscht',
       'read.choose': 'Buch wählen', 'read.loaded': '%1 geladen', 'read.find': 'Im Buch suchen', 'read.go': 'Suchen', 'read.hits': '%1 Treffer', 'read.more': 'die ersten %1 angezeigt',
@@ -81,6 +84,7 @@
       'ss.slot': 'Platz %1', 'ss.upload': 'An Gerät senden', 'ss.sent': 'Bildschirmschoner gespeichert', 'ss.noImage': 'Zuerst ein Bild wählen', 'ss.mode': 'Wechsel', 'ss.modeSingle': 'Einzelbild',
       'ss.modeCycle': 'Plätze der Reihe nach', 'ss.modeShuffle': 'Plätze zufällig', 'ss.slots': 'Plätze', 'ss.empty': 'leer', 'ss.use': 'Als Einzelbild', 'ss.noSingle': 'Noch kein Einzelbild.',
       'ss.hint': 'Ziehen zum Verschieben, scrollen oder zoomen per Geste. 250 × 122 Pixel, schwarz-weiß.', 'ss.full': 'Alle Plätze sind belegt',
+      'set.cat.reading': 'Lesen', 'set.cat.device': 'Gerät', 'set.cat.controls': 'Tasten', 'set.cat.wifi': 'WLAN', 'set.cat.system': 'System',
       'set.language': 'Gerätesprache', 'set.device': 'Gerät', 'set.header': 'Titel der Bibliothek', 'set.headerHint': 'Leer stellt „%1“ wieder her.', 'set.flip': 'Bildschirm drehen (180°)',
       'set.icons': 'Statussymbole', 'set.sleepIcon': 'Symbol für den Schlaf-Timer zeigen', 'set.battery': 'Akkuanzeige zeigen', 'set.menu': 'Bibliotheksmenü', 'set.menuHint': 'Reihenfolge der Systemeinträge unter den Büchern. Ausgeblendete bleiben über die Einstellungen am Gerät erreichbar.',
       'set.slotN': 'Position %1', 'set.hidden': '— ausgeblendet —', 'set.menuReset': 'Standardreihenfolge', 'set.reading': 'Lesen', 'set.font': 'Schriftgröße', 'set.lineGap': 'Zeilenabstand',
@@ -363,11 +367,25 @@
     doc.documentElement.lang = lang;
     [].forEach.call(doc.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
     [].forEach.call(doc.querySelectorAll('[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
+    applyTheme(store.get('theme', null));
     updateSub();
+  }
+  function systemTheme() {
+    return typeof G.matchMedia === 'function' && G.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function currentTheme() { return store.get('theme', null) || systemTheme(); }
+  function applyTheme(tMode) {
+    if (tMode) doc.documentElement.setAttribute('data-theme', tMode);
+    var isDark = (tMode || systemTheme()) === 'dark';
+    var btn = doc.getElementById('themeBtn');
+    if (btn) {
+      btn.textContent = t(isDark ? 'theme.light' : 'theme.dark');
+      btn.setAttribute('aria-pressed', String(isDark));
+    }
   }
 
   // ---- Library -------------------------------------------------------------
-  var queue = [];
+  var queue = [], activeFolder = '*', showUploadOpts = false, showNewFolder = false;
   function canConvert() { return typeof CompressionStream === 'function' && typeof DecompressionStream === 'function'; }
   function canToggleFormat(path, limit) {
     var fmt = bookFormat(path);
@@ -376,44 +394,74 @@
     return P.pbt.utf8Length(stem + targetExt) < limit;
   }
 
-  function buildStorageCard() {
-    var st = S.status, lib = S.library, used = st.storage.total ? st.storage.used / st.storage.total : 0;
-    return card(t('storage'), h('span', { className: 'meta', text: t('storage.free', humanBytes(st.storage.free), humanBytes(st.storage.total)) }),
-      h('div', { className: 'meter' }, h('i', { style: 'width:' + Math.round(used * 100) + '%' })),
-      h('div', { className: 'stats' },
-        h('div', null, h('b', { text: lib.books.length + ' / ' + st.limits.books }), h('span', { text: t('books') })),
-        h('div', null, h('b', { text: lib.folders.length + ' / ' + st.limits.folders }), h('span', { text: t('folders') })),
-        h('div', null, h('b', { text: humanBytes(st.storage.free) }), h('span', { text: t('free') }))));
-  }
   function libraryView() {
-    var storageWrap = h('div', null, buildStorageCard());
-    var foldersWrap = h('div', null, foldersCard());
-    var booksWrap = h('div', null, booksCard());
-    libRefs = { storageWrap: storageWrap, foldersWrap: foldersWrap, booksWrap: booksWrap };
-    return [storageWrap, uploadCard(), foldersWrap, booksWrap];
+    var commandWrap = h('div', null, uploadStrip());
+    var foldersWrap = h('div', null);
+    var booksWrap = h('div', null);
+    libRefs = { commandWrap: commandWrap, foldersWrap: foldersWrap, booksWrap: booksWrap };
+    renderFolderAndBooks();
+    return [commandWrap, foldersWrap, booksWrap];
+  }
+  function renderFolderAndBooks() {
+    if (!libRefs) return;
+    if (activeFolder !== '*' && activeFolder !== '' && !S.library.folders.some(function (f) { return f.path === activeFolder; })) {
+      activeFolder = '*';
+    }
+    libRefs.foldersWrap.textContent = ''; libRefs.foldersWrap.appendChild(foldersBar());
+    libRefs.booksWrap.textContent = ''; libRefs.booksWrap.appendChild(booksCard());
   }
   function syncLibraryCards() {
     if (!PANELS.library.rendered || PANELS.library.el.hidden || !libRefs) { markDirty('library'); return; }
-    libRefs.storageWrap.textContent = ''; libRefs.storageWrap.appendChild(buildStorageCard());
-    libRefs.foldersWrap.textContent = ''; libRefs.foldersWrap.appendChild(foldersCard());
-    libRefs.booksWrap.textContent = ''; libRefs.booksWrap.appendChild(booksCard());
+    if (libRefs.refreshStrip) libRefs.refreshStrip();
+    renderFolderAndBooks();
     PANELS.library.dirty = false;
   }
 
-  function uploadCard() {
+  function uploadStrip() {
     var input = h('input', { type: 'file', multiple: true, accept: '.epub,.txt,.text,.md,.markdown,.pbt' });
-    var drop = h('label', { className: 'drop' }, input, h('span', { text: t('add.drop') }));
+    var choose = h('label', { className: 'btn small' }, input, t('add.choose'));
     var pack = check(t('add.pack'), store.get('pack', true));
     var asTxt = store.get('epubTxt', false);
     var epubSel = select([['md', t('add.md')], ['txt', t('add.txt')]], asTxt ? 'txt' : 'md');
     var skipFront = check(t('add.frontMatter'), store.get('skipFront', true));
     skipFront.input.addEventListener('change', function () { store.set('skipFront', skipFront.input.checked); });
-    var list = h('ul', { className: 'list queue' }), go = h('button', { type: 'button' }), clear = h('button', { type: 'button', className: 'ghost', text: t('add.clear') });
-    pack.input.addEventListener('change', function () { store.set('pack', pack.input.checked); });
-    epubSel.addEventListener('change', function () { store.set('epubTxt', epubSel.value === 'txt'); });
+    var optsBadge = h('span', { className: 'meta' });
+    var optsBtn = h('button', { type: 'button', className: 'ghost small', text: t('add.options'), 'aria-expanded': String(showUploadOpts) });
+    var drawer = h('div', { className: 'opt-drawer', hidden: !showUploadOpts },
+      h('p', { className: 'meta', text: t('add.drop') }),
+      pack, h('div', { className: 'hint', text: t('add.packHint') }),
+      h('div', { className: 'row', style: 'margin-top:8px' }, h('label', { style: 'margin:0', text: t('add.epubAs') }), epubSel), skipFront);
+    optsBtn.addEventListener('click', function () {
+      showUploadOpts = !showUploadOpts;
+      drawer.hidden = !showUploadOpts;
+      optsBtn.setAttribute('aria-expanded', String(showUploadOpts));
+    });
+
+    var list = h('ul', { className: 'list queue' }), go = h('button', { type: 'button', className: 'small' }), clear = h('button', { type: 'button', className: 'ghost small', text: t('add.clear') });
+    var queueWrap = h('div', { className: 'queue-wrap', hidden: true }, list, h('div', { className: 'row end', style: 'margin-top:8px' }, clear, go));
+    function updateBadge() {
+      optsBadge.textContent = (pack.input.checked ? 'PBT1' : 'RAW') + ' / ' + epubSel.value.toUpperCase();
+    }
+    pack.input.addEventListener('change', function () { store.set('pack', pack.input.checked); updateBadge(); });
+    epubSel.addEventListener('change', function () { store.set('epubTxt', epubSel.value === 'txt'); updateBadge(); });
+    updateBadge();
+
+    var statTitle = h('b'), statMeta = h('span', { className: 'meta' }), meterFill = h('i'), statCounts = h('div', { className: 'meta' });
+    function refreshStrip() {
+      var st = S.status, lib = S.library, used = st.storage.total ? st.storage.used / st.storage.total : 0;
+      statTitle.textContent = t('storage');
+      statMeta.textContent = t('storage.free', humanBytes(st.storage.free), humanBytes(st.storage.total));
+      if (meterFill.style) meterFill.style.width = Math.round(used * 100) + '%';
+      statCounts.textContent = lib.books.length + '/' + st.limits.books + ' ' + t('books').toLowerCase() + ' · ' +
+        lib.folders.length + '/' + st.limits.folders + ' ' + t('folders').toLowerCase();
+    }
+    if (libRefs) libRefs.refreshStrip = refreshStrip;
+    refreshStrip();
+
     function draw() {
       list.textContent = '';
       queue.forEach(function (job) { list.appendChild(jobRow(job, draw)); });
+      queueWrap.hidden = queue.length === 0;
       var ready = queue.filter(function (j) { return j.state === 'ready'; }).length;
       go.textContent = t('add.upload', ready); go.disabled = !ready || queue.some(function (j) { return j.state === 'uploading'; });
     }
@@ -434,9 +482,6 @@
       draw();
     }
     input.addEventListener('change', function () { addFiles(input.files); input.value = ''; });
-    drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
-    drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
-    drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); });
     clear.addEventListener('click', function () { queue = queue.filter(function (j) { return j.state !== 'done' && j.state !== 'error'; }); draw(); });
     go.addEventListener('click', function () {
       var jobs = queue.filter(function (j) { return j.state === 'ready'; }), chain = Promise.resolve();
@@ -460,9 +505,22 @@
         return refresh().then(syncLibraryCards, syncLibraryCards);
       });
     });
+
+    var strip = h('section', { className: 'strip' },
+      h('div', { className: 'strip-top' },
+        h('div', null,
+          h('div', { className: 'strip-stats' }, statTitle, statMeta),
+          h('div', { className: 'meter' }, meterFill),
+          h('div', { className: 'row', style: 'justify-content:space-between' }, statCounts, optsBadge)),
+        h('div', { className: 'strip-actions' }, choose, optsBtn)),
+      drawer, queueWrap);
+    strip.addEventListener('dragover', function (e) { e.preventDefault(); strip.classList.add('over'); });
+    strip.addEventListener('dragleave', function (e) {
+      if (!e.relatedTarget || (strip.contains && !strip.contains(e.relatedTarget))) strip.classList.remove('over');
+    });
+    strip.addEventListener('drop', function (e) { e.preventDefault(); strip.classList.remove('over'); addFiles(e.dataTransfer.files); });
     draw();
-    return card(t('add.title'), null, drop, pack, h('div', { className: 'hint', text: t('add.packHint') }),
-      h('div', { className: 'row' }, h('label', { text: t('add.epubAs') }), epubSel), skipFront, list, h('div', { className: 'row end' }, clear, go));
+    return strip;
   }
 
   function jobRow(job, redraw) {
@@ -495,35 +553,66 @@
       toggle, remove), peek);
   }
 
-  function foldersCard() {
-    var name = h('input', { type: 'text', maxLength: S.status.limits.folderPath, placeholder: t('folder.new') });
-    var create = h('button', { type: 'button', text: t('folder.create'), on: { click: function () {
+  function foldersBar() {
+    var folders = S.library.folders;
+    var bar = h('div', { className: 'folder-bar' });
+    function chip(label, value, canDelete, fObj) {
+      var btn = h('button', { type: 'button', className: 'chip', 'aria-pressed': String(activeFolder === value), text: label,
+        on: { click: function () { activeFolder = value; renderFolderAndBooks(); } } });
+      if (!canDelete) return h('span', { className: 'chip-group' }, btn);
+      var del = h('button', { type: 'button', className: 'chip-del', title: t('delete'), text: '×',
+        on: { click: function () {
+          if (!confirm(t('confirm.delete', fObj.name))) return;
+          act(api('/api/folders/delete', { folder: fObj.path }), t('book.deleted')).then(function () {
+            if (activeFolder === fObj.path) activeFolder = '*';
+            invalidateLibraryData();
+            return refresh().then(syncLibraryCards, syncLibraryCards);
+          }, function () {});
+        } } });
+      return h('span', { className: 'chip-group' }, btn, del);
+    }
+    bar.appendChild(chip(t('folder.all'), '*', false));
+    if (folders.length) {
+      bar.appendChild(chip(t('folder.root'), '', false));
+      folders.forEach(function (f) { bar.appendChild(chip(f.name, f.path, true, f)); });
+    }
+
+    var form = h('div', { className: 'folder-form', hidden: !showNewFolder });
+    var name = h('input', { type: 'text', maxLength: S.status.limits.folderPath, placeholder: t('folder.new'), className: 'grow' });
+    var create = h('button', { type: 'button', className: 'small', text: t('folder.create'), on: { click: function () {
       if (!name.value.trim()) return;
       act(api('/api/folders', { folder: name.value }), t('saved')).then(function () {
+        showNewFolder = false;
         invalidateLibraryData();
         return refresh().then(syncLibraryCards, syncLibraryCards);
       }, function () {});
     } } });
-    var folders = S.library.folders;
-    return card(t('folders'), null, h('div', { className: 'row' }, h('div', { className: 'grow' }, name), create), h('div', { className: 'hint', text: t('folder.hint') }),
-      folders.length ? h('ul', { className: 'list' }, folders.map(function (f) {
-        return h('li', null, h('div', { className: 'row' }, h('span', { className: 'grow', text: f.name }),
-          h('button', { type: 'button', className: 'danger small', text: t('delete'), on: { click: function () {
-            if (!confirm(t('confirm.delete', f.name))) return;
-            act(api('/api/folders/delete', { folder: f.path }), t('book.deleted')).then(function () {
-              invalidateLibraryData();
-              return refresh().then(syncLibraryCards, syncLibraryCards);
-            }, function () {});
-          } } })));
-      })) : h('p', { className: 'muted', text: t('folder.none') }));
+    add(form, [name, create, h('span', { className: 'hint', text: t('folder.hint') })]);
+    bar.appendChild(h('button', { type: 'button', className: 'ghost small', text: '+ ' + t('folder.new'), 'aria-expanded': String(showNewFolder),
+      on: { click: function (e) {
+        showNewFolder = !showNewFolder;
+        form.hidden = !showNewFolder;
+        e.currentTarget.setAttribute('aria-expanded', String(showNewFolder));
+      } } }));
+    return h('div', null, bar, form);
   }
 
   function booksCard() {
-    var books = S.library.books, filter = h('input', { type: 'search', placeholder: t('book.filter') }), list = h('ul', { className: 'list' });
+    var books = S.library.books, filter = h('input', { type: 'search', placeholder: t('book.filter') }), list = h('ul', { className: 'books-list' });
+    var countBadge = h('span', { className: 'meta' });
     function draw() {
       var q = fold(filter.value).n;
       list.textContent = '';
-      books.filter(function (b) { return !q || (b._fold || fold(b.name + ' ' + b.folder).n).indexOf(q) >= 0; }).forEach(function (b) { list.appendChild(bookRow(b)); });
+      var matched = books.filter(function (b) {
+        if (activeFolder !== '*' && b.folder !== activeFolder) return false;
+        return !q || (b._fold || fold(b.name + ' ' + b.folder).n).indexOf(q) >= 0;
+      });
+      countBadge.textContent = matched.length + (matched.length !== books.length ? ' / ' + books.length : '') + ' ' + t('books').toLowerCase();
+      if (!matched.length) {
+        list.appendChild(h('li', { style: 'padding:14px' }, h('p', { className: 'muted', text: t('book.none') })));
+        return;
+      }
+      matched.forEach(function (b) { list.appendChild(bookRow(b, list)); });
     }
     filter.addEventListener('input', draw);
     draw();
@@ -550,8 +639,15 @@
         return refresh().then(syncLibraryCards, syncLibraryCards);
       });
     } } }) : null;
-    return card(t('books'), books.length > 6 ? filter : null, packAll ? h('div', null, h('div', { className: 'row' }, packAll), status, h('div', { className: 'hint', text: t('book.packHint') })) : null,
-      books.length ? list : h('p', { className: 'muted', text: t('book.none') }));
+
+    var head = books.length ? h('div', { className: 'books-head' },
+      h('span', { text: t('book.col.book') }), h('span', { text: t('book.col.folder') }), h('span', { text: t('book.col.format') }),
+      h('span', { text: t('book.col.size') }), h('span', { text: t('book.col.page') }), h('span')) : null;
+    var toolbar = h('div', { className: 'books-toolbar' },
+      h('div', { className: 'row' }, h('h2', { text: t('books') }), countBadge, packAll),
+      books.length > 6 ? h('div', { className: 'search-wrap' }, filter) : null);
+    var packNote = packAll ? h('div', { style: 'padding:0 14px 8px;border-bottom:1px solid var(--hair)' }, status, h('div', { className: 'hint', text: t('book.packHint') })) : null;
+    return h('section', { className: 'box books-box' }, toolbar, packNote, head, list);
   }
 
   function packBook(book, onProgress) {
@@ -574,7 +670,7 @@
     }
   }
 
-  function bookRow(b) {
+  function bookRow(b, listEl) {
     var format = bookFormat(b.path), md = format === 'md' || format === 'md.pbt';
     var folders = [['', t('folder.root')]].concat(S.library.folders.map(function (f) { return [f.path, f.name]; }));
     var move = select(folders, b.folder);
@@ -588,24 +684,39 @@
     move.addEventListener('change', function () {
       run('/api/books/move', { path: b.path, folder: move.value }, t('book.moved'), true);
     });
-    return h('li', null,
-      h('div', { className: 'row' }, h('h3', { className: 'grow' }, b.name, ' ', h('span', { className: 'badge' + (/pbt/.test(format) ? ' solid' : ''), text: format }))),
-      h('div', { className: 'meta', text: humanBytes(b.size) + ' · ' + (b.folder || t('folder.root')) + ' · ' + t('book.page', b.page) }),
-      h('div', { className: 'row', style: 'margin-top:8px' },
-        h('a', { className: 'btn small', href: '#reader/' + b.id, text: t('book.read') }),
+    var packed = /pbt/.test(format), badgeCls = 'badge' + (packed ? ' solid' : '');
+    var more = h('details', { className: 'ek-more' },
+      h('summary', { text: t('book.more'), 'aria-label': t('book.more') }),
+      h('div', { className: 'more-menu' },
         h('a', { className: 'btn ghost small', href: '/download-book?path=' + encodeURIComponent(b.path), download: '', text: t('download') }),
         canToggleFormat(b.path, S.status.limits.fileName) ? h('button', { type: 'button', className: 'ghost small', text: md ? t('book.asTxt') : t('book.asMd'),
           on: { click: function () { run('/api/books/format', { path: b.path, format: md ? 'txt' : 'md' }, t('saved'), true); } } }) : null,
-        /^(txt|md)$/.test(format) && canConvert() && b.size <= P.pbt.MAX ? h('button', { type: 'button', className: 'ghost small', text: t('book.pack'),
-          on: { click: function (e) {
-            e.target.disabled = true;
-            act(packBook(b, function (p) { e.target.textContent = t('book.pack') + ' ' + Math.round(p * 100) + '%'; }), t('saved'))
-              .then(function (r) { syncBookRename(b.path, r && r.path); invalidateLibraryData(); }, function () {})
-              .then(function () { return refresh(); }).then(syncLibraryCards, syncLibraryCards);
-          } } }) : null,
-        h('label', { className: 'grow', style: 'margin:0' }, move),
+        h('div', null, h('label', { text: t('book.move') }), move),
         h('button', { type: 'button', className: 'danger small', text: t('delete'),
           on: { click: function () { if (confirm(t('confirm.delete', b.name))) run('/api/books/delete', { path: b.path }, t('book.deleted'), false); } } })));
+    more.addEventListener('toggle', function () {
+      if (more.open && listEl && listEl.querySelectorAll) {
+        [].forEach.call(listEl.querySelectorAll('details.ek-more[open]'), function (d) { if (d !== more) d.open = false; });
+      }
+    });
+    var packBtn = /^(txt|md)$/.test(format) && canConvert() && b.size <= P.pbt.MAX ? h('button', { type: 'button', className: 'ghost small', text: t('book.pack'),
+      on: { click: function (e) {
+        e.target.disabled = true;
+        act(packBook(b, function (p) { e.target.textContent = t('book.pack') + ' ' + Math.round(p * 100) + '%'; }), t('saved'))
+          .then(function (r) { syncBookRename(b.path, r && r.path); invalidateLibraryData(); }, function () {})
+          .then(function () { return refresh(); }).then(syncLibraryCards, syncLibraryCards);
+      } } }) : null;
+
+    return h('li', { className: 'book-row' },
+      h('div', { className: 'book-title' }, h('b', { text: b.name }), h('span', { className: badgeCls + ' book-fmt-mobile', text: format }),
+        h('div', { className: 'book-sub-mobile', text: (b.folder || t('folder.root')) + ' · ' + humanBytes(b.size) + ' · ' + t('book.page', b.page) })),
+      h('span', { className: 'book-cell', text: b.folder || t('folder.root') }),
+      h('span', { className: 'book-cell' }, h('span', { className: badgeCls, text: format })),
+      h('span', { className: 'book-cell', text: humanBytes(b.size) }),
+      h('span', { className: 'book-cell', text: 'p.' + b.page }),
+      h('div', { className: 'book-acts' },
+        h('a', { className: 'btn small', href: '#reader/' + b.id, text: t('book.read') }),
+        packBtn, more));
   }
 
   // ---- Reader search & jump ------------------------------------------------
@@ -640,7 +751,7 @@
     var currentMeta = h('p', { className: 'meta', text: t('read.current', book.page) });
     var status = h('p', { className: 'meta', text: t('loading') }), query = h('input', { type: 'search', placeholder: t('read.find') });
     var hits = h('div', { className: 'hits' }), excerpt = h('div', { className: 'excerpt', hidden: true });
-    var jump = h('button', { type: 'button', disabled: true, text: t('read.jump') }), page = h('input', { type: 'number', min: 1, value: book.page, style: 'max-width:110px' });
+    var jump = h('button', { type: 'button', disabled: true, text: t('read.jump') }), page = h('input', { type: 'number', min: 1, value: book.page, style: 'max-width:92px' });
     var found = [], current = -1;
     function showHit(i) {
       current = i;
@@ -687,9 +798,9 @@
       }, function () {});
     } } });
     loadText(book).then(function (c) { status.textContent = t('read.loaded', humanBytes(c.bytes.length)); }, function (e) { status.textContent = errorText(e); });
-    return [card(t('nav.reader'), null, pick, currentMeta,
+    return [card(t('nav.reader'), h('span', { className: 'badge', text: bookFormat(book.path) }), pick, currentMeta,
       h('div', { className: 'row', style: 'margin-top:8px' }, h('div', { className: 'grow' }, query), h('button', { type: 'button', text: t('read.go'), on: { click: search } })),
-      status, hits, excerpt, h('div', { className: 'row', style: 'margin-top:10px' }, jump, h('span', { className: 'grow' }), page, goPage))];
+      status, h('div', { className: 'reader-split' }, hits, excerpt), h('div', { className: 'reader-foot' }, jump, h('div', { className: 'row' }, page, goPage)))];
   }
 
   // ---- Bookmarks -----------------------------------------------------------
@@ -819,13 +930,21 @@
     var preview = h('canvas', { className: 'eink', width: D.W, height: D.H }), ctx = preview.getContext('2d');
     var work = h('canvas', { width: D.W, height: D.H }), wctx = work.getContext('2d', { willReadFrequently: true });
     var file = h('input', { type: 'file', accept: 'image/*,.bin' });
-    function slider(key, min, max) {
+    var sliders = {}, readouts = {};
+    function slider(labelText, key, min, max, suffix) {
       var input = h('input', { type: 'range', min: min, max: max, value: ed[key] });
-      input.addEventListener('input', function () { ed[key] = +input.value; render(); });
-      return input;
+      var val = h('span', { className: 'meta', text: ed[key] + (suffix || '') });
+      input.addEventListener('input', function () { ed[key] = +input.value; val.textContent = ed[key] + (suffix || ''); render(); });
+      sliders[key] = input;
+      readouts[key] = { el: val, suffix: suffix || '' };
+      return h('div', null, h('div', { className: 'slider-head' }, h('label', { style: 'margin:0', text: labelText }), val), input);
     }
-    var sliders = { zoom: slider('zoom', 10, 400), panX: slider('panX', -250, 250), panY: slider('panY', -180, 180),
-      brightness: slider('brightness', -100, 100), contrast: slider('contrast', -100, 100), threshold: slider('threshold', 1, 254) };
+    var ctrlZoom = slider(t('ss.zoom'), 'zoom', 10, 400, '%');
+    var ctrlPanX = slider(t('ss.panX'), 'panX', -250, 250, '');
+    var ctrlPanY = slider(t('ss.panY'), 'panY', -180, 180, '');
+    var ctrlBr = slider(t('ss.brightness'), 'brightness', -100, 100, '');
+    var ctrlCo = slider(t('ss.contrast'), 'contrast', -100, 100, '');
+    var ctrlTh = slider(t('ss.threshold'), 'threshold', 1, 254, '');
     var method = select([['floyd', t('ss.floyd')], ['threshold', t('ss.thresholdOnly')]], ed.method);
     var fit = select([['fit', t('ss.fit')], ['fill', t('ss.fill')]], ed.mode), invert = check(t('ss.invert'), ed.invert);
     method.addEventListener('change', function () { ed.method = method.value; render(); });
@@ -843,7 +962,12 @@
       if (prev === 'single' || (prev !== 'auto' && nextSs.slots.some(function (s) { return String(s.slot) === prev; }))) dest.value = prev;
       else dest.value = nextSs.nextFree >= 0 ? 'auto' : 'single';
     }
-    function sync() { for (var k in sliders) sliders[k].value = ed[k]; }
+    function sync() {
+      for (var k in sliders) {
+        sliders[k].value = ed[k];
+        readouts[k].el.textContent = ed[k] + readouts[k].suffix;
+      }
+    }
     function render() {
       if (!wctx || !ctx) return;
       wctx.fillStyle = '#fff'; wctx.fillRect(0, 0, D.W, D.H);
@@ -912,14 +1036,13 @@
     return {
       updateDest: updateDest,
       el: card(t('ss.editor'), null,
-        h('div', { className: 'grid' },
-          h('div', null, field(t('ss.source'), file), preview, h('div', { className: 'hint', text: t('ss.hint') }),
+        h('div', { className: 'ss-layout' },
+          h('div', null, field(t('ss.source'), file), h('div', { className: 'eink-bezel' }, preview), h('div', { className: 'hint', text: t('ss.hint') }),
             h('div', { className: 'row', style: 'margin-top:8px' }, fit,
               h('button', { type: 'button', className: 'ghost small', text: t('ss.rotate'), on: { click: function () { ed.rotate = (ed.rotate + 90) % 360; render(); } } }),
               h('button', { type: 'button', className: 'ghost small', text: t('ss.reset'), on: { click: reset } }))),
-          h('div', null, field(t('ss.method'), method), field(t('ss.threshold'), sliders.threshold), field(t('ss.brightness'), sliders.brightness),
-            field(t('ss.contrast'), sliders.contrast), invert, field(t('ss.zoom'), sliders.zoom), field(t('ss.panX'), sliders.panX), field(t('ss.panY'), sliders.panY))),
-        h('div', { className: 'row end', style: 'margin-top:10px' }, h('label', { style: 'margin:0', text: t('ss.dest') }), dest, send))
+          h('div', null, field(t('ss.method'), method), ctrlTh, ctrlBr, ctrlCo, invert, ctrlZoom, ctrlPanX, ctrlPanY)),
+        h('div', { className: 'ss-send' }, h('div', { className: 'grow' }, field(t('ss.dest'), dest)), send))
     };
   }
 
@@ -967,6 +1090,7 @@
 
   // ---- Settings ------------------------------------------------------------
   var GESTURES = ['short', 'double', 'triple', 'quad', 'long', 'extraLong', 'clickHold'], TIMINGS = ['gap', 'sequence', 'long', 'veryLong', 'debounce'], MENU = [2, 5, 6, 8, 7, 9];
+  var SET_CATS = ['reading', 'device', 'controls', 'wifi', 'system'], activeSetCat = 'reading';
   function settingsView(panel, gen) {
     if (S.settings) {
       renderPanelSync(panel, settingsCards(S.settings), null);
@@ -1006,29 +1130,11 @@
     });
     return h('div', { className: 'row end', style: 'margin-top:10px' }, b);
   }
+  function setBlock(title) {
+    return h('section', { className: 'set-section' }, h('header', null, h('h2', { text: title })), [].slice.call(arguments, 1));
+  }
   function settingsCards(s) {
-    var st = S.status, cards = [];
-    var language = select(st.languages.map(function (l) { return [l.code, l.name]; }), s.language);
-    cards.push(card(t('set.language'), null, language, saveRow(function () { return { language: language.value }; })));
-
-    var title = h('input', { type: 'text', maxLength: 31, value: s.headerTitle, placeholder: s.headerTitleDefault }), flip = check(t('set.flip'), s.flipScreen);
-    cards.push(card(t('set.device'), null, field(t('set.header'), title, t('set.headerHint', s.headerTitleDefault)), flip,
-      saveRow(function () { return { headerTitle: title.value, flipScreen: flip.input.checked }; }, function (ns) { title.value = ns.headerTitle; })));
-
-    var sleepIcon = check(t('set.sleepIcon'), s.sleepIcon), battery = check(t('set.battery'), s.batteryIndicators);
-    cards.push(card(t('set.icons'), null, sleepIcon, battery, saveRow(function () { return { sleepIcon: sleepIcon.input.checked, batteryIndicators: battery.input.checked }; })));
-
-    var menuOpts = [[-1, t('set.hidden')]].concat(MENU.map(function (v) { return [v, t('m.' + v)]; }));
-    var menu = MENU.map(function (v, i) { return select(menuOpts, s.libraryMenu[i] === undefined ? -1 : s.libraryMenu[i]); });
-    var menuReset = h('button', { type: 'button', className: 'ghost', text: t('set.menuReset'), on: { click: function () {
-      act(api('/api/settings', { libraryMenuReset: true }), t('saved')).then(function (ns) {
-        S.settings = ns; markDirty('settings'); route();
-      }, function () {});
-    } } });
-    cards.push(card(t('set.menu'), null, h('p', { className: 'hint', text: t('set.menuHint') }),
-      h('div', { className: 'grid' }, menu.map(function (m, i) { return field(t('set.slotN', i + 1), m); })),
-      h('div', { className: 'row end', style: 'margin-top:10px' }, menuReset),
-      saveRow(function () { return { libraryMenu: menu.map(function (m) { return +m.value; }).filter(function (v) { return v >= 0; }) }; })));
+    var st = S.status;
 
     var font = select([8, 10, 12, 14].map(function (v) { return [v, t('font.' + v) + ' (' + v + ')']; }), s.fontSize);
     var gap = select([0, 1, 2, 3].map(function (v) { return [v, t('gap.' + v) + ' (' + v + ' px)']; }), s.lineGap);
@@ -1036,48 +1142,91 @@
     if (sleepOpts.indexOf(s.sleepTimeout) < 0) sleepOpts.push(s.sleepTimeout);
     var sleep = select(sleepOpts.map(function (v) { return [v, v < 60 ? v + ' s' : Math.round(v / 60) + ' min']; }), s.sleepTimeout);
     var bionic = check(t('set.bionic'), s.bionic), hgap = check(t('set.hgap'), s.halfParagraphGaps), noScr = check(t('set.noScr'), s.noScreensaver), lockSleep = check(t('set.lockSleep'), s.lockOnSleep);
-    cards.push(card(t('set.reading'), null, h('div', { className: 'grid' }, field(t('set.font'), font), field(t('set.lineGap'), gap), field(t('set.sleep'), sleep)),
-      bionic, hgap, noScr, lockSleep,
-      saveRow(function () { return { fontSize: +font.value, lineGap: +gap.value, sleepTimeout: +sleep.value, bionic: bionic.input.checked, halfParagraphGaps: hgap.input.checked, noScreensaver: noScr.input.checked, lockOnSleep: lockSleep.input.checked }; })));
-
     var statusbar = select([0, 1, 2].map(function (v) { return [v, t('sb.' + v)]; }), s.statusbar), lockIcon = check(t('set.lockIcon'), s.lockIcon), bmToggle = check(t('set.bmToggle'), s.bookmarkToggle);
-    cards.push(card(t('set.display'), null, field(t('set.statusbar'), statusbar), lockIcon, bmToggle,
-      saveRow(function () { return { statusbar: +statusbar.value, lockIcon: lockIcon.input.checked, bookmarkToggle: bmToggle.input.checked }; })));
+    var readingPane = [
+      setBlock(t('set.reading'), h('div', { className: 'grid' }, field(t('set.font'), font), field(t('set.lineGap'), gap), field(t('set.sleep'), sleep)),
+        bionic, hgap, noScr, lockSleep,
+        saveRow(function () { return { fontSize: +font.value, lineGap: +gap.value, sleepTimeout: +sleep.value, bionic: bionic.input.checked, halfParagraphGaps: hgap.input.checked, noScreensaver: noScr.input.checked, lockOnSleep: lockSleep.input.checked }; })),
+      setBlock(t('set.display'), field(t('set.statusbar'), statusbar), lockIcon, bmToggle,
+        saveRow(function () { return { statusbar: +statusbar.value, lockIcon: lockIcon.input.checked, bookmarkToggle: bmToggle.input.checked }; }))
+    ];
+
+    var language = select(st.languages.map(function (l) { return [l.code, l.name]; }), s.language);
+    var title = h('input', { type: 'text', maxLength: 31, value: s.headerTitle, placeholder: s.headerTitleDefault }), flip = check(t('set.flip'), s.flipScreen);
+    var sleepIcon = check(t('set.sleepIcon'), s.sleepIcon), battery = check(t('set.battery'), s.batteryIndicators);
+    var menuOpts = [[-1, t('set.hidden')]].concat(MENU.map(function (v) { return [v, t('m.' + v)]; }));
+    var menu = MENU.map(function (v, i) { return select(menuOpts, s.libraryMenu[i] === undefined ? -1 : s.libraryMenu[i]); });
+    var menuReset = h('button', { type: 'button', className: 'ghost small', text: t('set.menuReset'), on: { click: function () {
+      act(api('/api/settings', { libraryMenuReset: true }), t('saved')).then(function (ns) {
+        S.settings = ns; markDirty('settings'); route();
+      }, function () {});
+    } } });
+    var devicePane = [
+      setBlock(t('set.language'), language, saveRow(function () { return { language: language.value }; })),
+      setBlock(t('set.device'), field(t('set.header'), title, t('set.headerHint', s.headerTitleDefault)), flip,
+        saveRow(function () { return { headerTitle: title.value, flipScreen: flip.input.checked }; }, function (ns) { title.value = ns.headerTitle; })),
+      setBlock(t('set.icons'), sleepIcon, battery, saveRow(function () { return { sleepIcon: sleepIcon.input.checked, batteryIndicators: battery.input.checked }; })),
+      setBlock(t('set.menu'), h('p', { className: 'hint', text: t('set.menuHint') }),
+        h('div', { className: 'grid' }, menu.map(function (m, i) { return field(t('set.slotN', i + 1), m); })),
+        h('div', { className: 'row end', style: 'margin-top:10px' }, menuReset),
+        saveRow(function () { return { libraryMenu: menu.map(function (m) { return +m.value; }).filter(function (v) { return v >= 0; }) }; }))
+    ];
 
     var actions = [0, 1, 2, 3, 4, 5, 6, 7].map(function (v) { return [v, t('a.' + v)]; });
     var gestures = GESTURES.map(function (g) { return select(actions, s.buttons[g]); }), legacy = check(t('set.legacy'), s.legacyControls);
-    cards.push(card(t('set.buttons'), null, h('p', { className: 'hint', text: t('set.buttonsHint') }),
-      h('div', { className: 'grid' }, gestures.map(function (sel, i) { return field(t('g.' + GESTURES[i]), sel); })), legacy,
-      saveRow(function () { var b = {}; GESTURES.forEach(function (g, i) { b[g] = +gestures[i].value; }); return { buttons: b, legacyControls: legacy.input.checked }; })));
-
     var timings = TIMINGS.map(function (k) { var v = s.timings[k]; return h('input', { type: 'number', min: v.min, max: v.max, value: v.value }); });
-    cards.push(card(t('set.timings'), null, h('div', { className: 'grid' }, timings.map(function (input, i) {
-      var v = s.timings[TIMINGS[i]];
-      return field(t('t.' + TIMINGS[i]), input, t('set.default', v.default) + ' · ' + v.min + '–' + v.max);
-    })), saveRow(function () { var o = {}; TIMINGS.forEach(function (k, i) { o[k] = timings[i].value === '' ? null : +timings[i].value; }); return { timings: o }; })));
+    var controlsPane = [
+      setBlock(t('set.buttons'), h('p', { className: 'hint', text: t('set.buttonsHint') }),
+        h('div', { className: 'grid' }, gestures.map(function (sel, i) { return field(t('g.' + GESTURES[i]), sel); })), legacy,
+        saveRow(function () { var b = {}; GESTURES.forEach(function (g, i) { b[g] = +gestures[i].value; }); return { buttons: b, legacyControls: legacy.input.checked }; })),
+      setBlock(t('set.timings'), h('div', { className: 'grid' }, timings.map(function (input, i) {
+        var v = s.timings[TIMINGS[i]];
+        return field(t('t.' + TIMINGS[i]), input, t('set.default', v.default) + ' · ' + v.min + '–' + v.max);
+      })), saveRow(function () { var o = {}; TIMINGS.forEach(function (k, i) { o[k] = timings[i].value === '' ? null : +timings[i].value; }); return { timings: o }; }))
+    ];
 
     var ssid = h('input', { type: 'text', maxLength: 32, value: s.wifi.ssid }), pass = h('input', { type: 'password', maxLength: 64, placeholder: s.wifi.hasPassword ? t('set.passKeep') : '', autocomplete: 'new-password' });
-    cards.push(card(t('set.wifi'), null, h('div', { className: 'grid' }, field(t('set.ssid'), ssid), field(t('set.pass'), pass)), h('p', { className: 'hint', text: t('set.wifiHint') }),
-      saveRow(function () { return { wifi: { ssid: ssid.value, password: pass.value } }; }, function (ns) {
-        ssid.value = ns.wifi.ssid; pass.value = ''; pass.placeholder = ns.wifi.hasPassword ? t('set.passKeep') : '';
-      })));
+    var wifiPane = [
+      setBlock(t('set.wifi'), h('div', { className: 'grid' }, field(t('set.ssid'), ssid), field(t('set.pass'), pass)), h('p', { className: 'hint', text: t('set.wifiHint') }),
+        saveRow(function () { return { wifi: { ssid: ssid.value, password: pass.value } }; }, function (ns) {
+          ssid.value = ns.wifi.ssid; pass.value = ''; pass.placeholder = ns.wifi.hasPassword ? t('set.passKeep') : '';
+        }))
+    ];
 
     var net = st.network.mode === 'sta' ? t('st.sta', st.network.ssid || '') : st.network.mode === 'ap' ? t('st.ap') : t('st.off');
-    cards.push(card(t('set.status'), null, h('div', { className: 'stats' },
-      [[t('firmware'), st.firmware], [t('st.build'), st.build], [t('st.network'), net + (st.network.ip ? ' · ' + st.network.ip : '')],
-       [t('storage'), humanBytes(st.storage.used) + ' / ' + humanBytes(st.storage.total)], [t('books'), st.library.books + ' / ' + st.limits.books],
-       [t('st.uptime'), Math.round(st.uptimeMs / 60000) + ' min'], [t('st.heap'), humanBytes(st.freeHeap)]].map(function (r) {
-        return h('div', null, h('b', { text: r[1] }), h('span', { text: r[0] }));
-      }))));
-
     var sure = check(t('set.resetConfirm'), false), wipe = h('button', { type: 'button', className: 'danger', disabled: true, text: t('set.resetGo') });
     sure.input.addEventListener('change', function () { wipe.disabled = !sure.input.checked; });
     wipe.addEventListener('click', function () {
       if (!confirm(t('set.resetText'))) return;
       act(api('/api/reset', { confirm: true }), t('set.resetDone')).catch(function () {});
     });
-    cards.push(card(t('set.reset'), null, h('p', { text: t('set.resetText') }), sure, h('div', { className: 'row end' }, wipe)));
-    return cards;
+    var systemPane = [
+      setBlock(t('set.status'), h('div', { className: 'stats' },
+        [[t('firmware'), st.firmware], [t('st.build'), st.build], [t('st.network'), net + (st.network.ip ? ' · ' + st.network.ip : '')],
+         [t('storage'), humanBytes(st.storage.used) + ' / ' + humanBytes(st.storage.total)], [t('books'), st.library.books + ' / ' + st.limits.books],
+         [t('st.uptime'), Math.round(st.uptimeMs / 60000) + ' min'], [t('st.heap'), humanBytes(st.freeHeap)]].map(function (r) {
+          return h('div', null, h('b', { text: r[1] }), h('span', { text: r[0] }));
+        }))),
+      setBlock(t('set.reset'), h('p', { text: t('set.resetText') }), sure, h('div', { className: 'row end' }, wipe))
+    ];
+
+    var map = { reading: readingPane, device: devicePane, controls: controlsPane, wifi: wifiPane, system: systemPane };
+    var catBtns = {}, panes = {};
+    function selectCat(cat) {
+      activeSetCat = cat;
+      SET_CATS.forEach(function (c) {
+        catBtns[c].setAttribute('aria-pressed', String(c === cat));
+        panes[c].hidden = c !== cat;
+      });
+    }
+    SET_CATS.forEach(function (c) {
+      catBtns[c] = h('button', { type: 'button', text: t('set.cat.' + c), 'aria-pressed': String(c === activeSetCat),
+        on: { click: function () { selectCat(c); } } });
+      panes[c] = h('div', { 'data-set-pane': c, hidden: c !== activeSetCat }, map[c]);
+    });
+    return [h('div', { className: 'set-split' },
+      h('div', { className: 'set-cats', role: 'tablist' }, SET_CATS.map(function (c) { return catBtns[c]; })),
+      h('div', { className: 'set-panes' }, SET_CATS.map(function (c) { return panes[c]; })))];
   }
 
   // ---- Routing -------------------------------------------------------------
@@ -1131,6 +1280,15 @@
   [].forEach.call(doc.querySelectorAll('[data-lang]'), function (b) {
     b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); store.set('lang', lang); translateChrome(); markDirty(); route(); });
   });
+  var themeBtn = doc.getElementById('themeBtn');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      store.set('theme', next);
+      applyTheme(next);
+    });
+  }
+  applyTheme(store.get('theme', null));
   G.addEventListener('hashchange', route);
   refresh().then(function () {
     setLang(store.get('lang', null) || S.status.language);

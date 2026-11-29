@@ -98,11 +98,20 @@ class MockElement {
   getAttribute(k) { return Object.hasOwn(this.attrs, k) ? this.attrs[k] : null; }
   removeAttribute(k) { delete this.attrs[k]; }
   addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); }
+  contains(node) {
+    let cur = node;
+    while (cur) {
+      if (cur === this) return true;
+      cur = cur.parentNode || null;
+    }
+    return false;
+  }
   dispatchEvent(ev) {
-    const evt = typeof ev === 'string' ? {type: ev, target: this, preventDefault() {}} : ev;
+    const evt = typeof ev === 'string' ? {type: ev, target: this, currentTarget: this, preventDefault() {}} : ev;
+    if (!evt.currentTarget) evt.currentTarget = this;
     (this.listeners[evt.type] || []).slice().forEach(fn => fn(evt));
   }
-  click() { this.dispatchEvent({type: 'click', target: this, preventDefault() {}}); }
+  click() { this.dispatchEvent({type: 'click', target: this, currentTarget: this, preventDefault() {}}); }
   setPointerCapture() {}
   getContext() {
     return {
@@ -160,11 +169,12 @@ function createHarness() {
   }
   const enBtn = doc.createElement('button'); enBtn.setAttribute('data-lang', 'en'); enBtn.textContent = 'EN';
   const deBtn = doc.createElement('button'); deBtn.setAttribute('data-lang', 'de'); deBtn.textContent = 'DE';
+  const themeBtn = doc.createElement('button'); themeBtn.id = 'themeBtn'; themeBtn.setAttribute('data-t', 'theme.dark');
   const viewEl = doc.createElement('main'); viewEl.id = 'view';
   const toastEl = doc.createElement('div'); toastEl.id = 'toast';
   const footEl = doc.createElement('span'); footEl.id = 'foot';
   const footLink = doc.createElement('a'); footLink.setAttribute('data-t', 'foot.classic');
-  rootEl.appendChild(subEl); rootEl.appendChild(navEl); rootEl.appendChild(enBtn); rootEl.appendChild(deBtn);
+  rootEl.appendChild(subEl); rootEl.appendChild(navEl); rootEl.appendChild(enBtn); rootEl.appendChild(deBtn); rootEl.appendChild(themeBtn);
   rootEl.appendChild(viewEl); rootEl.appendChild(toastEl); rootEl.appendChild(footEl); rootEl.appendChild(footLink);
 
   const storageMap = new Map();
@@ -202,7 +212,7 @@ function createHarness() {
     (winListeners.hashchange || []).forEach(fn => fn());
   }
 
-  return {doc, g, calls, viewEl, subEl, enBtn, deBtn, navigate};
+  return {doc, g, calls, viewEl, subEl, enBtn, deBtn, themeBtn, storageMap, navigate};
 }
 
 // ---- Fixture server & packed book ----------------------------------------
@@ -246,7 +256,7 @@ const BOOTSTRAP = {
     language: 'en',
     languages: [{code: 'en', name: 'English'}, {code: 'de', name: 'Deutsch'}],
     storage: {total: 1000000, used: 200000, free: 800000},
-    library: {books: 2, folders: 0},
+    library: {books: 3, folders: 1},
     limits: {books: 128, folders: 32, folderPath: 64, fileName: 90, uploadName: 89, packedText: 2097152, bookmarks: 10},
     network: {mode: 'sta', ssid: 'HomeWiFi', ip: '192.168.1.50'},
     uptimeMs: 60000,
@@ -254,10 +264,11 @@ const BOOTSTRAP = {
   },
   library: {
     ok: true,
-    folders: [],
+    folders: [{path: 'Fiction', name: 'Fiction'}],
     books: [
       {id: 0, path: '/books/Sample.md.pbt', name: 'Sample', folder: '', format: 'md.pbt', size: pbtBookBytes.length, page: 3, offset: 0},
       {id: 1, path: longPlainPath, name: 'LongNameBook', folder: '', format: 'txt', size: 120, page: 1, offset: 0},
+      {id: 2, path: '/books/Fiction/Novel.md.pbt', name: 'Novel', folder: 'Fiction', format: 'md.pbt', size: pbtBookBytes.length, page: 1, offset: 0},
     ],
   },
 };
@@ -446,5 +457,46 @@ const callsPreReaderReturn = H.calls.length;
 H.navigate('reader'); await settle();
 assert.equal(H.calls.length, callsPreReaderReturn, 'returning to #reader reuses mounted book with 0 fetches');
 assert.equal(collectBy(readerPanel, el => el.tagName === 'P' && el.textContent.includes('loaded')).length, 1);
+
+// 8. Theme button toggles light/dark E-Ink tokens & persistence with 0 HTTP requests.
+const callsPreTheme = H.calls.length;
+assert.equal(H.themeBtn.getAttribute('aria-pressed'), 'false');
+H.themeBtn.click();
+await settle();
+assert.equal(H.calls.length, callsPreTheme, 'theme toggle makes 0 network calls');
+assert.equal(H.doc.documentElement.getAttribute('data-theme'), 'dark');
+assert.equal(JSON.parse(H.storageMap.get('pala.theme')), 'dark');
+assert.equal(H.themeBtn.getAttribute('aria-pressed'), 'true');
+H.themeBtn.click();
+await settle();
+assert.equal(H.doc.documentElement.getAttribute('data-theme'), 'light');
+
+// 9. Split-pane settings switches active category locally with 0 HTTP requests.
+H.navigate('settings'); await settle();
+const callsPreSetCat = H.calls.length;
+const readingPane = collectBy(settingsPanel, el => el.getAttribute('data-set-pane') === 'reading')[0];
+const controlsPane = collectBy(settingsPanel, el => el.getAttribute('data-set-pane') === 'controls')[0];
+assert.equal(readingPane.hidden, false);
+assert.equal(controlsPane.hidden, true);
+const controlsBtn = collectBy(settingsPanel, el => el.tagName === 'BUTTON' && el.textContent === 'Controls')[0];
+controlsBtn.click();
+await settle();
+assert.equal(H.calls.length, callsPreSetCat, 'settings category switch makes 0 network calls');
+assert.equal(readingPane.hidden, true);
+assert.equal(controlsPane.hidden, false);
+
+// 10. Library folder chips filter books in-place with 0 HTTP requests.
+H.navigate('library'); await settle();
+const callsPreChip = H.calls.length;
+assert.equal(collectBy(libPanel, el => el.className === 'book-row').length, 3);
+const fictionChip = collectBy(libPanel, el => el.className === 'chip' && el.textContent === 'Fiction')[0];
+fictionChip.click();
+await settle();
+assert.equal(H.calls.length, callsPreChip, 'folder chip filter makes 0 network calls');
+assert.equal(collectBy(libPanel, el => el.className === 'book-row').length, 1);
+const allChip = collectBy(libPanel, el => el.className === 'chip' && el.textContent === 'All')[0];
+allChip.click();
+await settle();
+assert.equal(collectBy(libPanel, el => el.className === 'book-row').length, 3);
 
 console.log('test_spa_nav: passed');
