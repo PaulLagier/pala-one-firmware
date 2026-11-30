@@ -70,5 +70,77 @@
     "preservedGlyphs": 446,
     "ascent": 22,
     "descent": 7
+  },
+  {
+    "symbol": "pala_font_dys_r08",
+    "bytes": 3474,
+    "rasterPixels": 9,
+    "glyphs": 286,
+    "preservedGlyphs": 95,
+    "ascent": 12,
+    "descent": 3
+  },
+  {
+    "symbol": "pala_font_dys_b08",
+    "bytes": 3700,
+    "rasterPixels": 9,
+    "glyphs": 286,
+    "preservedGlyphs": 95,
+    "ascent": 13,
+    "descent": 4
+  },
+  {
+    "symbol": "pala_font_dys_r10",
+    "bytes": 4473,
+    "rasterPixels": 12,
+    "glyphs": 286,
+    "preservedGlyphs": 95,
+    "ascent": 17,
+    "descent": 6
+  },
+  {
+    "symbol": "pala_font_dys_b10",
+    "bytes": 4460,
+    "rasterPixels": 12,
+    "glyphs": 286,
+    "preservedGlyphs": 95,
+    "ascent": 17,
+    "descent": 6
+  },
+  {
+    "symbol": "pala_font_dys_r12",
+    "bytes": 5102,
+    "rasterPixels": 14,
+    "glyphs": 286,
+    "preservedGlyphs": 95,
+    "ascent": 19,
+    "descent": 6
+  },
+  {
+    "symbol": "pala_font_dys_b12",
+    "bytes": 5385,
+    "rasterPixels": 14,
+    "glyphs": 286,
+    "preservedGlyphs": 95,
+    "ascent": 20,
+    "descent": 7
+  },
+  {
+    "symbol": "pala_font_dys_r14",
+    "bytes": 6857,
+    "rasterPixels": 18,
+    "glyphs": 286,
+    "preservedGlyphs": 95,
+    "ascent": 25,
+    "descent": 9
+  },
+  {
+    "symbol": "pala_font_dys_b14",
+    "bytes": 6547,
+    "rasterPixels": 17,
+    "glyphs": 286,
+    "preservedGlyphs": 95,
+    "ascent": 25,
+    "descent": 8
   }
 ]

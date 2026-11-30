@@ -186,7 +186,7 @@ Every firmware image includes German, English, French, Spanish, Polish,
 Italian, Czech, Russian, Ukrainian, Dutch and Portuguese. Change the reader
 language in the Pala app, its web settings, or the installer's USB language
 setup. The selection persists across sleep and firmware updates; it does not
-change book content or reading preferences.
+change book content, reading preferences or the selected font family.
 
 The six PlatformIO leaf environments retain their EN/ES/FR asset names for
 compatibility. `LANG_EN`, `LANG_ES_LA` and `LANG_FR` now choose only the initial
@@ -454,6 +454,7 @@ Return from `app_main` to exit back to the Apps menu. Apps decide their own exit
 
 - TXT and packed PBT book support
 - Adjustable font size and line spacing
+- Font family choice (Helvetica / OpenDyslexic)
 - Bionic reading mode
 - Reading progress saving
 - Bookmarks (on-device and over the web UI)

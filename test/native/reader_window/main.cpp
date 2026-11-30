@@ -63,7 +63,7 @@ void cacheFaults(const String& path){
  uint32_t last=0;assert(loadOffsetForPageFromDisk(path,size,layout,INT_MAX,&last)==g_bookview.pages.endPage()-1);assert(last==g_bookview.pages.offsets[g_bookview.pages.count-1]);
 }
 void exercise(const char* name,const std::vector<uint8_t>& stored,const std::vector<uint8_t>& raw){
- resetBookView();FS.nodes.clear();prefs.clear();Font::setBodySize(14);Font::setLineGap(0);Font::setBionic(false);Statusbar::setMode(Statusbar::Full);resetBookView();
+ resetBookView();FS.nodes.clear();prefs.clear();Font::setFamily(Font::Family::Helvetica);Font::setBodySize(14);Font::setLineGap(0);Font::setBionic(false);Statusbar::setMode(Statusbar::Full);resetBookView();
  const String path=String("/books/")+name;strncpy(g_library.books[0].path,path.c_str(),sizeof(g_library.books[0].path));g_library.bookCount=1;FS.put(path.c_str(),stored);
  const auto offsets=oracle(raw);assert(offsets.size()>MAX_PAGES);assert(openBookByIndex(0));
  fileReads=0;const int scanned=findChecked(uint32_t(raw.size()-1));const auto scanReads=fileReads;
@@ -159,7 +159,7 @@ void cancelledIndex(){
  std::cout<<"Cancelled opening, backwards scan and layout rebase preserve position, stats and caller clock; reopen works\n";
 }
 void dirtyLayoutPersistence(){
- resetBookView();FS.nodes.clear();prefs.clear();Font::setBodySize(14);Font::setLineGap(0);Font::setBionic(false);Statusbar::setMode(Statusbar::Full);resetBookView();
+ resetBookView();FS.nodes.clear();prefs.clear();Font::setFamily(Font::Family::Helvetica);Font::setBodySize(14);Font::setLineGap(0);Font::setBionic(false);Statusbar::setMode(Statusbar::Full);resetBookView();
  const String path="/books/dirty-layout.txt";strcpy(g_library.books[0].path,path.c_str());g_library.bookCount=1;
  std::vector<uint8_t> bytes;const std::string line="alpha beta gamma delta epsilon.\n\n";for(int n=0;n<3200;++n)bytes.insert(bytes.end(),line.begin(),line.end());FS.put(path.c_str(),bytes);
  assert(openBookByIndex(0));g_bookview.cursor.pageIndex=findChecked(uint32_t(bytes.size()/2));const auto anchor=g_bookview.pages.offsetAt(g_bookview.cursor.pageIndex);persistReaderState();

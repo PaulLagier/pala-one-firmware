@@ -10,6 +10,7 @@
 #include "src/state.h"        // prefs
 #include "src/ui/statusbar.h" // Statusbar::reserveH
 
+// Extended Latin/Cyrillic faces preserve the saved family IDs.
 // Source attribution and licenses live in ui/font_licenses/.
 #include "src/ui/language_fonts.h"
 // Helvetica oblique tables for markdown italic / bold-italic.
@@ -27,17 +28,19 @@ static const uint8_t *s_boldItalic = u8g2_font_helvBI08_te;
 static const uint8_t *s_uiSmall = u8g2_font_6x10_tf;
 // Page/status counters use the existing compact numeric face.
 static const uint8_t *s_uiTiny = pala_font_ui_tiny08;
-// Extended Latin/Cyrillic toast face, independent of the reading size.
+// Extended Latin/Cyrillic toast face, independent of the reading family.
 static const uint8_t *s_toast = pala_font_sans_r08;
 
 // Owned settings.
 //   s_size    — body font size (8/10/12/14). Out-of-set values fall back to 10.
 //   s_lineGap — extra px between body lines, [0, 4].
+//   s_family  — body face family. Drives which table set applyBodySize picks.
 //   s_bionic  — render body text in "bionic reading" mode (bold prefix of
 //               each word). Hooked into text.cpp's draw path; the paginator
 //               picks it up via measureBionicWord.
 static int s_size = 10;
 static int s_lineGap = 0;
+static Family s_family = Family::Helvetica;
 static bool s_markdown = false;
 static bool s_bionic = false;
 static bool s_halfGaps = false;
@@ -54,14 +57,45 @@ static int s_mdLabelGap = 0;
 // NVS keys — file-private; nothing outside font.cpp should reference them.
 static constexpr const char *kKeyBodySize = "cfg_font";
 static constexpr const char *kKeyLineGap = "cfg_lgap";
+static constexpr const char *kKeyFamily = "cfg_font_fam";
 static constexpr const char *kKeyBionic = "cfg_bionic";
 static constexpr const char *kKeyHalfGaps = "cfg_hgap";
 
-// Pick the (regular, bold, italic, bold-italic) set for a given size.
+// Pick the (regular, bold, italic, bold-italic) set for a given size +
+// family. Centralized so applyBodySize and applyFamily share one switch.
 // Returns true if `sz` was in the supported set; out params are always set
-// (10pt fallback otherwise).
-static bool pickFaces(int sz, const uint8_t *&outBody, const uint8_t *&outBold,
+// (10pt fallback otherwise). OpenDyslexic has no italic tables, so its
+// italic outs repeat body/bold (markdown styling is off for that family).
+static bool pickFaces(int sz, Family fam, const uint8_t *&outBody, const uint8_t *&outBold,
                       const uint8_t *&outItalic, const uint8_t *&outBoldItalic) {
+  if (fam == Family::OpenDyslexic) {
+    bool known = true;
+    switch (sz) {
+    case 8:
+      outBody = pala_font_dys_r08;
+      outBold = pala_font_dys_b08;
+      break;
+    case 10:
+      outBody = pala_font_dys_r10;
+      outBold = pala_font_dys_b10;
+      break;
+    case 12:
+      outBody = pala_font_dys_r12;
+      outBold = pala_font_dys_b12;
+      break;
+    case 14:
+      outBody = pala_font_dys_r14;
+      outBold = pala_font_dys_b14;
+      break;
+    default:
+      outBody = pala_font_dys_r10;
+      outBold = pala_font_dys_b10;
+      known = false;
+    }
+    outItalic = outBody;
+    outBoldItalic = outBold;
+    return known;
+  }
   switch (sz) {
   case 8:
     outBody = pala_font_sans_r08;
@@ -100,9 +134,19 @@ static bool pickFaces(int sz, const uint8_t *&outBody, const uint8_t *&outBold,
 // cache. Any out-of-set size falls back to 10. Does NOT persist — public
 // callers go through setBodySize() / loadSettings().
 static void applyBodySize(int sz) {
-  if (!pickFaces(sz, s_body, s_bold, s_italic, s_boldItalic))
+  if (!pickFaces(sz, s_family, s_body, s_bold, s_italic, s_boldItalic))
     sz = 10;
   s_size = sz;
+  s_layoutValid = false;
+}
+
+// In-memory family apply: refresh the face set for the current size under
+// the new family. Does NOT persist.
+static void applyFamily(Family fam) {
+  s_family = fam;
+  // pickFaces always writes the out params; current s_size determines the
+  // size half of the (size, family) lookup.
+  (void)pickFaces(s_size, s_family, s_body, s_bold, s_italic, s_boldItalic);
   s_layoutValid = false;
 }
 
@@ -126,9 +170,12 @@ void useUiSmall() { u8g2.setFont(s_uiSmall); }
 void useUiTiny() { u8g2.setFont(s_uiTiny); }
 void useAppLarge() { u8g2.setFont(pala_font_sans_b14); }
 
-// Markdown bold / italic is active only for .md books with bionic off:
-// bionic prefixes would collide with it. Plain .txt keeps literal asterisks.
-static bool markdownStyleActive() { return s_markdown && !s_bionic; }
+// Markdown bold / italic is active only for .md books under Helvetica with
+// bionic off: bionic prefixes would collide with it, and OpenDyslexic has no
+// italic tables. Plain .txt keeps literal asterisks.
+static bool markdownStyleActive() {
+  return s_markdown && s_family == Family::Helvetica && !s_bionic;
+}
 
 // The Helvetica italic tables cover Latin-1 only; a run with a glyph they
 // lack (Cyrillic, extended Latin) falls back to the upright face.
@@ -156,8 +203,10 @@ const LayoutMetrics &bodyLayout() {
     useBody();
     // Tight ASCII bounds of both weights. Accents/extended glyphs enlarge
     // individual pages below; unrelated rare glyphs no longer pad every line.
-    static constexpr PalaFonts::Bounds compact[4] = {{9, -2}, {12, -3}, {13, -4}, {14, -4}};
-    const auto bounds = compact[s_size == 8 ? 0 : s_size == 12 ? 2 : s_size == 14 ? 3 : 1];
+    static constexpr PalaFonts::Bounds compact[2][4] = {{{9, -2}, {12, -3}, {13, -4}, {14, -4}},
+                                                        {{10, -3}, {12, -4}, {14, -5}, {17, -5}}};
+    const int index = s_size == 8 ? 0 : s_size == 12 ? 2 : s_size == 14 ? 3 : 1;
+    const auto bounds = compact[s_family == Family::OpenDyslexic ? 1 : 0][index];
     s_layout.ascent = bounds.ascent;
     s_layout.descent = bounds.descent;
     completePageLayout(s_layout);
@@ -208,6 +257,8 @@ void includeTextBounds(LayoutMetrics &m, const char *text, size_t length) {
 }
 
 void loadSettings() {
+  int famVal = prefs.getInt(kKeyFamily, 0);
+  applyFamily(famVal == 1 ? Family::OpenDyslexic : Family::Helvetica);
   applyBodySize(prefs.getInt(kKeyBodySize, 10));
   applyLineGap(prefs.getInt(kKeyLineGap, 0));
   s_bionic = (prefs.getInt(kKeyBionic, 0) != 0);
@@ -223,6 +274,11 @@ void setBodySize(int sz) {
 void setLineGap(int gap) {
   applyLineGap(gap);
   prefs.putInt(kKeyLineGap, s_lineGap); // s_lineGap reflects clamp
+}
+
+void setFamily(Family fam) {
+  applyFamily(fam);
+  prefs.putInt(kKeyFamily, fam == Family::OpenDyslexic ? 1 : 0);
 }
 
 void setBionic(bool on) {
@@ -250,6 +306,7 @@ bool markdownEnabled() { return s_markdown; }
 
 int currentBodySize() { return s_size; }
 int currentLineGap() { return s_lineGap; }
+Family currentFamily() { return s_family; }
 bool bionicEnabled() { return s_bionic; }
 bool halfParagraphGapsEnabled() { return s_halfGaps; }
 
@@ -261,7 +318,7 @@ PageCacheLayout layoutForCache() {
   return PageCacheLayout{
       /*bodySize        =*/s_size,
       /*lineGap         =*/s_lineGap,
-      /*family          =*/0,
+      /*family          =*/(uint8_t)s_family,
       /*bionic          =*/(uint8_t)(s_bionic ? 1 : 0),
       /*halfGaps        =*/(uint8_t)(s_halfGaps ? 1 : 0),
       /*statusbarReserve=*/(uint8_t)Statusbar::reserveH(),
@@ -347,7 +404,7 @@ static int measureBionicWord(const char *word, int len) {
 static constexpr size_t kPlainLineMax = 320;
 
 // Markdown books arrive with control bytes (md_style.h). When markdown
-// styling is off for them (bionic), drop the bytes so the
+// styling is off for them (bionic / OpenDyslexic), drop the bytes so the
 // plain and bionic paths see ordinary text. Returns `line` or `buf`.
 static const char *plainMarkdownLine(const char *line, char *buf) {
   if (!s_markdown)

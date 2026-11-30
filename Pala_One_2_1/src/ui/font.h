@@ -12,7 +12,7 @@
 //
 //  Roles:
 //    Body / Bold   Regular/bold body face at the user-chosen body size
-//                  (8/10/12/14).
+//                  (8/10/12/14) AND family (Helvetica or OpenDyslexic).
 //                  Reader text, menu rows, section headers.
 //    Toast         Sans regular 8 — extended Latin/Cyrillic;
 //                  used for toast text where translated strings may carry
@@ -29,6 +29,10 @@
 //  anything that could contain a translation.
 // ============================================================================
 namespace Font {
+
+// Body face family. OpenDyslexic is the alternative face for users with
+// dyslexia; extended tables and source licenses live under ui/.
+enum class Family : uint8_t { Helvetica = 0, OpenDyslexic = 1 };
 
 // Switch the active u8g2 font to the named role. After one of these, raw
 // u8g2 calls (setCursor/print/getUTF8Width) all use the role's table.
@@ -70,6 +74,7 @@ void loadSettings();
 // clamped to [0, 4]. All invalidate the layout cache as needed.
 void setBodySize(int sz);
 void setLineGap(int gap);
+void setFamily(Family fam);
 void setBionic(bool on);
 void setHalfParagraphGaps(bool on);
 
@@ -84,6 +89,7 @@ bool markdownEnabled();
 // the individual values (web settings form, debug output).
 int currentBodySize();
 int currentLineGap();
+Family currentFamily();
 bool bionicEnabled();
 bool halfParagraphGapsEnabled();
 
@@ -114,8 +120,8 @@ constexpr int kBionicRestGapPx = 1;
 //      Bold prefix + Body tail with kBionicRestGapPx between (see
 //      bionicPrefixBytes).
 //   3. Else plain Body text.
-// For a markdown book in bionic mode the control bytes are dropped before
-// 2 and 3.
+// For a markdown book in bionic / OpenDyslexic mode the control bytes are
+// dropped before 2 and 3.
 //
 // `line` is NUL-terminated. Drawing leaves u8g2's cursor after the line and
 // the active u8g2 font on Body. The Bionic names are the stateless forms.

@@ -4,7 +4,7 @@
 #include "src/ui/screen.h"
 
 //  SettingsScreen — on-device editor for the layout settings the web
-//  /settings page exposes (font size, line spacing, compact
+//  /settings page exposes (font size, font family, line spacing, compact
 //  paragraph gaps, bionic reading). Reached from the library's "Settings"
 //  system entry.
 class SettingsScreen : public Screen {

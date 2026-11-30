@@ -612,6 +612,10 @@
 //  reader to remap its byte-offset cursor under the new layout.
 // ----------------------------------------------------------------------------
 #define D_WEB_READING_INTRO         "Changer la taille, la police, l’interligne ou le mode bionique conserve votre position dans le livre en cours &mdash; l’appareil recompose les pages autour de l’octet que vous lisez et revient sur la page qui le contient."
+#define D_WEB_FONT_FAMILY_LABEL     "Police"
+#define D_WEB_FONT_FAMILY_HELVETICA "Helvetica"
+#define D_WEB_FONT_FAMILY_DYSLEXIC  "OpenDyslexic"
+#define D_WEB_FONT_FAMILY_HINT      "OpenDyslexic utilise des formes de lettres plus marquées, conçues pour faciliter la lecture."
 #define D_WEB_BIONIC_LABEL          "Lecture bionique"
 #define D_WEB_BIONIC_HINT           "Met en gras les premières lettres de chaque mot pour aider vos yeux à s’ancrer."
 #define D_WEB_PARA_GAP_LABEL        "Espacement réduit entre paragraphes"
