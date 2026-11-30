@@ -116,6 +116,7 @@ test/build/host_tests                 # Linux / macOS / MinGW
 | [`test_text_util.cpp`](test_text_util.cpp) | UTF-8 helpers + typography normalization |
 | [`test_hashing.cpp`](test_hashing.cpp) | FNV-1a + per-book preference keys |
 | [`test_paginator.cpp`](test_paginator.cpp) | line wrapping at words / punctuation / UTF-8 |
+| [`test_md_style.cpp`](test_md_style.cpp) | markdown resolver (emphasis, escapes, links, headings), style walker, `MdReadStream` |
 | [`test_bookmark_label.cpp`](test_bookmark_label.cpp) | first-words bookmark label |
 | [`test_bookmarks_codec.cpp`](test_bookmarks_codec.cpp) | bookmark byte-blob encode/decode + v1 migration |
 | [`test_list_codec.cpp`](test_list_codec.cpp) | todo-list byte-blob encode/decode |

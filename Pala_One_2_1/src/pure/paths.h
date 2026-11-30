@@ -5,8 +5,19 @@
 
 // Pure path / folder / filename utilities. No hardware deps.
 
-// Book extension stripping (".txt" and ".pbt"). "book.txt" -> "book", "book" -> "book".
+// Strip a book extension. "book.txt" / "book.md" / "book.pbt" -> "book", "book" -> "book".
 String stripTxtExt(const String& s);
+
+// True if path/filename ends with a catalogued book extension (.txt, .md or .pbt).
+bool isBookFilename(const String& s);
+
+// True if path should be measured/drawn with markdown styling (.md suffix).
+bool isMarkdownBookPath(const String& s);
+
+// Same directory + stem as `path`, with `ext` (".txt" or ".md"). Empty if
+// `path` is not a .txt/.md book, `ext` is not one of those, or the result
+// would not fit BookInfo::path[MAX_FILE_NAME].
+String bookPathWithExt(const String& path, const char* ext);
 
 // Last "/" component. "/a/b/c" -> "c", "c" -> "c".
 String lastPathComponent(const String& path);
@@ -21,7 +32,7 @@ String prettyRelativeLabel(const String& relPath);
 String folderLeafLabel(const String& relPath);
 
 // Display label for a book path: strip the leading folders, strip the
-// book suffix, replace '_' with ' '.
+// book extension (.txt/.md/.pbt), replace '_' with ' '.
 String bookLeafLabel(const String& path);
 
 // Byte-level character set used by sanitizeFolderSegment.
@@ -35,8 +46,9 @@ String sanitizeFolderSegment(const String& segment);
 String sanitizeFolderInput(const String& raw);
 
 // Sanitize a user-uploaded filename. Removes path components, restricts to a
-// safe byte set, kills repeated "..", preserves ".pbt" or ensures ".txt", falls back to
-// "book.txt" if empty, ensures filename doesn't exceed max length.
+// safe byte set, kills repeated "..", keeps ".txt"/".md"/".pbt" (else appends
+// ".txt"), falls back to "book.txt" if empty, ensures filename doesn't exceed
+// max length.
 String sanitizeUploadedFilename(String fname);
 
 // Sibling of `sanitizeUploadedFilename` for app .bin uploads. Removes path

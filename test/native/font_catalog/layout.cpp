@@ -2,6 +2,7 @@
 #include "src/ui/font.h"
 #include "src/ui/font_render.h"
 #include "src/ui/body_page.h"
+#include "src/pure/md_stream.h"
 #include "src/state.h"
 #include <string>
 #include <vector>
@@ -156,4 +157,73 @@ TEST_CASE("prepared multilingual page paints the same pixels without a second la
         CHECK(std::equal(pixels.begin(), pixels.end(), gfx.pixels));
       }
   }
+}
+
+TEST_CASE("markdown page keeps soft-wrapped styles and paints the same pixels when buffered") {
+  Adafruit_GFX gfx;
+  u8g2.begin(gfx);
+  Font::setFamily(Font::Family::Helvetica);
+  Font::setBionic(false);
+  Font::setMarkdownEnabled(true);
+  const char *sample = "# Heading\n\nPlain *a long italic run that wraps across several lines "
+                       "of the page* and **bold Українська text** then plain.\n\n"
+                       "- item one\n- item *two*\n";
+  for (int size : {8, 10, 12, 14}) {
+    Font::setBodySize(size);
+    StringReadStream raw(sample);
+    MdReadStream stream(raw);
+    BodyPageMarkdown markdown;
+    MdStyleState styles[PageTextBuffer::maxLines];
+    markdown.lineStyles = styles;
+    LayoutMetrics metrics;
+    PageTextBuffer buffer;
+    const auto next = prepareBodyPage(stream, 0, metrics, &buffer, &markdown);
+    REQUIRE(buffer.valid);
+    bool italicContinuation = false;
+    for (size_t i = 1; i < buffer.count; ++i)
+      italicContinuation |= styles[i].italic > 0;
+    CHECK(italicContinuation);
+
+    int y = TOP_PAD + metrics.ascent;
+    memset(gfx.pixels, 0, sizeof(gfx.pixels));
+    MdStyleState carry;
+    const auto direct = paginateBodyPage(stream, 0, metrics, &markdown, carry,
+                                         [&](const char *line, size_t len) {
+                                           MdStyleState style = carry;
+                                           if (len)
+                                             Font::drawStyledLine(MARGIN_X, y, line, &style);
+                                           y += len ? metrics.lineH : metrics.paragraphGapH;
+                                         });
+    std::vector<uint8_t> pixels(gfx.pixels, gfx.pixels + sizeof(gfx.pixels));
+    memset(gfx.pixels, 0, sizeof(gfx.pixels));
+    y = TOP_PAD + metrics.ascent;
+    for (size_t i = 0; i < buffer.count; ++i) {
+      const char *line = buffer.line(i);
+      MdStyleState style = styles[i];
+      if (*line)
+        Font::drawStyledLine(MARGIN_X, y, line, &style);
+      y += *line ? metrics.lineH : metrics.paragraphGapH;
+    }
+    CHECK_EQ(direct, next);
+    CHECK(std::equal(pixels.begin(), pixels.end(), gfx.pixels));
+  }
+  Font::setMarkdownEnabled(false);
+}
+
+TEST_CASE("markdown italic falls back to upright for glyphs the oblique face lacks") {
+  Adafruit_GFX gfx;
+  u8g2.begin(gfx);
+  Font::setFamily(Font::Family::Helvetica);
+  Font::setBionic(false);
+  Font::setBodySize(10);
+  Font::setMarkdownEnabled(true);
+  const std::string cyrillic = "Українська";
+  const std::string italic = std::string(1, kMdItalicOn) + cyrillic + kMdItalicOff;
+  CHECK_EQ(Font::measureStyledLine(italic.c_str(), nullptr),
+           Font::measureStyledLine(cyrillic.c_str(), nullptr));
+  const std::string latin = "Reading";
+  const std::string latinItalic = std::string(1, kMdItalicOn) + latin + kMdItalicOff;
+  CHECK(Font::measureStyledLine(latinItalic.c_str(), nullptr) !=
+        Font::measureStyledLine(latin.c_str(), nullptr));
+  Font::setMarkdownEnabled(false);
 }

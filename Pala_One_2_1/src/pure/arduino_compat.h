@@ -127,6 +127,10 @@ public:
     s_ += String(n).s_;
     return *this;
   }
+  bool concat(char c) {
+    s_ += c;
+    return true;
+  }
 
   String operator+(const String &o) const {
     String r(*this);

@@ -87,8 +87,7 @@ static void handleBookmarksWeb() {
     for (int j = 0; j < count; j++) {
       int targetPage = (int)pages[j];
       uint32_t pageOff = resolveBookmarkOffset(filePath, uint32_t(targetPage), offsets[j]);
-      BookReadStream fs(f);
-      String sn = readBookmarkLabelAtOffset(fs, pageOff, targetPage);
+      String sn = bookmarkLabelAt(f, filePath, pageOff, targetPage);
       out += Language::join(
                  {"<li><div class='row'><div><div class='pill'>", D_WEB_BOOKMARK_PILL_PREFIX})
                  .c_str();
@@ -264,8 +263,7 @@ static void handleExportBookmarksWeb() {
   for (int i = 0; i < count; i++) {
     int targetPage = (int)pages[i];
     uint32_t pageOff = resolveBookmarkOffset(filePath, uint32_t(targetPage), offsets[i]);
-    BookReadStream fs(f);
-    String label = readBookmarkLabelAtOffset(fs, pageOff, targetPage);
+    String label = bookmarkLabelAt(f, filePath, pageOff, targetPage);
     String txt = readPageTextForWeb(filePath, targetPage, offsets[i]);
 
     out += "==================================================\n";

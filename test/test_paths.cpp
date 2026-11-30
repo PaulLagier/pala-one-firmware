@@ -4,10 +4,52 @@
 
 TEST_CASE("stripTxtExt removes supported book extensions") {
   CHECK(stripTxtExt("book.txt") == "book");
+  CHECK(stripTxtExt("book.md") == "book");
+  CHECK(stripTxtExt("book.pbt") == "book");
   CHECK(stripTxtExt("book") == "book");
   CHECK(stripTxtExt("book.TXT") == "book.TXT");  // case-sensitive
+  CHECK(stripTxtExt("book.MD") == "book.MD");
   CHECK(stripTxtExt(".txt") == "");
+  CHECK(stripTxtExt(".md") == "");
   CHECK(stripTxtExt("") == "");
+}
+
+TEST_CASE("isBookFilename accepts .txt, .md and .pbt") {
+  CHECK(isBookFilename("a.txt"));
+  CHECK(isBookFilename("a.md"));
+  CHECK(isBookFilename("a.pbt"));
+  CHECK(isBookFilename("/books/a.txt"));
+  CHECK(isBookFilename("/books/a.md"));
+  CHECK(!isBookFilename("a.bin"));
+  CHECK(!isBookFilename("a.TXT"));
+  CHECK(!isBookFilename("a"));
+  CHECK(!isBookFilename(""));
+}
+
+TEST_CASE("isMarkdownBookPath is .md only") {
+  CHECK(isMarkdownBookPath("notes.md"));
+  CHECK(isMarkdownBookPath("/books/notes.md"));
+  CHECK(!isMarkdownBookPath("notes.txt"));
+  CHECK(!isMarkdownBookPath("/books/notes.txt"));
+  CHECK(!isMarkdownBookPath("notes"));
+  CHECK(!isMarkdownBookPath("notes.MD"));
+}
+
+TEST_CASE("bookPathWithExt swaps .txt and .md") {
+  CHECK(bookPathWithExt("/books/a/notes.txt", ".md") == "/books/a/notes.md");
+  CHECK(bookPathWithExt("/books/a/notes.md", ".txt") == "/books/a/notes.txt");
+  CHECK(bookPathWithExt("/books/notes.md", ".md") == "/books/notes.md");
+  CHECK(bookPathWithExt("/books/notes.pdf", ".md") == "");
+  CHECK(bookPathWithExt("/books/notes.pbt", ".md") == "");
+  CHECK(bookPathWithExt("/books/notes.txt", ".pbt") == "");
+  CHECK(bookPathWithExt("/books/notes.txt", ".pdf") == "");
+  CHECK(bookPathWithExt("/books/notes.txt", nullptr) == "");
+
+  String longMd = "/books/";
+  while (longMd.length() < MAX_FILE_NAME - 4) longMd += "x";
+  longMd += ".md";
+  REQUIRE(longMd.length() == MAX_FILE_NAME - 1);
+  CHECK(bookPathWithExt(longMd, ".txt") == "");
 }
 
 TEST_CASE("lastPathComponent") {
@@ -28,6 +70,8 @@ TEST_CASE("folderParent") {
 TEST_CASE("prettyRelativeLabel") {
   CHECK(prettyRelativeLabel("the_great_book.txt") == "the great book");
   CHECK(prettyRelativeLabel("classics/the_iliad.txt") == "classics / the iliad");
+  CHECK(prettyRelativeLabel("notes.md") == "notes");
+  CHECK(prettyRelativeLabel("classics/notes.md") == "classics / notes");
   CHECK(prettyRelativeLabel("plain") == "plain");
 }
 
@@ -70,13 +114,16 @@ TEST_CASE("sanitizeFolderInput normalizes separators and drops dot segments") {
 
 TEST_CASE("sanitizeUploadedFilename") {
   CHECK(sanitizeUploadedFilename("simple.txt") == "simple.txt");
+  CHECK(sanitizeUploadedFilename("notes.md") == "notes.md");
   CHECK(sanitizeUploadedFilename("no_ext") == "no_ext.txt");
   CHECK(sanitizeUploadedFilename("path/to/file.txt") == "file.txt");
+  CHECK(sanitizeUploadedFilename("path/to/notes.md") == "notes.md");
   CHECK(sanitizeUploadedFilename("..hidden.txt") == "hidden.txt");
   CHECK(sanitizeUploadedFilename("with..parent.txt") == "withparent.txt");
   CHECK(sanitizeUploadedFilename("weird!@#chars.txt") == "weird___chars.txt");
   // Numeric, punctuation in middle stays as filename
   CHECK(sanitizeUploadedFilename("a1-b2.txt") == "a1-b2.txt");
+  CHECK(sanitizeUploadedFilename("a1-b2.md") == "a1-b2.md");
   // Clamps to MAX_UPLOAD_FILE_NAME - 1 (88) so "/books/" + name fits BookInfo::path[96]
   // Empty input falls back to book.txt
   CHECK(sanitizeUploadedFilename("") == "book.txt");
@@ -86,6 +133,8 @@ TEST_CASE("sanitizeUploadedFilename") {
   CHECK(sanitizeUploadedFilename("89_chars___________________________________________________________________________89.txt") == "89_chars___________________________________________________________________________8.txt");
   CHECK(sanitizeUploadedFilename("90_chars____________________________________________________________________________90.txt") == "90_chars____________________________________________________________________________.txt");
   CHECK(sanitizeUploadedFilename("93_chars_______________________________________________________________________________93.txt") == "93_chars____________________________________________________________________________.txt");
+  // .md keeps its extension when clamped
+  CHECK(sanitizeUploadedFilename("90_chars____________________________________________________________________________90.md") == "90_chars____________________________________________________________________________9.md");
 }
 
 TEST_CASE("sanitizeUploadedAppFilename") {

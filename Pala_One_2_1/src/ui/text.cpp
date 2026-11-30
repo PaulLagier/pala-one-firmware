@@ -4,13 +4,49 @@
 
 #include "src/hal/display.h"          // u8g2
 #include "src/pure/bookmarks_codec.h" // kOffsetUnset
+#include "src/pure/md_stream.h"       // MdReadStream
+#include "src/pure/paths.h"           // isMarkdownBookPath
 #include "src/storage/page_cache.h"   // on-disk page-offset cache
 #include "src/ui/font.h" // Font::useBody / bodyLayout / measureBionicLine / layoutForCache
 
-// Measure-width adapter for the paginator. Routes through Font::measureBionicLine
-// so the bionic 1-px-per-split-word adjustment is folded into the same width
-// budget the paginator wraps against — without bionic this collapses to a
-// plain getUTF8Width under the Body face.
+#include <memory>
+#include <new>
+
+namespace {
+// The stream a page is paginated from. Markdown books (Font::markdownEnabled)
+// are read through MdReadStream, which serves the same offsets with markers
+// resolved to control bytes; `markdown.start` is the style at the page start.
+// Without memory for the wrapper the raw bytes are paginated instead.
+struct BodySource {
+  std::unique_ptr<MdReadStream> md;
+  BodyPageMarkdown markdown;
+  BodySource(IReadStream &raw, uint32_t start) {
+    if (!Font::markdownEnabled())
+      return;
+    md.reset(new (std::nothrow) MdReadStream(raw));
+    if (md)
+      markdown.start = md->styleAt(start);
+  }
+  IReadStream &stream(IReadStream &raw) { return md ? *md : raw; }
+  const BodyPageMarkdown *style() { return md ? &markdown : nullptr; }
+};
+
+// Sets the markdown flag from a book path for one lookup and restores it
+// after: web handlers can run while a different book is open on-device.
+struct MarkdownForPath {
+  bool prev;
+  explicit MarkdownForPath(const String &path) : prev(Font::markdownEnabled()) {
+    Font::setMarkdownEnabled(isMarkdownBookPath(path));
+  }
+  ~MarkdownForPath() { Font::setMarkdownEnabled(prev); }
+};
+} // namespace
+
+static uint32_t prepareBody(IReadStream &raw, uint32_t start, LayoutMetrics &metrics) {
+  BodySource source(raw, start);
+  return prepareBodyPage(source.stream(raw), start, metrics, nullptr, source.style());
+}
+
 // Main-thread staging avoids repeating an already validated page layout.
 // Static storage keeps the bounded 4 KiB buffer off the Arduino task stack.
 static PageTextBuffer s_pageText;
@@ -19,6 +55,9 @@ static uint32_t s_preparedStart = 0, s_preparedNext = 0;
 static size_t s_preparedSize = 0;
 static LayoutMetrics s_preparedMetrics{};
 static PageCacheLayout s_preparedLayout{};
+static bool s_preparedMarkdown = false;
+static bool s_preparedStyled = false;
+static MdStyleState s_lineStyles[PageTextBuffer::maxLines];
 static bool sameLayout(const PageCacheLayout &a, const PageCacheLayout &b) {
   return a.bodySize == b.bodySize && a.lineGap == b.lineGap && a.family == b.family &&
          a.bionic == b.bionic && a.halfGaps == b.halfGaps &&
@@ -28,7 +67,8 @@ void clearPagePrefetch() { s_preparedStream = nullptr; }
 void prefetchPage(IReadStream &stream, uint32_t start) {
   const auto layout = Font::layoutForCache();
   if (s_preparedStream == &stream && s_preparedStart == start && s_preparedSize == stream.size() &&
-      s_pageText.valid && sameLayout(layout, s_preparedLayout))
+      s_pageText.valid && sameLayout(layout, s_preparedLayout) &&
+      s_preparedMarkdown == Font::markdownEnabled())
     return;
   clearPagePrefetch();
   if (start >= stream.size()) {
@@ -39,15 +79,18 @@ void prefetchPage(IReadStream &stream, uint32_t start) {
     return;
   }
   CpuBurst cpu;
-  s_preparedNext = prepareBodyPage(stream, start, s_preparedMetrics, &s_pageText);
+  BodySource source(stream, start);
+  source.markdown.lineStyles = s_lineStyles;
+  s_preparedNext = prepareBodyPage(source.stream(stream), start, s_preparedMetrics, &s_pageText,
+                                   source.style());
+  s_preparedMarkdown = Font::markdownEnabled();
+  s_preparedStyled = source.style() != nullptr;
   s_preparedStart = start;
   s_preparedSize = stream.size();
   s_preparedLayout = layout;
   if (s_pageText.valid)
     s_preparedStream = &stream;
 }
-
-static int bodyMeasure(const char *s) { return Font::measureBionicLine(s); }
 
 // ============================================================================
 //  Page primitives — one page at `startPos`, three flavors.
@@ -71,33 +114,43 @@ uint32_t drawPageAt(IReadStream &stream, uint32_t startPos) {
   Font::useBody();
 
   int cursorY = TOP_PAD + m.ascent;
-  auto onLine = [&](const char *buf, size_t len) {
+  auto onLine = [&](const char *buf, size_t len, MdStyleState *style) {
     // len 0 indicates a paragraph gap. Advance by gap height.
     if (len == 0) {
       cursorY += m.paragraphGapH;
       return;
     }
-    // drawBionicLine sets the active u8g2 font back to Body before returning,
-    // so the next line measurement (via bodyMeasure) is consistent.
-    Font::drawBionicLine(MARGIN_X, cursorY, buf);
+    // Drawing sets the active u8g2 font back to Body before returning, so
+    // the next line measurement is consistent.
+    Font::drawStyledLine(MARGIN_X, cursorY, buf, style);
     cursorY += m.lineH;
   };
 
   if (s_pageText.valid) {
     for (size_t i = 0; i < s_pageText.count; ++i) {
       const char *line = s_pageText.line(i);
-      onLine(line, strlen(line));
+      MdStyleState style = s_lineStyles[i];
+      onLine(line, strlen(line), s_preparedStyled ? &style : nullptr);
     }
     return next;
   }
   // A pathological page must fall back to direct pagination, never truncation.
-  return paginatePage(stream, startPos, m, bodyMeasure, onLine);
+  BodySource source(stream, startPos);
+  MdStyleState carry;
+  return paginateBodyPage(source.stream(stream), startPos, m, source.style(), carry,
+                          [&](const char *buf, size_t len) {
+                            MdStyleState style = carry;
+                            onLine(buf, len, source.style() ? &style : nullptr);
+                          });
 }
 
 uint32_t extractPageText(File &f, uint32_t startPos, String &out) {
-  BookReadStream stream(f);
+  MarkdownForPath markdown(String(f.path()));
+  BookReadStream raw(f);
+  BodySource source(raw, startPos);
+  IReadStream &stream = source.stream(raw);
   LayoutMetrics m;
-  prepareBodyPage(stream, startPos, m);
+  prepareBodyPage(stream, startPos, m, nullptr, source.style());
   Font::useBody();
 
   auto onLine = [&](const char *buf, size_t len) {
@@ -106,18 +159,20 @@ uint32_t extractPageText(File &f, uint32_t startPos, String &out) {
       out.concat("\n");
       return;
     }
+    // Markdown lines carry control bytes; export plain text. Paginator lines
+    // are shorter than its 256-byte line buffer, so `plain` fits.
+    char plain[256];
+    const size_t n = mdStripControls(buf, len < sizeof(plain) ? len : sizeof(plain), plain);
     // Trim leading whitespace (paginator already trims trailing).
-    const char *start = buf;
-    size_t remaining = len;
-    while (remaining > 0 && (*start == ' ' || *start == '\t')) {
+    size_t start = 0;
+    while (start < n && (plain[start] == ' ' || plain[start] == '\t'))
       start++;
-      remaining--;
-    }
-    out.concat(start, remaining);
+    out.concat(plain + start, n - start);
     out.concat("\n");
   };
 
-  return paginatePage(stream, startPos, m, bodyMeasure, onLine);
+  MdStyleState carry;
+  return paginateBodyPage(stream, startPos, m, source.style(), carry, onLine);
 }
 
 uint32_t nextPageOffset(File &f, uint32_t startPos) {
@@ -127,7 +182,15 @@ uint32_t nextPageOffset(File &f, uint32_t startPos) {
 
 uint32_t nextPageOffset(IReadStream &stream, uint32_t startPos) {
   LayoutMetrics m;
-  return prepareBodyPage(stream, startPos, m);
+  return prepareBody(stream, startPos, m);
+}
+
+String bookmarkLabelAt(File &f, const String &path, uint32_t off, int page) {
+  BookReadStream raw(f);
+  if (!isMarkdownBookPath(path))
+    return readBookmarkLabelAtOffset(raw, off, page);
+  MdReadStream md(raw);
+  return readBookmarkLabelAtOffset(md, off, page);
 }
 
 // ============================================================================
@@ -137,6 +200,7 @@ uint32_t pageOffsetForPage(File &f, const String &path, int page, PageLookupProg
                            void *context) {
   if (page < 0)
     page = 0;
+  MarkdownForPath markdown(path);
 
   // On-disk fast path: O(1) seek to the highest cached page <= target.
   // The active reader keeps this file fresh for books it visits; cross-book

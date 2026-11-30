@@ -89,8 +89,7 @@ void BookmarkListScreen::draw() {
         nextScreen = &g_bmBookSelectScreen;
         return;
       }
-      BookReadStream stream(f);
-      labels[row] = readBookmarkLabelAtOffset(stream, pageOff, int(g_bookmarkSession.pages[index]));
+      labels[row] = bookmarkLabelAt(f, filePath, pageOff, int(g_bookmarkSession.pages[index]));
     }
     prepareMenuFrame();
     drawSectionHeader("");
@@ -133,8 +132,7 @@ void BookmarkListScreen::draw() {
                        int targetPage = (int)g_bookmarkSession.pages[idx];
                        uint32_t pageOff = resolveBookmarkOffset(filePath, (uint32_t)targetPage,
                                                                 g_bookmarkSession.offsets[idx]);
-                       BookReadStream fs(f);
-                       String sn = readBookmarkLabelAtOffset(fs, pageOff, targetPage);
+                       String sn = bookmarkLabelAt(f, filePath, pageOff, targetPage);
                        drawMenuRow(rowY, sn, selected);
                        return 1;
                      });

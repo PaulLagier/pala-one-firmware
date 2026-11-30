@@ -7,11 +7,7 @@
 #include <esp_ota_ops.h>
 
 #include "src/config.h"
-
-// Built-in Mozilla root bundle embedded in libmbedtls.a by the IDF.
-// setCACertBundle requires both start pointer and byte length (arduino-esp32 >= 3.0.4).
-extern const uint8_t x509_crt_imported_bundle_bin_start[] asm("_binary_x509_crt_bundle_start");
-extern const uint8_t x509_crt_imported_bundle_bin_end[]   asm("_binary_x509_crt_bundle_end");
+#include "src/hal/ota_root_cas.h"
 
 static constexpr const char* kOtaBaseUrl =
     "https://paullagier.github.io/pala-one-firmware/";
@@ -36,12 +32,7 @@ static constexpr uint32_t kDownloadStallMs = 30000;
 // ----------------------------------------------------------------------------
 
 static void configureClient(WiFiClientSecure& client) {
-  // Use uintptr_t arithmetic instead of pointer subtraction: the two symbols
-  // are linker-generated section markers guaranteed to be contiguous, but
-  // cppcheck cannot verify that and would flag a comparePointers error.
-  size_t len = (size_t)((uintptr_t)x509_crt_imported_bundle_bin_end
-                       - (uintptr_t)x509_crt_imported_bundle_bin_start);
-  client.setCACertBundle(x509_crt_imported_bundle_bin_start, len);
+  client.setCACert(kOtaRootCAs);
 }
 
 // ----------------------------------------------------------------------------
