@@ -8,9 +8,6 @@
 
 #include "src/config.h"
 
-// ISRG Root X1 and X2 only, instead of the IDF's full Mozilla bundle (~69 KB
-// of flash). GitHub Pages serves Let's Encrypt certificates; if it moves to
-// another CA, that CA's root has to be added here or OTA checks will fail.
 static constexpr const char kOtaRootCAs[] =
     "-----BEGIN CERTIFICATE-----\n"
     "MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAw\n"
