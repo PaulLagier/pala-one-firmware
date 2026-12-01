@@ -8,7 +8,7 @@
 //  on the e-ink before deep sleep.
 //
 //  Storage:
-//    /screensavers/0.bin … /screensavers/7.bin    rotation slots (3904 bytes each)
+//    /screensavers/0.bin … /screensavers/19.bin   rotation slots (3904 bytes each)
 //    /sleep.bin                                   legacy single image (kept as fallback)
 //
 //  Each slot file is exactly SCREENSAVER_BYTES (250x122 px, 1-bit, LSB-first,
@@ -25,7 +25,7 @@
 // ============================================================================
 namespace Screensavers {
 
-constexpr int MAX_SLOTS         = 8;
+constexpr int MAX_SLOTS         = 20;
 constexpr int SCREENSAVER_BYTES = 3904;   // 250 * 122 / 8, 1-bit packed
 
 enum class Mode : uint8_t { Single = 0, Cycle = 1, Shuffle = 2 };
