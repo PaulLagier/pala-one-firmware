@@ -12,6 +12,8 @@
 //    - Page / progress line ("Page X of Y (Z%)" or "Page X (Z% of book)"
 //      depending on whether pagination has reached EOF)
 //    - Statusbar mode row — short-click cycles Full -> Minimal -> Hidden
+//    - Word mode row — Off / Manual / auto-play WPM (issue #140), cycled
+//      by the menu gesture
 //    - Footer hint
 //
 //  ReaderScreen owns the gesture dispatch; the menu module owns its own

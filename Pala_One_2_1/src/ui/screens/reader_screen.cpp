@@ -13,6 +13,18 @@
 #include "src/config.h"
 #include "src/ui/screen_settings.h"
 
+// Single-word auto-play: the next word is due one interval after the
+// previous display update finished, so a slow panel lowers the rate instead
+// of queuing words.
+static bool s_wordPaused = false;
+static uint32_t s_wordDueMs = 0;
+
+static void drawAndScheduleWord() {
+  renderCurrentPage();
+  if (wordModeWpm())
+    s_wordDueMs = millis() + 60000UL / uint32_t(wordModeWpm());
+}
+
 // Carry out one of the bindable reader actions. No-op for ACTION_NONE.
 // Lives at the screen layer because the actions are reader-context things
 // (bookmark, lock, menu) — not generic input-layer concepts.
@@ -23,7 +35,7 @@ static void performReaderAction(ButtonAction action) {
     if (msg)
       Toast::show(msg);
     g_bookview.cursor.pageTurnsSinceFull++;
-    renderCurrentPage();
+    drawAndScheduleWord();
     break;
   }
   case ACTION_LOCK:
@@ -46,9 +58,12 @@ static void performReaderAction(ButtonAction action) {
   }
 }
 
-void ReaderScreen::onEnter() { draw(); }
+void ReaderScreen::onEnter() {
+  s_wordPaused = false;
+  draw();
+}
 
-void ReaderScreen::draw() { renderCurrentPage(); }
+void ReaderScreen::draw() { drawAndScheduleWord(); }
 
 void ReaderScreen::onButton(const ButtonEvent &e) {
   // Reader menu overlay swallows all input while open. On close, force a
@@ -56,7 +71,8 @@ void ReaderScreen::onButton(const ButtonEvent &e) {
   if (ReaderMenu::isActive()) {
     if (ReaderMenu::onButton(e) && !ReaderMenu::isActive() && !nextScreen) {
       g_bookview.cursor.pageTurnsSinceFull = FULL_REFRESH_EVERY_N_PAGES;
-      renderCurrentPage();
+      s_wordPaused = false;
+      draw();
     }
     return;
   }
@@ -66,6 +82,26 @@ void ReaderScreen::onButton(const ButtonEvent &e) {
     // we lose the active book.
     persistReaderState();
     navigateToLibraryRoot();
+    return;
+  }
+
+  if (wordMode() && Gestures::resolveLegacyAction(e, ButtonEvent::Double, ACTION_PREV)) {
+    s_wordPaused = true;
+    if (retreatWord()) {
+      saveProgressThrottled();
+      draw();
+    }
+    return;
+  }
+
+  if (wordMode() && Gestures::resolveLegacyAction(e, ButtonEvent::Short, ACTION_NEXT)) {
+    if (wordModeWpm()) {
+      s_wordPaused = !s_wordPaused;
+      s_wordDueMs = millis();
+    } else if (advanceWord()) {
+      saveProgressThrottled();
+      draw();
+    }
     return;
   }
 
@@ -96,6 +132,17 @@ void ReaderScreen::onSleep() {
 }
 
 void ReaderScreen::onIdleTick() {
-  if (!nextScreen && !ReaderMenu::isActive())
-    prefetchNextReaderPage();
+  if (nextScreen || ReaderMenu::isActive())
+    return;
+  if (wordModeWpm() && !s_wordPaused && int32_t(millis() - s_wordDueMs) >= 0) {
+    markUserActivity(); // auto-play is reading, not idling: keep deep sleep away
+    if (advanceWord()) {
+      saveProgressThrottled();
+      draw();
+    } else {
+      s_wordPaused = true; // end of book
+    }
+    return;
+  }
+  prefetchNextReaderPage();
 }
