@@ -29,6 +29,17 @@ static const char *statusbarLabel() {
   }
 }
 
+// "Word mode: Off | Manual | N wpm" — one row cycles the whole setting.
+static String wordModeRow() {
+  char value[24], row[64];
+  if (wordModeWpm())
+    snprintf(value, sizeof(value), D_READER_WORDS_WPM_FMT, wordModeWpm());
+  else
+    snprintf(value, sizeof(value), "%s", wordMode() ? D_READER_WORDS_MANUAL : D_READER_WORDS_OFF);
+  snprintf(row, sizeof(row), D_READER_MENU_WORDS_FMT, value);
+  return String(row);
+}
+
 bool isActive() { return s_active; }
 
 void open() {
@@ -47,10 +58,11 @@ void close() { s_active = false; }
 void draw() {
   if (NavigationProfile::readingFocused()) {
     prepareMenuFrame();
-    drawPalaList(D_READER_MENU_HEADING, 3, s_selection, [](int index) -> String {
-      return index == 0   ? D_READER_MENU_CONTINUE
-             : index == 1 ? D_READER_MENU_BOOKMARK
-                          : D_READER_BACK_LIBRARY;
+    drawPalaList(D_READER_MENU_HEADING, 4, s_selection, [](int index) -> String {
+      return index == 0   ? String(D_READER_MENU_CONTINUE)
+             : index == 1 ? String(D_READER_MENU_BOOKMARK)
+             : index == 2 ? wordModeRow()
+                          : String(D_READER_BACK_LIBRARY);
     });
     display.update();
     return;
@@ -89,13 +101,14 @@ void draw() {
   u8g2.print(buf);
   y += lineH;
 
-  // Blank gap so the settings section reads as separate from progress info.
-  y += lineH;
-
-  // Statusbar mode row — short-click cycles through the three modes.
+  // Setting rows: short-click cycles the statusbar, the menu gesture the
+  // word mode.
   snprintf(buf, sizeof(buf), D_READER_MENU_STATUSBAR_FMT, statusbarLabel());
   u8g2.setCursor(MARGIN_X, y);
   u8g2.print(buf);
+  y += lineH;
+  u8g2.setCursor(MARGIN_X, y);
+  u8g2.print(wordModeRow().c_str());
 
   // Footer hint at the very bottom.
   u8g2.setCursor(MARGIN_X, SCREEN_H - 2);
@@ -111,16 +124,21 @@ bool onButton(const ButtonEvent &ev) {
     return false;
   if (NavigationProfile::readingFocused()) {
     if (ev.kind == ButtonEvent::Short) {
-      s_selection = (s_selection + 1) % 3;
+      s_selection = (s_selection + 1) % 4;
       draw();
       return true;
     }
     if (ev.kind == ButtonEvent::Long || ev.kind == ButtonEvent::Double) {
+      if (s_selection == 2) {
+        cycleWordMode();
+        draw();
+        return true;
+      }
       if (s_selection == 1) {
         const char *message = addBookmarkForCurrentBook();
         if (message)
           Toast::show(message);
-      } else if (s_selection == 2) {
+      } else if (s_selection == 3) {
         persistReaderState();
         navigateToLibraryRoot();
       }
@@ -131,6 +149,11 @@ bool onButton(const ButtonEvent &ev) {
 
   if (Gestures::resolveLegacyAction(ev, ButtonEvent::Short, ACTION_NEXT)) {
     Statusbar::cycleMode();
+    draw();
+    return true;
+  }
+  if (Gestures::resolveLegacyAction(ev, ButtonEvent::Long, ACTION_MENU)) {
+    cycleWordMode();
     draw();
     return true;
   }

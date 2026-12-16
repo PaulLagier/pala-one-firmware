@@ -10,6 +10,7 @@
 #include "src/hal/display.h"
 #include "src/hal/cpu_burst.h"
 #include "src/pure/hashing.h"
+#include "src/pure/word_cursor.h"
 #include "src/storage/book_metadata.h"
 #include "src/storage/library.h" // g_library — openBookByIndex reads it
 #include "src/storage/page_cache.h"
@@ -429,6 +430,110 @@ bool renderBookmarkPreview(bool readSelected) {
   return true;
 }
 
+// ============================================================================
+//  Single-word mode. The displayed word is the first word at or after
+//  s_wordOff inside the current page; an offset outside the page means
+//  "page start", so page jumps (bookmarks, resume) need no extra reset.
+// ============================================================================
+static const int kWordWpm[] = {60, 90, 120, 150};
+static constexpr int kWordModeCount = 2 + int(sizeof(kWordWpm) / sizeof(kWordWpm[0]));
+static int s_wordMode = -1; // lazily loaded from NVS
+static uint32_t s_wordOff = 0;
+
+int wordMode() {
+  if (s_wordMode < 0) {
+    s_wordMode = prefs.getInt("word_mode", 0);
+    if (s_wordMode < 0 || s_wordMode >= kWordModeCount)
+      s_wordMode = 0;
+  }
+  return s_wordMode;
+}
+
+void cycleWordMode() {
+  s_wordMode = (wordMode() + 1) % kWordModeCount;
+  prefs.putInt("word_mode", s_wordMode);
+}
+
+int wordModeWpm() { return wordMode() >= 2 ? kWordWpm[wordMode() - 2] : 0; }
+
+// Current page's [start, end) and the start of the displayed word.
+static bool currentWordSpan(uint32_t &start, uint32_t &end, uint32_t &word) {
+  const int page = g_bookview.cursor.pageIndex;
+  if (!g_bookview.pages.contains(page) || !ensureOffsetsUpTo(page + 1))
+    return false;
+  start = g_bookview.pages.offsetAt(page);
+  end = g_bookview.pages.contains(page + 1) ? g_bookview.pages.offsetAt(page + 1)
+                                            : uint32_t(g_bookview.book.size());
+  if (s_wordOff < start || s_wordOff >= end)
+    s_wordOff = start;
+  word = readWordAt(g_bookview.book.stream(), s_wordOff, end, nullptr, 0, nullptr);
+  return true;
+}
+
+bool advanceWord() {
+  uint32_t start, end, word, wordEnd;
+  if (!currentWordSpan(start, end, word))
+    return false;
+  IReadStream &stream = g_bookview.book.stream();
+  readWordAt(stream, word, end, nullptr, 0, &wordEnd);
+  const uint32_t next = readWordAt(stream, wordEnd, end, nullptr, 0, nullptr);
+  if (next < end)
+    s_wordOff = next;
+  else if (advancePage())
+    return true; // the new page starts at its first word
+  else
+    return false;
+  g_bookview.cursor.pageTurnsSinceFull++;
+  return true;
+}
+
+bool retreatWord() {
+  uint32_t start, end, word;
+  if (!currentWordSpan(start, end, word))
+    return false;
+  IReadStream &stream = g_bookview.book.stream();
+  const uint32_t prev = prevWordStart(stream, start, word);
+  if (prev < word) {
+    s_wordOff = prev;
+    g_bookview.cursor.pageTurnsSinceFull++;
+    return true;
+  }
+  if (!retreatPage())
+    return false;
+  s_wordOff = prevWordStart(stream, g_bookview.pages.offsetAt(g_bookview.cursor.pageIndex), start);
+  return true;
+}
+
+// Fast/full refresh choice shared by page and word renders.
+static bool beginReaderFrame() {
+  bool doFull =
+      s_forceNextFull || (g_bookview.cursor.pageTurnsSinceFull >= FULL_REFRESH_EVERY_N_PAGES);
+  s_forceNextFull = false;
+  if (doFull) {
+    display.fastmodeOff();
+    g_bookview.cursor.pageTurnsSinceFull = 0;
+  } else {
+    display.fastmodeOn();
+  }
+  beginPageCanvas();
+  Font::useBody();
+  return doFull;
+}
+
+// Body face, size, family and Bionic setting all apply to the single word.
+static void drawCurrentWord() {
+  uint32_t start, end, word;
+  char text[64];
+  if (currentWordSpan(start, end, word))
+    readWordAt(g_bookview.book.stream(), word, end, text, sizeof(text), nullptr);
+  else
+    text[0] = '\0';
+  const LayoutMetrics &m = Font::bodyLayout();
+  const int x = max(MARGIN_X, (SCREEN_W - Font::measureBionicLine(text)) / 2);
+  const int y = (SCREEN_H - Statusbar::reserveH() + m.ascent + m.descent) / 2;
+  Font::drawBionicLine(x, y, text);
+}
+
 void renderCurrentPage() {
   CpuBurst cpu;
 #if PALA_DIAGNOSTICS
@@ -445,18 +550,20 @@ void renderCurrentPage() {
 
   uint32_t start = g_bookview.pages.offsetAt(g_bookview.cursor.pageIndex);
 
-  bool doFull =
-      s_forceNextFull || (g_bookview.cursor.pageTurnsSinceFull >= FULL_REFRESH_EVERY_N_PAGES);
-  s_forceNextFull = false;
-  if (doFull) {
-    display.fastmodeOff();
-    g_bookview.cursor.pageTurnsSinceFull = 0;
-  } else {
-    display.fastmodeOn();
+  if (wordMode()) {
+    beginReaderFrame();
+    drawCurrentWord();
+    if (Toast::isActive())
+      Toast::draw();
+    else
+      drawStatusBar(start);
+    cpu.restore();
+    display.update();
+    return;
   }
 
-  beginPageCanvas();
-  Font::useBody();
+  const bool doFull = beginReaderFrame();
+  (void)doFull; // only reported by PALA_DIAGNOSTICS
 
   uint32_t nextOff = drawPageAt(g_bookview.book.stream(), start);
   // Record what render learned about the next page so a later advance

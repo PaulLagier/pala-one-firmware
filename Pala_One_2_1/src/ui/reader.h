@@ -85,6 +85,16 @@ void forceNextRenderFull(); // one-shot: next renderCurrentPage() does a full re
 bool advancePage();
 bool retreatPage();
 
+// Single-word reading mode (issue #140). Persisted setting: 0 = off,
+// 1 = manual, 2.. = auto-play at wordModeWpm(). While on, renderCurrentPage()
+// shows the current word centered; word moves cross pages through
+// advancePage/retreatPage so progress, bookmarks and stats stay page-based.
+int wordMode();
+void cycleWordMode();
+int wordModeWpm(); // 0 when off or manual
+bool advanceWord();
+bool retreatWord();
+
 // Find which page of the active book contains `targetOffset` — the largest
 // N where `g_bookview.pages.offsets[N] <= targetOffset`. Paginates the
 // active book forward as needed (so the page table grows up to the answer).
